@@ -1,4 +1,4 @@
-.page { min-height: 100vh; background: #faf9f5; padding-bottom: 60rpx; }
+.page { min-height: 100vh; background: var(--bg); padding-bottom: 60rpx; }
 .content { padding: 0 32rpx; }
 
 /* Beta Banner */
@@ -32,9 +32,9 @@
 .mode-tab {
   flex: 1; text-align: center; padding: 18rpx 0; border-radius: 16rpx;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 24rpx; font-weight: 500; color: #6c6a64; background: #f5f0e8; transition: all 0.25s ease;
+  font-size: 24rpx; font-weight: 500; color: var(--ink-mute); background: #f5f0e8; transition: all 0.25s ease;
 }
-.mode-active { color: #141413; background: #efe9de; }
+.mode-active { color: var(--ink); background: var(--surface); }
 
 /* Visualization Area */
 .viz-area {
@@ -65,16 +65,16 @@
 .sq-tab {
   flex: 1; text-align: center; padding: 18rpx 0; border-radius: 16rpx;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 24rpx; color: #6c6a64; background: #f5f0e8;
+  font-size: 24rpx; color: var(--ink-mute); background: #f5f0e8;
 }
-.sq-active { color: #141413; background: #efe9de; }
+.sq-active { color: var(--ink); background: var(--surface); }
 
 /* Stack & Queue */
 .sq-viz { min-height: 320rpx; display: flex; align-items: center; justify-content: center; }
 .stack-container { display: flex; flex-direction: column; align-items: center; width: 100%; }
 .sq-label {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 22rpx; color: #6c6a64; margin-bottom: 16rpx;
+  font-size: 22rpx; color: var(--ink-mute); margin-bottom: 16rpx;
 }
 .stack-items { position: relative; width: 200rpx; min-height: 240rpx; display: flex; flex-direction: column-reverse; align-items: center; }
 .sq-item {
@@ -87,13 +87,13 @@
 .sq-item.removing { background: #c64545; border-color: #c64545; color: #fff; opacity: 0.6; }
 .sq-empty {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 24rpx; color: #8e8b82;
+  font-size: 24rpx; color: var(--ink-mute);
 }
 .queue-container { width: 100%; }
 .queue-items { display: flex; gap: 12rpx; flex-wrap: wrap; justify-content: center; padding: 16rpx 0; }
 .sq-item-h { flex-direction: column; height: 80rpx; }
 .sq-role {
-  font-size: 18rpx; color: #cc785c; margin-top: 4rpx;
+  font-size: 18rpx; color: var(--accent); margin-top: 4rpx;
 }
 .queue-arrow {
   text-align: center;
@@ -122,36 +122,36 @@
 }
 .chain-null {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 22rpx; color: #8e8b82;
+  font-size: 22rpx; color: var(--ink-mute);
 }
 
 /* Input Area */
 .input-area {
-  background: #efe9de; border-radius: 24rpx; padding: 28rpx; margin-bottom: 20rpx;
+  background: var(--surface); border-radius: 24rpx; padding: 28rpx; margin-bottom: 20rpx;
 }
 .input-title {
   display: block;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 30rpx; font-weight: 500; color: #141413; margin-bottom: 8rpx;
+  font-size: 30rpx; font-weight: 500; color: var(--ink); margin-bottom: 8rpx;
 }
 .input-hint {
   display: block;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 22rpx; color: #8e8b82; margin-bottom: 20rpx;
+  font-size: 22rpx; color: var(--ink-mute); margin-bottom: 20rpx;
 }
 .input-row { display: flex; gap: 12rpx; margin-bottom: 20rpx; }
 .input-field {
-  flex: 1; height: 72rpx; background: #faf9f5; border: 1rpx solid #e6dfd8;
+  flex: 1; height: 72rpx; background: var(--surface-2); border: 1rpx solid #e6dfd8;
   border-radius: 16rpx; padding: 0 24rpx;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 26rpx; color: #141413;
+  font-size: 26rpx; color: var(--ink);
 }
-.input-ph { color: #8e8b82; }
+.input-ph { color: var(--ink-mute); }
 .input-btn {
-  padding: 0 24rpx; height: 72rpx; background: #cc785c; border-radius: 16rpx;
+  padding: 0 24rpx; height: 72rpx; background: var(--accent); border-radius: 16rpx;
   display: flex; align-items: center; justify-content: center;
 }
-.input-btn:active { background: #a9583e; }
+.input-btn:active { background: var(--accent-press); }
 .input-btn-secondary { background: #5db8a6; }
 .input-btn-secondary:active { background: #3d9e8c; }
 .input-btn-danger { background: #c64545; }
@@ -165,19 +165,19 @@
 .quick-row { display: flex; align-items: center; gap: 12rpx; flex-wrap: wrap; }
 .quick-label {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 24rpx; color: #6c6a64;
+  font-size: 24rpx; color: var(--ink-mute);
 }
 .quick-btn {
   padding: 14rpx 28rpx; background: #f5f0e8; border-radius: 999rpx;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 24rpx; color: #3d3d3a;
 }
-.quick-btn:active { background: #e8e0d2; color: #cc785c; }
-.quick-active { background: #efe9de; color: #141413; font-weight: 500; }
+.quick-btn:active { background: var(--surface-2); color: var(--accent); }
+.quick-active { background: var(--surface); color: var(--ink); font-weight: 500; }
 
 /* Step Info */
 .step-info {
-  background: #efe9de; border-radius: 24rpx; padding: 24rpx 28rpx; margin-bottom: 20rpx;
+  background: var(--surface); border-radius: 24rpx; padding: 24rpx 28rpx; margin-bottom: 20rpx;
 }
 .step-desc {
   display: block;
@@ -187,30 +187,30 @@
 .step-stats { display: flex; gap: 28rpx; }
 .stat {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 22rpx; color: #6c6a64;
+  font-size: 22rpx; color: var(--ink-mute);
 }
 
 /* Playback Controls */
 .controls {
-  background: #efe9de; border-radius: 24rpx; padding: 24rpx 28rpx; margin-bottom: 20rpx;
+  background: var(--surface); border-radius: 24rpx; padding: 24rpx 28rpx; margin-bottom: 20rpx;
 }
 .control-row { display: flex; justify-content: center; gap: 24rpx; margin-bottom: 20rpx; }
 .ctrl-btn {
   min-width: 72rpx; height: 60rpx; border-radius: 999rpx; background: #f5f0e8;
   display: flex; align-items: center; justify-content: center; padding: 0 16rpx;
 }
-.ctrl-btn:active { background: #e8e0d2; }
-.ctrl-play { min-width: 88rpx; height: 68rpx; padding: 0 28rpx; background: #cc785c; }
-.ctrl-play:active { background: #a9583e; }
-.ctrl-active { background: #a9583e; }
-.ctrl-icon { font-size: 24rpx; color: #6c6a64; white-space: nowrap; }
+.ctrl-btn:active { background: var(--surface-2); }
+.ctrl-play { min-width: 88rpx; height: 68rpx; padding: 0 28rpx; background: var(--accent); }
+.ctrl-play:active { background: var(--accent-press); }
+.ctrl-active { background: var(--accent-press); }
+.ctrl-icon { font-size: 24rpx; color: var(--ink-mute); white-space: nowrap; }
 .ctrl-play .ctrl-icon,
 .ctrl-play .ctrl-text { font-size: 24rpx; color: #ffffff; }
 .ctrl-text { font-size: 24rpx; font-weight: 600; white-space: nowrap; }
 .speed-row { display: flex; align-items: center; gap: 16rpx; }
 .speed-label {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
-  font-size: 20rpx; color: #6c6a64; flex-shrink: 0;
+  font-size: 20rpx; color: var(--ink-mute); flex-shrink: 0;
 }
 .speed-slider { flex: 1; }
 
@@ -221,7 +221,7 @@
   right: 16rpx;
   width: 56rpx;
   height: 56rpx;
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -234,5 +234,5 @@
 }
 .info-btn-icon {
   font-size: 28rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }

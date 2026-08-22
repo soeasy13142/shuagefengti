@@ -1,9 +1,9 @@
 .page {
-  background-color: #faf9f5;
+  background-color: var(--bg);
   min-height: 100vh;
   padding: 24rpx;
   font-family: -apple-system, BlinkMacSystemFont, Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
-  color: #141413;
+  color: var(--ink);
 }
 
 .band-label {
@@ -11,7 +11,7 @@
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 30rpx;
   letter-spacing: -3rpx;
-  color: #141413;
+  color: var(--ink);
   margin-bottom: 16rpx;
 }
 
@@ -21,7 +21,7 @@
 .w-band,
 .compress-band,
 .hash-band {
-  background-color: #efe9de;
+  background-color: var(--surface);
   border-radius: 24rpx;
   padding: 32rpx;
   margin-bottom: 24rpx;
@@ -29,11 +29,11 @@
 
 .message-input {
   width: 100%;
-  background-color: #faf9f5;
+  background-color: var(--surface-2);
   border-radius: 12rpx;
   padding: 16rpx 24rpx;
   font-size: 28rpx;
-  color: #141413;
+  color: var(--ink);
   min-height: 96rpx;
   box-sizing: border-box;
 }
@@ -47,7 +47,7 @@
 
 .meta-label {
   font-size: 22rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .action-row {
@@ -57,8 +57,8 @@
 
 .btn-primary {
   flex: 2;
-  background-color: #cc785c;
-  color: #faf9f5;
+  background-color: var(--accent);
+  color: var(--on-accent);
   border-radius: 12rpx;
   padding: 20rpx;
   font-size: 28rpx;
@@ -67,8 +67,8 @@
 
 .btn-secondary {
   flex: 1;
-  background-color: #faf9f5;
-  color: #141413;
+  background-color: var(--surface-2);
+  color: var(--ink);
   border-radius: 12rpx;
   padding: 20rpx;
   font-size: 28rpx;
@@ -94,13 +94,13 @@
 
 .avalanche-text {
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   width: 160rpx;
 }
 
 .avalanche-value {
   font-size: 26rpx;
-  color: #141413;
+  color: var(--ink);
   font-family: monospace;
 }
 
@@ -113,7 +113,7 @@
 .diff-text {
   display: block;
   font-size: 26rpx;
-  color: #141413;
+  color: var(--ink);
   margin-bottom: 12rpx;
 }
 
@@ -138,7 +138,7 @@
   flex: 1;
   text-align: center;
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .speed-row {
@@ -149,22 +149,22 @@
 
 .speed-label {
   font-size: 22rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .speed-picker {
-  background-color: #faf9f5;
+  background-color: var(--surface-2);
   border-radius: 8rpx;
   padding: 8rpx 16rpx;
   display: flex;
   align-items: center;
   gap: 4rpx;
   font-size: 24rpx;
-  color: #141413;
+  color: var(--ink);
 }
 
 .picker-arrow {
-  color: #6c6a64;
+  color: var(--ink-mute);
   font-size: 20rpx;
 }
 
@@ -213,22 +213,22 @@
   width: 60rpx;
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 28rpx;
-  color: #cc785c;
+  color: var(--accent);
 }
 
 .register-value {
   flex: 1;
   font-family: monospace;
   font-size: 26rpx;
-  color: #141413;
+  color: var(--ink);
 }
 
 .formula-block {
-  background-color: #faf9f5;
+  background-color: var(--surface-2);
   border-radius: 12rpx;
   padding: 12rpx 16rpx;
   margin-top: 12rpx;
-  border-left: 4rpx solid #cc785c;
+  border-left: 4rpx solid var(--accent);
 }
 
 .formula-label {
@@ -236,14 +236,14 @@
   width: 80rpx;
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 24rpx;
-  color: #cc785c;
+  color: var(--accent);
   margin-right: 8rpx;
 }
 
 .formula-text {
   font-family: monospace;
   font-size: 24rpx;
-  color: #141413;
+  color: var(--ink);
 }
 
 .hash-band {
@@ -283,7 +283,7 @@
   right: 16rpx;
   width: 56rpx;
   height: 56rpx;
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -296,5 +296,5 @@
 }
 .info-btn-icon {
   font-size: 28rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }

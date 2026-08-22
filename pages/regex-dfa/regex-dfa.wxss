@@ -1,10 +1,10 @@
 /* ── 页面基础 ── */
 .page {
   min-height: 100vh;
-  background: #faf9f5;
+  background: var(--bg);
   padding: 20rpx 24rpx 60rpx;
   font-family: -apple-system, BlinkMacSystemFont, Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
-  color: #141413;
+  color: var(--ink);
 }
 
 .band-label {
@@ -13,14 +13,14 @@
   font-size: 32rpx;
   font-weight: 400;
   letter-spacing: -3rpx;
-  color: #141413;
+  color: var(--ink);
   margin-bottom: 8rpx;
 }
 
 .band-subtitle {
   display: block;
   font-size: 24rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   margin-bottom: 24rpx;
   line-height: 1.5;
 }
@@ -29,7 +29,7 @@
   display: block;
   font-size: 24rpx;
   font-weight: 600;
-  color: #6c6a64;
+  color: var(--ink-mute);
   margin-bottom: 12rpx;
   margin-top: 20rpx;
   letter-spacing: 1rpx;
@@ -44,7 +44,7 @@
 
 /* ── 输入区 ── */
 .input-band {
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   padding: 28rpx 24rpx;
   margin-bottom: 20rpx;
@@ -55,14 +55,14 @@
 }
 
 .sample-picker {
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
   padding: 14rpx 20rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 26rpx;
-  color: #141413;
+  color: var(--ink);
 }
 
 .sample-picker-text {
@@ -73,7 +73,7 @@
 }
 
 .picker-arrow {
-  color: #6c6a64;
+  color: var(--ink-mute);
   margin-left: 8rpx;
 }
 
@@ -82,12 +82,12 @@
 }
 
 .regex-input {
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
   padding: 14rpx 20rpx;
   font-size: 28rpx;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
-  color: #141413;
+  color: var(--ink);
   width: 100%;
   box-sizing: border-box;
 }
@@ -100,8 +100,8 @@
 
 .btn-primary {
   flex: 1;
-  background: #cc785c;
-  color: #faf9f5;
+  background: var(--accent);
+  color: var(--on-accent);
   border-radius: 12rpx;
   padding: 16rpx 24rpx;
   font-size: 28rpx;
@@ -117,7 +117,7 @@
 .btn-secondary {
   flex: 1;
   background: transparent;
-  color: #6c6a64;
+  color: var(--ink-mute);
   border-radius: 12rpx;
   padding: 16rpx 24rpx;
   font-size: 28rpx;
@@ -145,18 +145,18 @@
   text-align: center;
   padding: 16rpx 0;
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .tab-active {
-  color: #cc785c;
-  border-bottom: 4rpx solid #cc785c;
+  color: var(--accent);
+  border-bottom: 4rpx solid var(--accent);
   font-weight: 600;
 }
 
 /* ── 结果卡片 ── */
 .result-card {
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   padding: 28rpx 24rpx;
   margin-bottom: 20rpx;
@@ -217,7 +217,7 @@
 
 /* ── 转移表 ── */
 .transition-table {
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
   overflow: hidden;
 }
@@ -275,7 +275,7 @@
 .tt-cell-empty {
   padding: 20rpx;
   text-align: center;
-  color: #6c6a64;
+  color: var(--ink-mute);
   font-size: 24rpx;
 }
 
@@ -285,7 +285,7 @@
 }
 
 .subset-step {
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
   padding: 16rpx;
   margin-bottom: 12rpx;
@@ -298,7 +298,7 @@
 .subset-step-num {
   font-size: 24rpx;
   font-weight: 600;
-  color: #cc785c;
+  color: var(--accent);
 }
 
 .subset-step-body {
@@ -309,7 +309,7 @@
   display: block;
   font-size: 22rpx;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
-  color: #141413;
+  color: var(--ink);
   line-height: 1.8;
 }
 
@@ -328,7 +328,7 @@
 .dfa-state-nfas {
   font-size: 22rpx;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 /* ── DFA 转移表网格 ── */
@@ -393,7 +393,7 @@
 
 /* ── 模拟运行 ── */
 .simulation-band {
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   padding: 28rpx 24rpx;
   margin-bottom: 20rpx;
@@ -407,12 +407,12 @@
 
 .sim-input {
   flex: 1;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
   padding: 12rpx 20rpx;
   font-size: 26rpx;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
-  color: #141413;
+  color: var(--ink);
 }
 
 .sim-result {
@@ -437,7 +437,7 @@
 .sim-path {
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 22rpx;
-  color: #141413;
+  color: var(--ink);
   line-height: 2;
 }
 
@@ -446,7 +446,7 @@
 }
 
 .sim-char {
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .sim-dead {
@@ -600,12 +600,12 @@
 }
 
 .step-btn {
-  background: #faf9f5;
+  background: var(--surface-2);
   border: 2rpx solid #d5cfc5;
   border-radius: 12rpx;
   padding: 10rpx 24rpx;
   font-size: 24rpx;
-  color: #141413;
+  color: var(--ink);
   min-width: 130rpx;
   text-align: center;
   line-height: 1.4;
@@ -617,7 +617,7 @@
 
 .step-indicator {
   font-size: 22rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   min-width: 140rpx;
   text-align: center;
@@ -625,5 +625,5 @@
 
 /* ── 子集构造高亮 ── */
 .subset-step-highlight {
-  border-left: 6rpx solid #cc785c;
+  border-left: 6rpx solid var(--accent);
 }

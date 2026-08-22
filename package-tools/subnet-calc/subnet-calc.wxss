@@ -5,14 +5,14 @@
 /* ── 页面画布 ── */
 .page {
   min-height: 100vh;
-  background: #faf9f5;
+  background: var(--bg);
   padding: 24rpx 32rpx;
   padding-bottom: calc(80rpx + env(safe-area-inset-bottom));
 }
 
 /* ── 通用 Section ── */
 .section {
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
@@ -23,7 +23,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 24rpx;
   font-weight: 500;
-  color: #6c6a64;
+  color: var(--ink-mute);
   letter-spacing: 3rpx;
   text-transform: uppercase;
   margin-bottom: 20rpx;
@@ -41,27 +41,27 @@
 .ip-octet {
   width: 100rpx;
   height: 80rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border: 2rpx solid #e6dfd8;
   border-radius: 16rpx;
   text-align: center;
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 32rpx;
   font-weight: 600;
-  color: #141413;
+  color: var(--ink);
 }
 
 .ip-dot {
   font-size: 36rpx;
   font-weight: 700;
-  color: #141413;
+  color: var(--ink);
   margin: 0 8rpx;
 }
 
 .ip-slash {
   font-size: 36rpx;
   font-weight: 700;
-  color: #cc785c;
+  color: var(--accent);
   margin-left: 16rpx;
   margin-right: 8rpx;
 }
@@ -70,7 +70,7 @@
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 36rpx;
   font-weight: 700;
-  color: #cc785c;
+  color: var(--accent);
   min-width: 56rpx;
 }
 
@@ -99,7 +99,7 @@
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 28rpx;
   font-weight: 700;
-  color: #cc785c;
+  color: var(--accent);
 }
 
 .slider-range {
@@ -110,7 +110,7 @@
 
 .range-label {
   font-size: 22rpx;
-  color: #8e8b82;
+  color: var(--ink-mute);
 }
 
 /* ═══════════════════════════════════════════
@@ -124,23 +124,23 @@
 
 .quick-btn {
   padding: 14rpx 24rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border: 2rpx solid #e6dfd8;
   border-radius: 999rpx;
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 24rpx;
   font-weight: 500;
-  color: #141413;
+  color: var(--ink);
   transition: all 0.15s ease;
 }
 
 .quick-btn:active {
-  background: #e8e0d2;
+  background: var(--surface-2);
 }
 
 .quick-active {
-  background: #cc785c;
-  border-color: #cc785c;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #ffffff;
 }
 
@@ -157,7 +157,7 @@
   width: 56rpx;
   font-size: 22rpx;
   font-weight: 500;
-  color: #6c6a64;
+  color: var(--ink-mute);
   flex-shrink: 0;
 }
 
@@ -224,7 +224,7 @@
 
 .legend-text {
   font-size: 22rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 /* ═══════════════════════════════════════════
@@ -250,13 +250,13 @@
 
 .result-label {
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .result-value {
   font-size: 28rpx;
   font-weight: 600;
-  color: #141413;
+  color: var(--ink);
 }
 
 .result-value.mono {
@@ -278,7 +278,7 @@
 .result-highlight .result-value.big {
   font-size: 40rpx;
   font-weight: 800;
-  color: #cc785c;
+  color: var(--accent);
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
@@ -299,13 +299,13 @@
 
 .type-label {
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .type-value {
   font-size: 28rpx;
   font-weight: 500;
-  color: #141413;
+  color: var(--ink);
 }
 
 .type-private {
@@ -314,7 +314,7 @@
 }
 
 .type-public {
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 /* ═══════════════════════════════════════════
@@ -332,7 +332,7 @@
 
 .help-toggle {
   font-size: 24rpx;
-  color: #cc785c;
+  color: var(--accent);
   font-weight: 500;
 }
 
@@ -354,7 +354,7 @@
   display: block;
   font-size: 26rpx;
   font-weight: 600;
-  color: #141413;
+  color: var(--ink);
   margin-bottom: 8rpx;
 }
 
@@ -362,7 +362,7 @@
   display: block;
   font-size: 24rpx;
   line-height: 1.6;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 /* ── 底部留白 ── */
@@ -386,22 +386,22 @@
 
 .and-mode-btn {
   padding: 12rpx 28rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border: 2rpx solid #e6dfd8;
   border-radius: 999rpx;
   font-size: 24rpx;
   font-weight: 500;
-  color: #6c6a64;
+  color: var(--ink-mute);
   transition: all 0.15s ease;
 }
 
 .and-mode-btn:active {
-  background: #e8e0d2;
+  background: var(--surface-2);
 }
 
 .and-mode-active {
-  background: #cc785c;
-  border-color: #cc785c;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #ffffff;
 }
 
@@ -420,7 +420,7 @@
   width: 56rpx;
   font-size: 22rpx;
   font-weight: 500;
-  color: #6c6a64;
+  color: var(--ink-mute);
   flex-shrink: 0;
 }
 
@@ -485,7 +485,7 @@
 .and-op-text {
   font-size: 28rpx;
   font-weight: 700;
-  color: #cc785c;
+  color: var(--accent);
   letter-spacing: 4rpx;
 }
 
@@ -499,14 +499,14 @@
 /* 步骤描述 */
 .and-desc {
   padding: 16rpx 20rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
   margin-bottom: 20rpx;
 }
 
 .and-desc-text {
   font-size: 24rpx;
-  color: #141413;
+  color: var(--ink);
   line-height: 1.5;
 }
 
@@ -520,30 +520,30 @@
 
 .and-ctrl-btn {
   padding: 12rpx 24rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border: 2rpx solid #e6dfd8;
   border-radius: 999rpx;
   font-size: 24rpx;
   font-weight: 500;
-  color: #141413;
+  color: var(--ink);
   min-width: 72rpx;
   text-align: center;
   transition: all 0.15s ease;
 }
 
 .and-ctrl-btn:active {
-  background: #e8e0d2;
+  background: var(--surface-2);
 }
 
 .and-play-btn {
-  background: #cc785c;
-  border-color: #cc785c;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #ffffff;
   padding: 12rpx 32rpx;
 }
 
 .and-play-btn:active {
-  background: #a9583e;
+  background: var(--accent-press);
 }
 
 /* ── ℹ︎ 介绍按钮 ── */
@@ -553,7 +553,7 @@
   right: 16rpx;
   width: 56rpx;
   height: 56rpx;
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -566,5 +566,5 @@
 }
 .info-btn-icon {
   font-size: 28rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
