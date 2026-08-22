@@ -146,3 +146,34 @@ git status --short              # 检查未提交变更
 - **新增** CLAUDE.md D9 规则 — 大型任务（specs/plans/superpowers 全流程/大型 code review）必须调用 `andrej-karpathy-skills:karpathy-guidelines`；日常琐碎修改禁止触发
 - **背景**：安装了 karpathy-skills 插件，用户要求按任务粒度条件性启用
 - **触发方式**：Claude 自行辨别任务大小，大型任务自动调用 Skill 加载；不确定时回退 D2 🔴 必问原则
+
+### 2026-08-23 工具页 token 迁移（Task 7 of dual-theme redesign）
+
+- **改动**：26 个暖色调工具页 `.wxss` 结构性硬编码色改用全局语义 token（`styles/tokens.wxss` 的 `--bg/surface/surface-2/hairline/ink/ink-mute/ink-subtle/accent/accent-press/on-accent/correct/wrong`），浅色默认 + 深色 `prefers-color-scheme: dark` 双主题。
+- **范围纪律**：仅迁移页面结构色（底/卡片/按钮/文本/边框/语义），**数据可视化画布色保留**（节点/边/箭头/柱/图例/状态圆/hash 带/needs dark 面板）。`pages/index`、`pages/tools-all` 已由 Task 1-6 处理，跳过。
+- **踩坑/约定**：
+  - `#faf9f5` 需按上下文区分：页面底→`--bg`；卡片内嵌子面（输入框/chip/表/tab）→`--surface-2`；accent 上浅色文字→`--on-accent`；画布节点底→保留。
+  - `#181715` 若为「刻意深色卡片」（nginx 预览代码块、sha256 hash 带）→保留，勿映射到 `--ink`（深色模式下会变浅，造成浅字浅底）。
+  - **映射表外**的结构色（`#e6dfd8` hairline、`#f5f0e8`/`#f0ece2` 面板、`#c64545`/`#c0392b` 错误红、`#8a8580` 边框）未在本任务覆盖，留在后续。
+  - 7 个 quiz 系列页（import-preview/quiz-list/quiz/record-detail/records/result/wrong-questions）用独立 antd 系调色板，未纳入本任务映射表，整体保留（仅迁移 `#07c160`/`#e64340` 会破坏深浅色一致性）；建议单独任务。
+- **验证**：`npm test` 1034/1034 全绿。commit `8f1e5bc`（仅 26 个 `.wxss`）。
+- **报告**：`.superpowers/sdd/task-7-report.md`
+
+### 2026-08-23 双主题首页重构（分支：refactor/dual-theme-redesign）
+
+- **目标**：引入跟随系统的双主题 — 浅色 = Bento（白卡/发丝线/分类慕斯彩/珊瑚 CTA），深色 = Editorial（近黑画布/等宽 UPPERCASE 标签/900 超重标题/顶彩条，珊瑚保留为主）。用户对旧「暖奶油画布」同色平铺评价偏丑，重构改善视觉节奏与主次。
+- **范围**：首页 `pages/index` + 全局 token（**非** `refactor/dual-theme-redesign` 本分支，25 工具页结构性色由 `8f1e5bc` 单独处理）。文件 9 commits。
+- **架构**：
+  - `styles/tokens.wxss`（新建）：语义 CSS 变量，浅色默认 + `@media (prefers-color-scheme: dark)` 覆盖。`utils/theme-tokens.js`（新建）：同值 JS 单一真源 + 单测。
+  - `app.json`：`darkmode: true` + `themeLocation: theme.json`；window 用 `@navBg/@navText/@bg/@bgText` 占位符。`theme.json`（新建）：light/dark 两分支。
+  - `app.wxss`：`@import "styles/tokens.wxss"`；`.btn-*`/`.tag-*` 改用语义 token。
+- **踩坑/约定**：
+  - 微信 deep 主题用两套机制：系统组件（导航栏）走 `theme.json` `@`-变量；页面/卡片/文字走 WXSS 自定义变量 + `prefers-color-scheme`。
+  - `styles/tools-shared.wxss`（首页单分类 + tools-all 共用）硬编码奶油卡需一并 token 化，否则深色下分类视图仍是旧暖卡。
+  - **数据可视化画布色保留** — `tcp-viz` 一处箭头曾误改 `var(--accent)`，已还原（`e97431e`）。
+  - Quiz 系列 7 页独立 antd 调色板，未纳入，留后续单独任务。
+- **设计决策（用户确认）**：浅色卡片保持 **白卡 `--surface:#ffffff`**（Bento 方向，非 `#efe9de`，有意确认）；深色主强调保留珊瑚 `#cc785c`（薄荷/紫外仅语义色）；深色触发=跟随系统。
+- **待办（followup backlog）**：`--hairline` 用作实心填充（rsa-calc:132/307）；progress-fill→`--accent`（tls-viz:191/dh-viz:458/sync-viz）；quiz 系列调色板；`tokens.wxss` 与 `theme-tokens.js` 漂移测试；~15 工具页残留暖 hairline（`#e6dfd8` 等）后续 `var(--hairline)` 化。
+- **验证**：`npm test` 65 suites / 1034 tests 全绿；浅色模式在微信开发者工具模拟器截图验证（Bento 白卡渲染正常）。**深色需手动在 DevTools 切浅深色确认**（CLI 无强制外观工具）。
+- **分支状态**：`refactor/dual-theme-redesign` 已完成且最终全库审查 MERGE-READY（opus），**用户暂不合并**，分支保留。若合并，用 `git merge --no-ff refactor/dual-theme-redesign`（先 `npm test` + rebase -i master 整理）。
+- **Spec/Plan**：`docs/superpowers/specs/2026-08-23-dual-theme-redesign.md` / `docs/superpowers/plans/2026-08-23-dual-theme-redesign.md`
