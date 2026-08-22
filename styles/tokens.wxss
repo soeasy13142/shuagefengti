@@ -1,0 +1,51 @@
+/* ── 全局语义 token：浅色 Bento ── */
+page {
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --surface-2: #faf9f5;
+  --hairline: #e8e6e1;
+  --ink: #141413;
+  --ink-mute: #6c6a64;
+  --ink-subtle: #9a9690;
+  --accent: #cc785c;
+  --accent-press: #a9583e;
+  --on-accent: #ffffff;
+  --correct: #07c160;
+  --wrong: #e64340;
+  --card-tint-1: #fdf3ec;
+  --card-tint-2: #f4f4f7;
+  --card-tint-3: #eef4f0;
+  --card-tint-4: #f5f1f8;
+  --card-tint-5: #fbf1ec;
+  --card-tint-6: #eef6f7;
+  --radius-card: 16rpx;
+  --radius-btn: 12rpx;
+  --radius-pill: 9999rpx;
+}
+
+/* ── 深色 Editorial ── */
+@media (prefers-color-scheme: dark) {
+  page {
+    --bg: #131313;
+    --surface: #1c1c1c;
+    --surface-2: #262626;
+    --hairline: #2a2a2a;
+    --ink: #faf9f5;
+    --ink-mute: #949494;
+    --ink-subtle: #62666d;
+    --accent: #cc785c;
+    --accent-press: #a9583e;
+    --on-accent: #ffffff;
+    --correct: #3cffd0;
+    --wrong: #5200ff;
+    --card-tint-1: #1c1c1c;
+    --card-tint-2: #1c1c1c;
+    --card-tint-3: #1c1c1c;
+    --card-tint-4: #1c1c1c;
+    --card-tint-5: #1c1c1c;
+    --card-tint-6: #1c1c1c;
+    --radius-card: 8rpx;
+    --radius-btn: 4rpx;
+    --radius-pill: 9999rpx;
+  }
+}
