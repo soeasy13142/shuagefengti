@@ -1,3 +1,5 @@
+@import "styles/tokens.wxss";
+
 /* ── 字体栈（CSS 变量，可在各页面按需覆写） ── */
 page {
   --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
@@ -7,7 +9,7 @@ page {
   font-family: var(--font-sans);
   font-size: 28rpx;
   color: #141413;
-  background-color: #faf9f5;
+  background-color: var(--bg);
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
 }
