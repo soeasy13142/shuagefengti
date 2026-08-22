@@ -397,6 +397,9 @@
   .category-tab { color: var(--ink-subtle); }
   .category-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
   .mode-capsule-item.active { background: var(--accent); color: var(--on-accent); }
+  .mode-capsule-item { color: var(--ink-mute); }
+  .mode-capsule-item:not(.active):active { background: var(--surface-2); }
+  .mode-capsule { border-color: var(--hairline); }
   .brand-title { font-family: var(--font-serif); letter-spacing: -3rpx; }
 
   /* Editorial：顶彩条 + 等宽标签 */
@@ -406,6 +409,7 @@
     text-transform: uppercase;
     letter-spacing: 2rpx;
     color: var(--correct);
+    background: rgba(60,255,208,.12);
   }
   .featured-card-top .featured-card-name { letter-spacing: -2rpx; }
 
