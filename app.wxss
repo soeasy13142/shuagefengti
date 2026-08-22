@@ -8,7 +8,7 @@ page {
 
   font-family: var(--font-sans);
   font-size: 28rpx;
-  color: #141413;
+  color: var(--ink);
   background-color: var(--bg);
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
@@ -20,10 +20,10 @@ page {
 }
 
 .btn-primary {
-  background: #cc785c;
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   border: none;
-  border-radius: 16rpx;
+  border-radius: var(--radius-btn);
   padding: 24rpx 40rpx;
   font-size: 30rpx;
   font-weight: 600;
@@ -31,28 +31,20 @@ page {
   letter-spacing: 2rpx;
 }
 
-.btn-primary:active {
-  background: #a9583e;
-}
-
+.btn-primary:active { background: var(--accent-press); }
 .btn-primary::after { border: none; }
 
 .btn-secondary {
-  background: #fff;
-  color: #cc785c;
-  border: 2rpx solid rgba(204, 120, 92, 0.3);
-  border-radius: 16rpx;
+  background: var(--surface);
+  color: var(--accent);
+  border: 2rpx solid var(--hairline);
+  border-radius: var(--radius-btn);
   padding: 24rpx 40rpx;
   font-size: 30rpx;
   font-weight: 500;
   text-align: center;
 }
-
-.btn-secondary:active {
-  background: #fff;
-  color: #a9583e;
-  border-color: rgba(169, 88, 62, 0.3);
-}
+.btn-secondary:active { color: var(--accent-press); border-color: var(--accent-press); }
 
 .tag {
   display: inline-block;
@@ -63,22 +55,7 @@ page {
   letter-spacing: 1rpx;
 }
 
-.tag-green {
-  background: rgba(7, 193, 96, 0.1);
-  color: #07c160;
-}
-
-.tag-gray {
-  background: rgba(0, 0, 0, 0.04);
-  color: #999;
-}
-
-.tag-red {
-  background: rgba(230, 67, 64, 0.1);
-  color: #e64340;
-}
-
-.tag-blue {
-  background: rgba(24, 144, 255, 0.1);
-  color: #1890ff;
-}
+.tag-green { background: rgba(7, 193, 96, .1); color: var(--correct); }
+.tag-gray  { background: rgba(6, 6, 6, .04); color: var(--ink-subtle); }
+.tag-red   { background: rgba(230, 67, 64, .1); color: var(--wrong); }
+.tag-blue  { background: rgba(24, 144, 255, .1); color: #1890ff; }
