@@ -48,11 +48,13 @@ Page({
       return this._enrichTool(t);
     }.bind(this));
 
-    // 为精选工具补充分类名
+    // 为精选工具补充分类名 + 分类分色 tint
     const catNameMap = registry.getCategoryNameMap();
+    const CATEGORY_TINT = { 计算机网络: 1, 操作系统: 2, 密码学: 3, '算法 & 数据结构': 4, 编译原理: 5 };
     const enrichedFeatured = featuredTools.map(function(t) {
       const catName = catNameMap[t.category] || '';
-      return Object.assign({}, t, { _catName: catName });
+      const tint = CATEGORY_TINT[catName] || 6;
+      return Object.assign({}, t, { _catName: catName, _tint: tint });
     });
 
     this.setData({

@@ -47,7 +47,7 @@
         <!-- 精选工具网格 -->
         <view class="featured-grid">
           <view
-            class="featured-card"
+            class="featured-card tint-{{item._tint}}"
             wx:for="{{featuredTools}}"
             wx:key="id"
             data-id="{{item.id}}"
@@ -56,6 +56,7 @@
             hover-class="tool-hover"
             hover-stay-time="100"
           >
+            <view class="topbar"></view>
             <view class="featured-card-top">
               <text class="featured-card-name">{{item.name}}</text>
               <text class="featured-card-diff">{{item._diffStars}}</text>
