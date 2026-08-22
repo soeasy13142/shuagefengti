@@ -153,7 +153,7 @@
 .arrow-type-syn .arrow-head-left-to-right { border-left-color: #cc785c; }
 .arrow-type-syn .arrow-head-right-to-left { border-right-color: #cc785c; }
 .arrow-type-syn-ack .arrow-head-left-to-right { border-left-color: #60a5fa; }
-.arrow-type-syn-ack .arrow-head-right-to-left { border-right-color: var(--accent); }
+.arrow-type-syn-ack .arrow-head-right-to-left { border-right-color: #cc785c; }
 .arrow-type-fin .arrow-head-left-to-right { border-left-color: #f97316; }
 .arrow-type-fin .arrow-head-right-to-left { border-right-color: #f97316; }
 .arrow-type-data .arrow-head-left-to-right { border-left-color: #34d399; }
