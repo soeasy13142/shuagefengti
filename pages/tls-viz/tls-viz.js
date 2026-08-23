@@ -4,6 +4,7 @@ const { SCENARIOS } = require('../../utils/tls-data');
 const PLAY_INTERVAL_MS = 1200;
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     // 配置
     scenarioIndex: 0,

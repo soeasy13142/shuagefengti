@@ -5,6 +5,7 @@ const CANVAS_H = 500;
 const PAD = 50;
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     modes: [
       { key: 'bst', name: 'BST 树' },

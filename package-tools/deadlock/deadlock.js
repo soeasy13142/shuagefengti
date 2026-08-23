@@ -103,6 +103,7 @@ const BANKER_PRESETS = [
 ];
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     mode: 'rag',
     helpVisible: false,

@@ -2,6 +2,7 @@ const storage = require('../../utils/storage');
 const { generateId, formatTime } = require('../../utils/util');
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     loading: true,
     paper: null,

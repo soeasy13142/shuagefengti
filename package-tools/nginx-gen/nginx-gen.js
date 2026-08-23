@@ -5,6 +5,7 @@ const VERSION_OPTIONS = ['≥1.25.1 (modern)', '<1.25.1 (legacy)'];
 const CIPHER_OPTIONS = ['Intermediate（广泛兼容）', 'Modern（严格模式）'];
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     // Form state
     form: {

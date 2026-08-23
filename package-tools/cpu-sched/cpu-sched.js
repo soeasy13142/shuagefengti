@@ -11,6 +11,7 @@ const SPEED_OPTIONS = [
 const GANTT_PX_PER_UNIT = 28;
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     algorithm: 'FCFS',
     quantum: 2,

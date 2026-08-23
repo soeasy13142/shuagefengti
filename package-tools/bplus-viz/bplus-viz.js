@@ -2,6 +2,7 @@ const { BPlusTree } = require('../../utils/bplus-tree');
 const { buildLayout, leafCount } = require('../../utils/bplus-node');
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     m: 4,
     operation: 'insert',

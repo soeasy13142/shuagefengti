@@ -17,6 +17,7 @@ var SPEED_OPTIONS = [
 var LOG_ID_OFFSET = 10000;
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     bufferSize: 6,
     producerInterval: 3,

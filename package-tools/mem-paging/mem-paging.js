@@ -6,6 +6,7 @@ const FRAME_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 const MAX_ADDRESSES = 20;
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     // 配置
     pageSize: 256,

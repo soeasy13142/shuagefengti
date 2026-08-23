@@ -11,6 +11,7 @@ const PRESET_PRIMES = [13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 7
 const ANIM_INTERVAL_MS = 1500;
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     // 参数
     presetPrimes: PRESET_PRIMES,

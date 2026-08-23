@@ -5,6 +5,7 @@ const { DNS_AUTHORITATIVE_SERVERS } = require('../../utils/dns-data');
 const SCENARIOS = ['首次查询', '再次查询命中缓存', 'CNAME 链'];
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     domain: 'example.com',
     scenarios: SCENARIOS,

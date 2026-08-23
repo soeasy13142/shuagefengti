@@ -1,4 +1,5 @@
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     paperName: '',
     mode: '',

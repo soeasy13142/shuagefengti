@@ -1,6 +1,7 @@
 const registry = require('../../utils/tool-registry');
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     activeCategory: 'all',
     categories: [],

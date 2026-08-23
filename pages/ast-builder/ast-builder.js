@@ -31,6 +31,7 @@ function getNodeColor(type) {
 }
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     // 输入
     exprInput: '',

@@ -2,6 +2,7 @@ const storage = require('../../utils/storage');
 const analytics = require('../../utils/analytics');
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     dashboard: null,
     maxTrendCount: 1,

@@ -6,6 +6,7 @@ const PRIME_INDICES = PRIMES_2_997.map(function(p, i) {
 });
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     // 素数选择
     primeList: PRIME_INDICES,
