@@ -75,7 +75,7 @@
   border-radius: 12rpx;
   padding: 20rpx;
   font-size: 28rpx;
-  border: 1rpx solid #d4cfc2;
+  border: 1rpx solid var(--hairline);
 }
 
 .btn-hover {

@@ -74,7 +74,7 @@
   padding: 12rpx 24rpx;
   font-size: 24rpx;
   color: var(--ink);
-  border: 2rpx solid #d4cfc2;
+  border: 2rpx solid var(--hairline);
 }
 
 .preset-btn:active {
@@ -140,7 +140,7 @@
   border-radius: 12rpx;
   padding: 20rpx 28rpx;
   font-size: 26rpx;
-  border: 2rpx solid #d4cfc2;
+  border: 2rpx solid var(--hairline);
   text-align: center;
 }
 
@@ -302,7 +302,7 @@
 
 .ff-row {
   display: flex;
-  border-bottom: 2rpx solid #d4cfc2;
+  border-bottom: 2rpx solid var(--hairline);
 }
 
 .ff-row:last-child {
@@ -354,7 +354,7 @@
 
 .pt-row {
   display: flex;
-  border-bottom: 2rpx solid #d4cfc2;
+  border-bottom: 2rpx solid var(--hairline);
 }
 
 .pt-row:last-child {

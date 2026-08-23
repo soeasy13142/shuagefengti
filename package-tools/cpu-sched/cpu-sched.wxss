@@ -139,12 +139,12 @@
   align-items: center;
   gap: 8rpx;
   padding: 8rpx 0;
-  border-bottom: 2rpx solid #e6dfd8;
+  border-bottom: 2rpx solid var(--hairline);
 }
 
 .proc-row:last-child { border-bottom: none; }
 .proc-row-head {
-  border-bottom: 2rpx solid #d4cfc2;
+  border-bottom: 2rpx solid var(--hairline);
 }
 
 .proc-row-invalid {
@@ -165,7 +165,7 @@
 
 .proc-cell-input {
   background: var(--surface-2);
-  border: 2rpx solid #e6dfd8;
+  border: 2rpx solid var(--hairline);
   border-radius: 8rpx;
   padding: 8rpx 12rpx;
   font-size: 24rpx;

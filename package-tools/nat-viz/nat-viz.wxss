@@ -87,7 +87,7 @@
   flex: 1;
   background: var(--surface-2);
   color: var(--ink-mute);
-  border: 2rpx solid #e6dfd8;
+  border: 2rpx solid var(--hairline);
   border-radius: 999rpx;
   padding: 18rpx 0;
   font-size: 26rpx;
@@ -336,7 +336,7 @@
   color: var(--ink-mute);
   font-size: 20rpx;
   background: var(--surface-2);
-  border-bottom: 2rpx solid #e6dfd8;
+  border-bottom: 2rpx solid var(--hairline);
 }
 
 .table-cell {

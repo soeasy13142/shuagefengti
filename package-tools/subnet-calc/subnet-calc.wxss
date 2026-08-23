@@ -42,7 +42,7 @@
   width: 100rpx;
   height: 80rpx;
   background: var(--surface-2);
-  border: 2rpx solid #e6dfd8;
+  border: 2rpx solid var(--hairline);
   border-radius: 16rpx;
   text-align: center;
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', 'Noto Sans Mono', monospace;
@@ -125,7 +125,7 @@
 .quick-btn {
   padding: 14rpx 24rpx;
   background: var(--surface-2);
-  border: 2rpx solid #e6dfd8;
+  border: 2rpx solid var(--hairline);
   border-radius: 999rpx;
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 24rpx;
@@ -199,7 +199,7 @@
   gap: 32rpx;
   margin-top: 16rpx;
   padding-top: 16rpx;
-  border-top: 1rpx solid #e6dfd8;
+  border-top: 1rpx solid var(--hairline);
 }
 
 .legend-item {
@@ -241,7 +241,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 16rpx 0;
-  border-bottom: 1rpx solid #e6dfd8;
+  border-bottom: 1rpx solid var(--hairline);
 }
 
 .result-item:last-child {
@@ -339,7 +339,7 @@
 .help-content {
   margin-top: 20rpx;
   padding-top: 20rpx;
-  border-top: 1rpx solid #e6dfd8;
+  border-top: 1rpx solid var(--hairline);
 }
 
 .help-item {
@@ -387,7 +387,7 @@
 .and-mode-btn {
   padding: 12rpx 28rpx;
   background: var(--surface-2);
-  border: 2rpx solid #e6dfd8;
+  border: 2rpx solid var(--hairline);
   border-radius: 999rpx;
   font-size: 24rpx;
   font-weight: 500;
@@ -492,7 +492,7 @@
 /* 分隔线 */
 .and-divider {
   height: 2rpx;
-  background: #e6dfd8;
+  background: var(--hairline);
   margin: 8rpx 0 8rpx 56rpx;
 }
 
@@ -521,7 +521,7 @@
 .and-ctrl-btn {
   padding: 12rpx 24rpx;
   background: var(--surface-2);
-  border: 2rpx solid #e6dfd8;
+  border: 2rpx solid var(--hairline);
   border-radius: 999rpx;
   font-size: 24rpx;
   font-weight: 500;

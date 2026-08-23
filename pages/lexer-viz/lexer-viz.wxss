@@ -131,7 +131,7 @@
   border-radius: 12rpx;
   padding: 20rpx 28rpx;
   font-size: 26rpx;
-  border: 2rpx solid #d4cfc2;
+  border: 2rpx solid var(--hairline);
   text-align: center;
 }
 
@@ -280,7 +280,7 @@
   border-radius: 16rpx;
   padding: 12rpx 20rpx;
   min-width: 100rpx;
-  border-left: 4rpx solid #d4cfc2;
+  border-left: 4rpx solid var(--hairline);
   flex-shrink: 0;
 }
 

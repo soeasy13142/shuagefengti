@@ -519,7 +519,7 @@
 .word-detail {
   margin-top: 8rpx;
   padding-top: 8rpx;
-  border-top: 2rpx solid #e6dfd8;
+  border-top: 2rpx solid var(--hairline);
 }
 
 .word-detail-text {
@@ -603,7 +603,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 28rpx 24rpx;
-  border-bottom: 2rpx solid #ddd7cc;
+  border-bottom: 2rpx solid var(--hairline);
 }
 
 .aes-help-title {

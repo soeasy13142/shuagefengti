@@ -135,7 +135,7 @@
 
 .buffer-slot-empty {
   background: #faf9f5;
-  border: 2rpx dashed #d4cfc2;
+  border: 2rpx dashed var(--hairline);
 }
 
 .buffer-slot-filled {

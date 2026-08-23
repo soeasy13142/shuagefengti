@@ -278,7 +278,7 @@
 }
 
 .matrix-cell.input {
-  border: 2rpx solid #ddd7cc;
+  border: 2rpx solid var(--hairline);
 }
 
 .matrix-cell.input:focus {

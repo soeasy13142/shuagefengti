@@ -280,7 +280,7 @@
 
 /* ── 智能建议 ── */
 .suggestion-card {
-  border: 1rpx solid #e6dfd8;
+  border: 1rpx solid var(--hairline);
 }
 
 .suggestion-item {

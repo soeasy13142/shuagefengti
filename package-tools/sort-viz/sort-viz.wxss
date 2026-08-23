@@ -261,7 +261,7 @@
   flex: 1;
   height: 76rpx;
   background: var(--surface-2);
-  border: 1rpx solid #e6dfd8;
+  border: 1rpx solid var(--hairline);
   border-radius: 16rpx;
   padding: 0 24rpx;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;

@@ -209,7 +209,7 @@
   justify-content: space-around;
   margin-top: 20rpx;
   padding-top: 16rpx;
-  border-top: 2rpx solid #e6dfd8;
+  border-top: 2rpx solid var(--hairline);
 }
 
 .state-badge {
@@ -271,7 +271,7 @@
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   background: var(--surface-2);
   color: #b8b4ac;
-  border: 2rpx solid #e6dfd8;
+  border: 2rpx solid var(--hairline);
   transition: all 0.25s ease;
 }
 

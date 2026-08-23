@@ -251,7 +251,7 @@
   flex-wrap: wrap;
   gap: 8rpx;
   padding: 12rpx 0;
-  border-bottom: 1rpx solid #e6dfd8;
+  border-bottom: 1rpx solid var(--hairline);
 }
 
 .field-row:last-child {

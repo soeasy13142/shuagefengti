@@ -215,7 +215,7 @@
   align-items: center;
   margin-bottom: 12rpx;
   padding-bottom: 10rpx;
-  border-bottom: 2rpx solid #e6dfd8;
+  border-bottom: 2rpx solid var(--hairline);
 }
 
 .fragment-index {

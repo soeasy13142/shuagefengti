@@ -52,7 +52,7 @@
 
 .config-picker {
   background: var(--surface-2);
-  border: 2rpx solid #e6dfd8;
+  border: 2rpx solid var(--hairline);
   border-radius: 8rpx;
   padding: 12rpx 20rpx;
   font-size: 24rpx;
@@ -71,7 +71,7 @@
   flex: 1;
   min-width: 200rpx;
   background: var(--surface-2);
-  border: 2rpx solid #e6dfd8;
+  border: 2rpx solid var(--hairline);
   border-radius: 8rpx;
   padding: 12rpx 16rpx;
   font-size: 24rpx;
@@ -193,7 +193,7 @@
   display: flex;
   align-items: center;
   padding: 16rpx 0;
-  border-bottom: 2rpx solid #e6dfd8;
+  border-bottom: 2rpx solid var(--hairline);
   position: relative;
   transition: background 0.3s ease;
 }
