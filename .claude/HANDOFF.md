@@ -173,7 +173,12 @@ git status --short              # 检查未提交变更
   - **数据可视化画布色保留** — `tcp-viz` 一处箭头曾误改 `var(--accent)`，已还原（`e97431e`）。
   - Quiz 系列 7 页独立 antd 调色板，未纳入，留后续单独任务。
 - **设计决策（用户确认）**：浅色卡片保持 **白卡 `--surface:#ffffff`**（Bento 方向，非 `#efe9de`，有意确认）；深色主强调保留珊瑚 `#cc785c`（薄荷/紫外仅语义色）；深色触发=跟随系统。
-- **待办（followup backlog）**：`--hairline` 用作实心填充（rsa-calc:132/307）；progress-fill→`--accent`（tls-viz:191/dh-viz:458/sync-viz）；quiz 系列调色板；`tokens.wxss` 与 `theme-tokens.js` 漂移测试；~15 工具页残留暖 hairline（`#e6dfd8` 等）后续 `var(--hairline)` 化。
+- **待办（followup backlog，2026-08-23 已部分落定）**：
+  - ✅ `tokens.wxss` ⇄ `theme-tokens.js` 漂移测试（`tests/utils/tokens.wxss.test.js`，commit `b42a66a`）——4 断言，66 suites/1038 tests 全绿。
+  - ✅ 残留暖发丝线 → `var(--hairline)`（22 页边框/分隔线，commit `9253bc2`）；纯填充用 `#e6dfd8` 的轨道/槽位 → `var(--surface-2)`（5 页，commit `...` 补全）。
+  - ✅ quiz 系列 7 页结构性色 → 语义 token（commit `9f7fb27`）；`#06d6a0` 品牌绿作数据/状态色保留。
+  - ⏳ 仍未做：`progress-fill`→`--accent`（tls-viz:191/dh-viz:458/sync-viz，属 stepper chrome，边界可留）；`.wxml` 里 `backgroundColor="#e6dfd8"`（slider/progress 内联属性）。
+  - ⏳ 深色手动 DevTools 视觉确认（唯一 verify 步骤）。
 - **验证**：`npm test` 65 suites / 1034 tests 全绿；浅色模式在微信开发者工具模拟器截图验证（Bento 白卡渲染正常）。**深色需手动在 DevTools 切浅深色确认**（CLI 无强制外观工具）。
 - **分支状态**：`refactor/dual-theme-redesign` 已完成且最终全库审查 MERGE-READY（opus），**用户暂不合并**，分支保留。若合并，用 `git merge --no-ff refactor/dual-theme-redesign`（先 `npm test` + rebase -i master 整理）。
 - **Spec/Plan**：`docs/superpowers/specs/2026-08-23-dual-theme-redesign.md` / `docs/superpowers/plans/2026-08-23-dual-theme-redesign.md`
