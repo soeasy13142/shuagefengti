@@ -10,6 +10,7 @@ page {
   --accent: #cc785c;
   --accent-press: #a9583e;
   --on-accent: #ffffff;
+  /* 语义色：答对/答错。按设计 spec 亦作首页卡片顶彩条与分类 chip 的区分色调（有意复用，非偶然耦合）。 */
   --correct: #07c160;
   --wrong: #e64340;
   --card-tint-1: #fdf3ec;
