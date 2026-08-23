@@ -182,3 +182,19 @@ git status --short              # 检查未提交变更
 - **验证**：`npm test` 65 suites / 1034 tests 全绿；浅色模式在微信开发者工具模拟器截图验证（Bento 白卡渲染正常）。**深色需手动在 DevTools 切浅深色确认**（CLI 无强制外观工具）。
 - **分支状态**：`refactor/dual-theme-redesign` 已完成且最终全库审查 MERGE-READY（opus），**用户暂不合并**，分支保留。若合并，用 `git merge --no-ff refactor/dual-theme-redesign`（先 `npm test` + rebase -i master 整理）。
 - **Spec/Plan**：`docs/superpowers/specs/2026-08-23-dual-theme-redesign.md` / `docs/superpowers/plans/2026-08-23-dual-theme-redesign.md`
+
+### 2026-08-23 深色对比度修复（本分支 followup）
+
+- **背景**：上轮审查实测深色 `--wrong #5200ff`（vs 深色表面 2.0-2.5:1）与 `--ink-subtle #62666d`（surface-2 2.62:1）不达 WCAG AA；深色从未视觉验证（唯一未做 verify）。用户让 subagent 出若干候选色 + 浏览器 mockup 对比后选定。
+- **设计决策（用户选定，仅深色；浅色不变）**：深色 `--wrong` = `#ff7a6e` 珊瑚红（7.31/6.70/5.95）；深色 `--ink-subtle` = `#8f9298`（5.96/4.85）。
+- **改动**（细粒度 commit，均在 `refactor/dual-theme-redesign`，未合并未 push）：
+  - `3556d61` 深色 `--wrong` → `#ff7a6e`（tokens.wxss/theme-tokens.js/tokens.test.js）
+  - `07bf5a5` 深色 `--ink-subtle` → `#8f9298`
+  - `8e9623d` 深色 `.tag-*`/`.option-*` 底色与文字色匹配（app.wxss/records/record-detail）
+  - `aee3709` 文档注释：`--correct/--wrong` 兼具分类色条语义（spec 有意设计）
+  - `d4322b4` 首页/共享卡片已定义字面值改 `var()`；`.tool-card` 圆角 → `--radius-card`
+  - `b2c8d55` 统一 card-tint 深色回退语义为单一真源
+  - `92174e6` 新增 `tests/utils/contrast.test.js` 深色对比度回归（19 断言）
+- **验证**：`npm test` 67 suites / 1057 tests 全绿。
+- **新约定**：`--wrong`/`--ink-subtle` 深色取新值；改 token 需同步 `theme-tokens.js` 与 `tests/utils/contrast.test.js`。浅色语义色（`--correct #07c160` 等）用微信标准调色板，未纳入对比度断言。
+- **待办**：深色建议手动 DevTools 截图确认一次（本次仅数值/测试保证）；`progress-fill`→`--accent`、`.wxml` 内联 `backgroundColor` 未做。
