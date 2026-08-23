@@ -32,7 +32,7 @@ page {
     --hairline: #2a2a2a;
     --ink: #faf9f5;
     --ink-mute: #949494;
-    --ink-subtle: #62666d;
+    --ink-subtle: #8f9298; // 提亮（保证次要文字可读）
     --accent: #cc785c;
     --accent-press: #a9583e;
     --on-accent: #ffffff;

@@ -27,7 +27,7 @@ const DARK = {
   hairline: '#2a2a2a',
   ink: '#faf9f5',
   inkMute: '#949494',
-  inkSubtle: '#62666d',
+  inkSubtle: '#8f9298', // 提亮
   accent: '#cc785c',  // 珊瑚保留为主
   accentPress: '#a9583e',
   onAccent: '#ffffff',

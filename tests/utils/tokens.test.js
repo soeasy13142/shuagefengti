@@ -16,6 +16,7 @@ describe('theme tokens', () => {
     expect(DARK.accent).toBe('#cc785c');      // 珊瑚保留
     expect(DARK.correct).toBe('#3cffd0');     // 薄荷
     expect(DARK.wrong).toBe('#ff7a6e');       // 珊瑚红
+    expect(DARK.inkSubtle).toBe('#8f9298');    // 提亮（次要文字）
   });
   test('LIGHT 与 DARK 底/文字视觉对立', () => {
     expect(LIGHT.bg).not.toBe(DARK.bg);
