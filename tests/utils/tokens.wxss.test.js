@@ -27,6 +27,8 @@ const VAR_TO_KEY = {
 };
 
 const CARD_TINT_COUNT = 6;
+const CAT_ACCENT_COUNT = 5;
+const CAT_SOFT_COUNT = 5;
 
 // 从一段 CSS 中提取 `--var: value;` 声明，返回 { varName: value }
 function extractVars(css) {
@@ -77,6 +79,30 @@ describe('styles/tokens.wxss 与 utils/theme-tokens.js 同步', () => {
   test('深色 card-tint 与 DARK 一致（深色统一回退 --surface 色）', () => {
     for (let i = 0; i < CARD_TINT_COUNT; i += 1) {
       expect(darkVars[`--card-tint-${i + 1}`]).toBe(DARK.cardTint[i]);
+    }
+  });
+
+  test('浅色 cat-accent 数组与 LIGHT.catAccent 一致', () => {
+    for (let i = 0; i < CAT_ACCENT_COUNT; i += 1) {
+      expect(lightVars[`--cat-accent-${i + 1}`]).toBe(LIGHT.catAccent[i]);
+    }
+  });
+
+  test('浅色 cat-soft 数组与 LIGHT.catSoft 一致', () => {
+    for (let i = 0; i < CAT_SOFT_COUNT; i += 1) {
+      expect(lightVars[`--cat-soft-${i + 1}`]).toBe(LIGHT.catSoft[i]);
+    }
+  });
+
+  test('深色 cat-accent 数组与 DARK.catAccent 一致', () => {
+    for (let i = 0; i < CAT_ACCENT_COUNT; i += 1) {
+      expect(darkVars[`--cat-accent-${i + 1}`]).toBe(DARK.catAccent[i]);
+    }
+  });
+
+  test('深色 cat-soft 数组与 DARK.catSoft 一致', () => {
+    for (let i = 0; i < CAT_SOFT_COUNT; i += 1) {
+      expect(darkVars[`--cat-soft-${i + 1}`]).toBe(DARK.catSoft[i]);
     }
   });
 });

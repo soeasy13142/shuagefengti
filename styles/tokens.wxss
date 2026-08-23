@@ -19,6 +19,8 @@ page {
   --card-tint-4: #f5f1f8;
   --card-tint-5: #fbf1ec;
   --card-tint-6: #eef6f7;
+  --cat-accent-1: #07c160; --cat-accent-2: #cc785c; --cat-accent-3: #1890ff; --cat-accent-4: #e6a23c; --cat-accent-5: #8e6bd8;
+  --cat-soft-1: rgba(7,193,96,.12); --cat-soft-2: rgba(204,120,92,.12); --cat-soft-3: rgba(24,144,255,.12); --cat-soft-4: rgba(230,162,60,.12); --cat-soft-5: rgba(142,107,216,.12);
   --radius-card: 16rpx;
   --radius-btn: 12rpx;
   --radius-pill: 9999rpx;
@@ -45,6 +47,8 @@ page {
     --card-tint-4: #1c1c1c;
     --card-tint-5: #1c1c1c;
     --card-tint-6: #1c1c1c;
+    --cat-accent-1: #3cffd0; --cat-accent-2: #cc785c; --cat-accent-3: #6fb7ff; --cat-accent-4: #ffd166; --cat-accent-5: #b39aff;
+    --cat-soft-1: rgba(60,255,208,.14); --cat-soft-2: rgba(204,120,92,.16); --cat-soft-3: rgba(111,183,255,.14); --cat-soft-4: rgba(255,209,102,.14); --cat-soft-5: rgba(179,154,255,.14);
     --radius-card: 8rpx;
     --radius-btn: 4rpx;
     --radius-pill: 9999rpx;

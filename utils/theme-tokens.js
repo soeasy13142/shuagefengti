@@ -15,6 +15,8 @@ const LIGHT = {
   correct: '#07c160',
   wrong: '#e64340',
   cardTint: ['#fdf3ec', '#f4f4f7', '#eef4f0', '#f5f1f8', '#fbf1ec', '#eef6f7'],
+  catAccent: ['#07c160', '#cc785c', '#1890ff', '#e6a23c', '#8e6bd8'],
+  catSoft: ['rgba(7,193,96,.12)', 'rgba(204,120,92,.12)', 'rgba(24,144,255,.12)', 'rgba(230,162,60,.12)', 'rgba(142,107,216,.12)'],
   radiusCard: '16rpx',
   radiusBtn: '12rpx',
   radiusPill: '9999rpx',
@@ -34,6 +36,8 @@ const DARK = {
   correct: '#3cffd0', // 薄荷
   wrong: '#ff7a6e',   // 珊瑚红（提升对比度）
   cardTint: ['#1c1c1c', '#1c1c1c', '#1c1c1c', '#1c1c1c', '#1c1c1c', '#1c1c1c'], // 深色统一回退 --surface，不设分类彩
+  catAccent: ['#3cffd0', '#cc785c', '#6fb7ff', '#ffd166', '#b39aff'],
+  catSoft: ['rgba(60,255,208,.14)', 'rgba(204,120,92,.16)', 'rgba(111,183,255,.14)', 'rgba(255,209,102,.14)', 'rgba(179,154,255,.14)'],
   radiusCard: '8rpx',
   radiusBtn: '4rpx',
   radiusPill: '9999rpx',

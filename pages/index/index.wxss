@@ -355,6 +355,13 @@
   line-height: 1.4;
 }
 
+.featured-card.tint-1 .featured-card-category { color: var(--cat-accent-1); background: var(--cat-soft-1); }
+.featured-card.tint-2 .featured-card-category { color: var(--cat-accent-2); background: var(--cat-soft-2); }
+.featured-card.tint-3 .featured-card-category { color: var(--cat-accent-3); background: var(--cat-soft-3); }
+.featured-card.tint-4 .featured-card-category { color: var(--cat-accent-4); background: var(--cat-soft-4); }
+.featured-card.tint-5 .featured-card-category { color: var(--cat-accent-5); background: var(--cat-soft-5); }
+.featured-card.tint-6 .featured-card-category { color: var(--cat-accent-2); background: var(--cat-soft-2); } /* 未知分类回退珊瑚 */
+
 /* ── 详细模式：featured-card tagline 不截断 ── */
 .fc-tagline-detail {
   overflow: visible;
@@ -408,8 +415,6 @@
     font-family: var(--font-mono);
     text-transform: uppercase;
     letter-spacing: 2rpx;
-    color: var(--correct);
-    background: rgba(60,255,208,.12);
   }
   .featured-card-top .featured-card-name { letter-spacing: -2rpx; }
 
@@ -420,8 +425,12 @@
   .fc-tags-inline { color: var(--ink-mute); }
   .fc-diff-label { color: var(--ink-subtle); }
   .cat-section-title { color: var(--ink-subtle); }
-  .featured-card-category { color: var(--correct); }
 
   /* 深色分类顶彩条：由 Task 5 新增真实 <view class="topbar"> 元素 */
-  .featured-card .topbar { height: 5rpx; background: var(--correct); }
+  .featured-card.tint-1 .topbar { height: 5rpx; background: var(--cat-accent-1); }
+  .featured-card.tint-2 .topbar { height: 5rpx; background: var(--cat-accent-2); }
+  .featured-card.tint-3 .topbar { height: 5rpx; background: var(--cat-accent-3); }
+  .featured-card.tint-4 .topbar { height: 5rpx; background: var(--cat-accent-4); }
+  .featured-card.tint-5 .topbar { height: 5rpx; background: var(--cat-accent-5); }
+  .featured-card.tint-6 .topbar { height: 5rpx; background: var(--cat-accent-2); } /* 未知分类回退珊瑚 */
 }
