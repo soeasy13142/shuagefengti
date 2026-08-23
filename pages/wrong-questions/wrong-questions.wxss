@@ -8,7 +8,7 @@
 .sort-tabs {
   display: flex;
   gap: 4rpx;
-  background: #f0f2f5;
+  background: var(--hairline);
   border-radius: 12rpx;
   padding: 4rpx;
 }
@@ -17,20 +17,20 @@
   font-size: 24rpx;
   padding: 10rpx 28rpx;
   border-radius: 10rpx;
-  color: #8e8e93;
+  color: var(--ink-mute);
   font-weight: 500;
 }
 
 .tab-active {
-  background: #fff;
-  color: #07c160;
+  background: var(--surface);
+  color: var(--correct);
   font-weight: 700;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
 }
 
 .toggle-link {
   font-size: 24rpx;
-  color: #1890ff;
+  color: var(--accent);
   font-weight: 500;
 }
 
@@ -41,7 +41,7 @@
 }
 
 .wrong-item {
-  background: #fff;
+  background: var(--surface);
   border-radius: 20rpx;
   padding: 28rpx;
   display: flex;
@@ -60,7 +60,7 @@
 .wrong-stem {
   display: block;
   font-size: 28rpx;
-  color: #1a1a2e;
+  color: var(--ink);
   margin-bottom: 10rpx;
   font-weight: 500;
   overflow: hidden;
@@ -77,18 +77,18 @@
 
 .wrong-count {
   font-size: 22rpx;
-  color: #e64340;
+  color: var(--wrong);
   font-weight: 500;
 }
 
 .wrong-time {
   font-size: 22rpx;
-  color: #8e8e93;
+  color: var(--ink-mute);
 }
 
 .master-btn {
   font-size: 24rpx;
-  color: #07c160;
+  color: var(--correct);
   padding: 10rpx 24rpx;
   border: 2rpx solid rgba(7, 193, 96, 0.3);
   border-radius: 20rpx;
@@ -97,8 +97,8 @@
 
 .mastered-badge {
   font-size: 22rpx;
-  color: #8e8e93;
-  background: #f0f2f5;
+  color: var(--ink-mute);
+  background: var(--surface-2);
   padding: 8rpx 18rpx;
   border-radius: 20rpx;
 }
@@ -117,7 +117,7 @@
 
 .empty-text {
   font-size: 28rpx;
-  color: #8e8e93;
+  color: var(--ink-mute);
 }
 
 .redo-btn {
@@ -125,7 +125,7 @@
   bottom: 40rpx;
   left: 30rpx;
   right: 30rpx;
-  background: linear-gradient(135deg, #07c160, #06ad56);
+  background: linear-gradient(135deg, var(--accent), var(--accent-press));
   border-radius: 20rpx;
   padding: 28rpx;
   text-align: center;
@@ -133,7 +133,7 @@
 }
 
 .redo-text {
-  color: #fff;
+  color: var(--on-accent);
   font-size: 30rpx;
   font-weight: 700;
   letter-spacing: 2rpx;

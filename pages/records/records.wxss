@@ -5,7 +5,7 @@
 }
 
 .record-item {
-  background: #fff;
+  background: var(--surface);
   border-radius: 20rpx;
   padding: 32rpx;
   box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
@@ -21,7 +21,7 @@
 .record-name {
   font-size: 30rpx;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--ink);
 }
 
 .mode-tag {
@@ -31,7 +31,7 @@
   border-radius: 20rpx;
 }
 
-.tag-green { background: rgba(7, 193, 96, 0.1); color: #07c160; }
+.tag-green { background: rgba(7, 193, 96, 0.1); color: var(--correct); }
 .tag-blue { background: rgba(24, 144, 255, 0.1); color: #1890ff; }
 
 .record-stats {
@@ -45,12 +45,12 @@
   font-weight: 800;
 }
 
-.text-green { color: #07c160; }
-.text-red { color: #e64340; }
+.text-green { color: var(--correct); }
+.text-red { color: var(--wrong); }
 
 .record-detail, .record-time {
   font-size: 22rpx;
-  color: #8e8e93;
+  color: var(--ink-mute);
 }
 
 .empty {
@@ -67,5 +67,5 @@
 
 .empty-text {
   font-size: 28rpx;
-  color: #8e8e93;
+  color: var(--ink-mute);
 }
