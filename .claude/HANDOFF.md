@@ -198,3 +198,13 @@ git status --short              # 检查未提交变更
 - **验证**：`npm test` 67 suites / 1057 tests 全绿。
 - **新约定**：`--wrong`/`--ink-subtle` 深色取新值；改 token 需同步 `theme-tokens.js` 与 `tests/utils/contrast.test.js`。浅色语义色（`--correct #07c160` 等）用微信标准调色板，未纳入对比度断言。
 - **待办**：深色建议手动 DevTools 截图确认一次（本次仅数值/测试保证）；`progress-fill`→`--accent`、`.wxml` 内联 `backgroundColor` 未做。
+### 2026-08-23 深色导航栏 + 分类配色修复（本轮 followup）
+
+- **触发**：用户在微信开发者工具切深色后发现"设计不对"。用 `miniprogram-automator`（自动化端口 9420）截图复核。
+- **根因**：页面内容走 `prefers-color-scheme` 变深，但**原生导航栏** `theme.json` 的 `@navBg` 在模拟器不实时生效（`getSystemInfoSync().theme=dark` 也白）。`wx.setNavigationBarColor` 有效（顶层像素从白 215→深 25，且跨页保持）。
+- **A. 导航栏深色**（commit `1bbe830`）：新增 `utils/nav-theme.js`（按 `getAppBaseInfo().theme` 调 `setNavigationBarColor`，深 #131313/白字、浅 #faf9f5/黑字；`navThemeBehavior` 每页 show 时 apply）；`app.js` 注册 `wx.onThemeChange` 实时切换；22 主包页 + 13 分包页加 `behaviors`。保留 theme.json 作真机主机制。
+  - 约定：新增页面需同样挂 `navThemeBehavior`；`frontColor` 仅支持 #000/#fff。
+- **B. 分类配色**（commit `87986df`）：新增 `--cat-accent-N`/`--cat-soft-N`（N=1..5，浅/深）到 `styles/tokens.wxss`+`utils/theme-tokens.js`+同步测试；`pages/index/index.wxss` 顶彩条 + 分类 chip 走 `--cat-accent-N`（复用 index.js 已用 `_tint`→`tint-N` 类，纯 CSS 不动 JS）。5 类各一强调色（暗色：薄荷/珊瑚/蓝/琥珀/紫），消除全卡薄荷+无分类区分。
+- **C. 浅色 chip 对比度**（commit `2f9a7fd`）：浅色 5 分类 chip 实测 1.8-3.2:1 不达 AA，加深浅色 `--cat-accent-N`（#077a3e/#a2402a/#0a5fc0/#8f5f00/#5f3396，均 ≥4.5），深色不变。
+- **验证**：`npm test` 68 suites / 1069 tests 全绿；miniprogram-automator 深色截图确认导航深色 + 分类色区分（`/tmp/dark-catcolors.png`）。
+- **遗留**：深色 `操作系统` chip（珊瑚 #cc785c）小字对比 4.16:1（large-only，略低于 4.5，未强改品牌珊瑚）；浅色 chip 仅文字加深，`--cat-soft` 弱底保持不变。
