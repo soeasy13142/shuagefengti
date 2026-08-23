@@ -59,3 +59,11 @@ page {
 .tag-gray  { background: rgba(6, 6, 6, .04); color: var(--ink-subtle); }
 .tag-red   { background: rgba(230, 67, 64, .1); color: var(--wrong); }
 .tag-blue  { background: rgba(24, 144, 255, .1); color: #1890ff; }
+
+/* ── 深色模式：标签底色改用与 token 色相匹配的 rgba，避免浅色底+深色字错配 ── */
+@media (prefers-color-scheme: dark) {
+  .tag-green { background: rgba(60, 255, 208, .14); color: var(--correct); }
+  .tag-gray  { background: rgba(255, 255, 255, .06); color: var(--ink-subtle); }
+  .tag-red   { background: rgba(255, 122, 110, .16); color: var(--wrong); }
+  .tag-blue  { background: rgba(24, 144, 255, .16); color: #1890ff; }
+}

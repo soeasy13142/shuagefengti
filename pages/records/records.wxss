@@ -69,3 +69,9 @@
   font-size: 28rpx;
   color: var(--ink-mute);
 }
+
+/* ── 深色模式：标签底色与 token 色相匹配 ── */
+@media (prefers-color-scheme: dark) {
+  .tag-green { background: rgba(60, 255, 208, .14); color: var(--correct); }
+  .tag-blue  { background: rgba(24, 144, 255, .16); color: #1890ff; }
+}

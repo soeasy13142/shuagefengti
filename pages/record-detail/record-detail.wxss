@@ -183,3 +183,11 @@
   font-size: 24rpx;
   color: var(--ink-mute);
 }
+
+/* ── 深色模式：标签/选项底色与 token 色相匹配 ── */
+@media (prefers-color-scheme: dark) {
+  .tag-correct { background: rgba(60, 255, 208, .14); color: var(--correct); }
+  .tag-wrong   { background: rgba(255, 122, 110, .16); color: var(--wrong); }
+  .option-correct { background: rgba(60, 255, 208, .08); }
+  .option-wrong   { background: rgba(255, 122, 110, .08); }
+}
