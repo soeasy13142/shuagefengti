@@ -19,7 +19,7 @@ page {
   --card-tint-4: #f5f1f8;
   --card-tint-5: #fbf1ec;
   --card-tint-6: #eef6f7;
-  --cat-accent-1: #07c160; --cat-accent-2: #cc785c; --cat-accent-3: #1890ff; --cat-accent-4: #e6a23c; --cat-accent-5: #8e6bd8;
+  --cat-accent-1: #077a3e; --cat-accent-2: #a2402a; --cat-accent-3: #0a5fc0; --cat-accent-4: #8f5f00; --cat-accent-5: #5f3396;
   --cat-soft-1: rgba(7,193,96,.12); --cat-soft-2: rgba(204,120,92,.12); --cat-soft-3: rgba(24,144,255,.12); --cat-soft-4: rgba(230,162,60,.12); --cat-soft-5: rgba(142,107,216,.12);
   --radius-card: 16rpx;
   --radius-btn: 12rpx;

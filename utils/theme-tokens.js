@@ -15,7 +15,7 @@ const LIGHT = {
   correct: '#07c160',
   wrong: '#e64340',
   cardTint: ['#fdf3ec', '#f4f4f7', '#eef4f0', '#f5f1f8', '#fbf1ec', '#eef6f7'],
-  catAccent: ['#07c160', '#cc785c', '#1890ff', '#e6a23c', '#8e6bd8'],
+  catAccent: ['#077a3e', '#a2402a', '#0a5fc0', '#8f5f00', '#5f3396'], // 浅色加深到可读（保持色相）
   catSoft: ['rgba(7,193,96,.12)', 'rgba(204,120,92,.12)', 'rgba(24,144,255,.12)', 'rgba(230,162,60,.12)', 'rgba(142,107,216,.12)'],
   radiusCard: '16rpx',
   radiusBtn: '12rpx',
