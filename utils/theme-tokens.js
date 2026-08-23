@@ -33,7 +33,7 @@ const DARK = {
   onAccent: '#ffffff',
   correct: '#3cffd0', // 薄荷
   wrong: '#ff7a6e',   // 珊瑚红（提升对比度）
-  cardTint: [],       // 深色弃用分类慕斯彩
+  cardTint: ['#1c1c1c', '#1c1c1c', '#1c1c1c', '#1c1c1c', '#1c1c1c', '#1c1c1c'], // 深色统一回退 --surface，不设分类彩
   radiusCard: '8rpx',
   radiusBtn: '4rpx',
   radiusPill: '9999rpx',

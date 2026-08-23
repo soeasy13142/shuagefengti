@@ -74,13 +74,9 @@ describe('styles/tokens.wxss 与 utils/theme-tokens.js 同步', () => {
     }
   });
 
-  test('深色 card-tint 与 DARK 一致（cardTint 为空时回退到 surface 色）', () => {
+  test('深色 card-tint 与 DARK 一致（深色统一回退 --surface 色）', () => {
     for (let i = 0; i < CARD_TINT_COUNT; i += 1) {
-      const expected =
-        DARK.cardTint.length > 0
-          ? DARK.cardTint[i]
-          : DARK.surface; // 深色弃用分类彩，wxss 硬编码为 surface 色
-      expect(darkVars[`--card-tint-${i + 1}`]).toBe(expected);
+      expect(darkVars[`--card-tint-${i + 1}`]).toBe(DARK.cardTint[i]);
     }
   });
 });
