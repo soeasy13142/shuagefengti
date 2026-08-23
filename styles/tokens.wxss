@@ -37,7 +37,7 @@ page {
     --accent-press: #a9583e;
     --on-accent: #ffffff;
     --correct: #3cffd0;
-    --wrong: #5200ff;
+    --wrong: #ff7a6e; // 珊瑚红（提升对比度）
     --card-tint-1: #1c1c1c;
     --card-tint-2: #1c1c1c;
     --card-tint-3: #1c1c1c;

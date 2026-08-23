@@ -32,7 +32,7 @@ const DARK = {
   accentPress: '#a9583e',
   onAccent: '#ffffff',
   correct: '#3cffd0', // 薄荷
-  wrong: '#5200ff',   // 紫外
+  wrong: '#ff7a6e',   // 珊瑚红（提升对比度）
   cardTint: [],       // 深色弃用分类慕斯彩
   radiusCard: '8rpx',
   radiusBtn: '4rpx',
