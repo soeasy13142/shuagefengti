@@ -338,7 +338,7 @@
 .path-pill {
   font-size: 20rpx;
   color: var(--ink);
-  background: #e6dfd8;
+  background: var(--surface-2);
   padding: 4rpx 10rpx;
   border-radius: 8rpx;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;

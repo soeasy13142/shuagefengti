@@ -269,7 +269,7 @@
 
 .semaphore-track {
   height: 24rpx;
-  background: #e6dfd8;
+  background: var(--surface-2);
   border-radius: 12rpx;
   overflow: hidden;
 }

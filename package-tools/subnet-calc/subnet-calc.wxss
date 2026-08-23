@@ -449,7 +449,7 @@
 }
 
 .and-bit-dim {
-  background: #e6dfd8;
+  background: var(--surface-2);
   color: #8e8b82;
 }
 
@@ -461,7 +461,7 @@
 }
 
 .and-bit-done {
-  background: #e6dfd8;
+  background: var(--surface-2);
   color: #6c6a64;
 }
 
