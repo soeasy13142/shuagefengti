@@ -116,19 +116,15 @@ function _processBlock(H, block) {
 /* ── Public API ── */
 
 /**
- * Compute SHA-256 of a message string.
+ * Compute SHA-256 of raw bytes (Uint8Array).
  *
- * @param {string} message
- * @param {'utf-8'} [encoding] — only utf-8 supported
+ * @param {Uint8Array} msgBytes
  * @returns {string} 64-character lowercase hex digest
  */
-function sha256(message, encoding) {
-  if (encoding !== undefined && encoding !== 'utf-8') {
-    throw new Error('Only utf-8 encoding is supported');
+function sha256Bytes(msgBytes) {
+  if (!(msgBytes instanceof Uint8Array)) {
+    throw new Error('sha256Bytes expects a Uint8Array');
   }
-
-  // 1. UTF-8 encode
-  const msgBytes = utf8Encode(message === undefined || message === null ? '' : String(message));
   const msgLenBits = msgBytes.length * 8;
 
   // 2. Pad
@@ -136,7 +132,6 @@ function sha256(message, encoding) {
   const padded = new Uint8Array(msgBytes.length + 1 + padLen + 8);
   padded.set(msgBytes, 0);
   padded[msgBytes.length] = 0x80;
-  // + padLen zeros (already zero)
   // Append 64-bit big-endian bit length
   const lenHigh = Math.floor(msgLenBits / 0x100000000);
   const lenLow  = msgLenBits >>> 0;
@@ -166,8 +161,25 @@ function sha256(message, encoding) {
   return hex;
 }
 
+/**
+ * Compute SHA-256 of a message string.
+ *
+ * @param {string} message
+ * @param {'utf-8'} [encoding] — only utf-8 supported
+ * @returns {string} 64-character lowercase hex digest
+ */
+function sha256(message, encoding) {
+  if (encoding !== undefined && encoding !== 'utf-8') {
+    throw new Error('Only utf-8 encoding is supported');
+  }
+
+  const msgBytes = utf8Encode(message === undefined || message === null ? '' : String(message));
+  return sha256Bytes(msgBytes);
+}
+
 module.exports = {
   sha256,
+  sha256Bytes,
   _K,
   _H_INIT
 };

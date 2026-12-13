@@ -126,6 +126,15 @@
 .diff-bit {
   width: 10rpx;
   height: 24rpx;
+  border-radius: 2rpx;
+}
+
+.diff-bit-diff {
+  background-color: var(--accent);
+}
+
+.diff-bit-same {
+  background-color: var(--hairline);
 }
 
 .control-band {
@@ -175,8 +184,8 @@
 }
 
 .w-cell {
-  width: calc(12.5% - 6rpx);
-  background-color: #faf9f5;
+  width: calc(25% - 6rpx);
+  background-color: var(--surface-2);
   border-radius: 8rpx;
   padding: 8rpx 4rpx;
   text-align: center;
@@ -185,20 +194,20 @@
 }
 
 .w-cell-active {
-  border-color: #cc785c;
-  background-color: #f5ede2;
+  border-color: var(--accent);
+  background-color: var(--cat-soft-2);
 }
 
 .w-index {
   display: block;
   font-size: 18rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .w-value {
   display: block;
   font-size: 20rpx;
-  color: #141413;
+  color: var(--ink);
   font-family: monospace;
 }
 

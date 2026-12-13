@@ -136,7 +136,7 @@
 }
 
 .panel-bob {
-  border-left: 6rpx solid #6c8c8c;
+  border-left: 6rpx solid var(--cat-accent-1);
 }
 
 .panel-title {
@@ -222,8 +222,8 @@
 /* ── Eve 中间面板（MITM） ── */
 
 .panel-eve {
-  background-color: #f5e6d0;
-  border: 2rpx dashed #cc4444;
+  background-color: var(--cat-soft-2);
+  border: 2rpx dashed var(--wrong);
   border-radius: 24rpx;
   padding: 20rpx;
   min-width: 200rpx;
@@ -234,7 +234,7 @@
 .eve-title {
   font-size: 26rpx;
   font-weight: 600;
-  color: #cc4444;
+  color: var(--wrong);
   display: block;
   text-align: center;
   margin-bottom: 6rpx;
@@ -271,11 +271,11 @@
 .arrow-label {
   font-size: 22rpx;
   font-weight: 600;
-  color: #6c8c8c;
+  color: var(--cat-accent-1);
   white-space: nowrap;
   margin-bottom: 6rpx;
   text-align: center;
-  background: #faf9f5;
+  background: var(--surface-2);
   padding: 2rpx 10rpx;
   border-radius: 8rpx;
 }
@@ -294,40 +294,40 @@
 .arrow-line {
   width: 60rpx;
   height: 0;
-  border-top: 4rpx solid #6c8c8c;
+  border-top: 4rpx solid var(--cat-accent-1);
 }
 
 .arrow-head {
   width: 0;
   height: 0;
-  border-left: 14rpx solid #6c8c8c;
+  border-left: 14rpx solid var(--cat-accent-1);
   border-top: 10rpx solid transparent;
   border-bottom: 10rpx solid transparent;
 }
 
 .arrow-track.left .arrow-head {
   border-left: none;
-  border-right: 14rpx solid #6c8c8c;
+  border-right: 14rpx solid var(--cat-accent-1);
 }
 
 /* MITM 红色虚线箭头 */
 
 .arrow-mitm .arrow-line {
-  border-top: 4rpx dashed #cc4444;
+  border-top: 4rpx dashed var(--wrong);
 }
 
 .arrow-mitm .arrow-head {
-  border-left-color: #cc4444;
+  border-left-color: var(--wrong);
 }
 
 .arrow-mitm .arrow-track.left .arrow-head {
   border-left: none;
-  border-right: 14rpx solid #cc4444;
+  border-right: 14rpx solid var(--wrong);
 }
 
 .arrow-mitm .arrow-label {
-  color: #cc4444;
-  background: #faf9f5;
+  color: var(--wrong);
+  background: var(--surface-2);
 }
 
 /* ── 密钥一致性 ── */
@@ -342,13 +342,13 @@
 
 .verify-ok {
   font-size: 28rpx;
-  color: #3a8a5c;
+  color: var(--correct);
   font-weight: 600;
 }
 
 .verify-warn {
   font-size: 28rpx;
-  color: #cc4444;
+  color: var(--wrong);
   font-weight: 600;
 }
 
@@ -389,7 +389,7 @@
 }
 
 .step-mitm {
-  border-left: 6rpx solid #cc4444;
+  border-left: 6rpx solid var(--wrong);
 }
 
 .step-type {

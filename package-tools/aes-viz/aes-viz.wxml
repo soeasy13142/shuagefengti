@@ -42,7 +42,7 @@
       <view class="ctrl-btn ctrl-sm" bindtap="onNextStep">▶</view>
     </view>
     <view class="step-dots">
-      <view wx:for="{{stepSequence}}" wx:key="index" class="step-dot {{item.active ? 'dot-active' : ''}} {{item.done ? 'dot-done' : ''}}">
+      <view wx:for="{{stepSequence}}" wx:key="index" class="step-dot {{item.active ? 'dot-active' : ''}} {{item.done ? 'dot-done' : ''}} {{item.skipped ? 'dot-skipped' : ''}}">
         <text class="dot-num">{{index + 1}}</text>
         <text class="dot-label">{{item.name}}</text>
       </view>
@@ -60,7 +60,7 @@
 
     <!-- 步骤序号 -->
     <view class="step-sequence">
-      <view wx:for="{{stepSequence}}" wx:key="index" class="seq-item {{item.active ? 'seq-active' : ''}} {{item.done ? 'seq-done' : ''}}">
+      <view wx:for="{{stepSequence}}" wx:key="index" class="seq-item {{item.active ? 'seq-active' : ''}} {{item.done ? 'seq-done' : ''}} {{item.skipped ? 'seq-skipped' : ''}}">
         <text class="seq-num">{{index + 1}}</text>
         <text class="seq-name">{{item.name}}</text>
       </view>
@@ -90,18 +90,18 @@
   <!-- ===== MixColumns 详情 ===== -->
   <view class="detail-band" wx:if="{{mixcolDisplay.length > 0 && currentStep === 2}}">
     <text class="section-title">MixColumns · 列混合</text>
-    <view wx:for="{{mixcolDisplay}}" wx:for-index="mci" wx:key="index" class="mixcol-card">
-      <text class="mixcol-title">列 {{item.col}}</text>
+    <view wx:for="{{mixcolDisplay}}" wx:for-index="mci" wx:for-item="colItem" wx:key="col" class="mixcol-card">
+      <text class="mixcol-title">列 {{colItem.col}}</text>
       <view class="mixcol-formula">
         <text class="formula-line">s0' = (02·s0)⊕(03·s1)⊕s2⊕s3</text>
       </view>
       <view class="mixcol-detail">
-        <text wx:for="{{item.inputHexes}}" wx:for-index="ri" wx:key="index" class="mixcol-byte">
-          s{{ri}} = 0x{{item.inputHexes[ri]}}
+        <text wx:for="{{colItem.inputHexes}}" wx:for-index="ri" wx:for-item="hex" wx:key="ri" class="mixcol-byte">
+          s{{ri}} = 0x{{hex}}
         </text>
         <text class="mixcol-result-sign">→</text>
-        <text wx:for="{{item.outputHexes}}" wx:for-index="ri" wx:key="index" class="mixcol-byte mixcol-result">
-          s{{ri}}' = 0x{{item.outputHexes[ri]}}
+        <text wx:for="{{colItem.outputHexes}}" wx:for-index="ri" wx:for-item="hex" wx:key="ri" class="mixcol-byte mixcol-result">
+          s{{ri}}' = 0x{{hex}}
         </text>
       </view>
     </view>
@@ -124,7 +124,7 @@
       <text class="result-value mono result-key">{{initialRoundKey}}</text>
     </view>
     <view class="result-card">
-      <text class="result-label">最终密文 (64 hex)</text>
+      <text class="result-label">最终密文 (32 hex)</text>
       <text class="result-value mono result-ct">{{ciphertextHex}}</text>
     </view>
   </view>

@@ -1,9 +1,11 @@
 const { generateKeypair, encrypt, decrypt, modPowWithSteps, isPrime, detectWeakKey } = require('../../utils/rsa-core');
 const { PRIMES_2_997 } = require('../../utils/rsa-primes');
 
-const PRIME_INDICES = PRIMES_2_997.map(function(p, i) {
+const VALID_PRIMES = PRIMES_2_997.filter(function(p) { return p >= 3; });
+const PRIME_INDICES = VALID_PRIMES.map(function(p, i) {
   return { id: i, val: p, label: '' + p };
 });
+const TEXT_MODE_OPTIONS = ['加密', '解密'];
 
 Page({
   behaviors: [require('../../utils/nav-theme').navThemeBehavior],
@@ -23,57 +25,43 @@ Page({
     // 加密/解密
     plaintext: '42',
     ciphertext: '',
+    computedPlaintext: '',
+    computedCiphertext: '',
     encrypted: null,
     decrypted: null,
     modPowSteps: null,
     modPowLabel: '',
 
-    // 数论细节面板
-    showDetails: false,
+    // 独立折叠状态
+    showModPowDetails: false,
+    showPhiDetails: false,
+    showEeDetails: false,
 
     // 弱密钥提示
     wienerWarning: '',
     weakKeyWarnings: [],
 
-    // 共模检测
-    knownKeys: [],
-
-    // 扩展欧几里得步骤展开
-    showEeDetails: false,
-
     // 文字模式
     textModePlain: '',
     textModeResult: null,
+    textModeOptions: TEXT_MODE_OPTIONS,
+    textModeIndex: 0,
     textModeType: 'encrypt', // 'encrypt' | 'decrypt'
     textModeOutput: '',
 
     // 引导弹窗
-    showRsaIntro: false,
-    rsaIntroContent: [
-      {
-        icon: '🔑',
-        title: '选择素数',
-        body: '从内置素数表中选择两个素数 p 和 q（或手动输入）。\n工具会自动计算 n = p × q 和 φ(n) = (p-1)(q-1)。\n\n提示：建议选小素数（2-100），计算过程更清晰。'
-      },
-      {
-        icon: '⚙️',
-        title: '生成密钥',
-        body: '选择公钥指数 e（通常选 65537 或 3、5）。\n工具会用扩展欧几里得算法计算私钥 d ≡ e⁻¹ mod φ(n)。\n\n数学过程每一步都展开展示，可以跟踪模逆的计算。'
-      },
-      {
-        icon: '🔐',
-        title: '加密与解密',
-        body: '输入明文消息（数字形式），点击「加密」查看密文。\n点击「解密」验证原始消息可以还原。\n\n模幂运算使用快速幂算法，二进制分解过程可逐位追踪。'
-      }
-    ]
+    showRsaIntro: false
   },
 
+  _knownKeys: null,
+
   onLoad: function() {
+    this._knownKeys = [];
     this._updateFromInputs();
     let showIntro = false;
     try {
-      showIntro = !wx.getStorageSync('intro_seen_rsa');
-    } catch(e) {}
+      showIntro = !wx.getStorageSync('intro_v2_rsa-calc');
+    } catch (e) { /* 静默降级 */ }
     this.setData({ showRsaIntro: showIntro });
   },
 
@@ -82,13 +70,13 @@ Page({
   _updateFromInputs: function() {
     const pStr = this.data.inputP.trim();
     const qStr = this.data.inputQ.trim();
-    const p = parseInt(pStr, 10);
-    const q = parseInt(qStr, 10);
+    const p = /^\d+$/.test(pStr) ? parseInt(pStr, 10) : NaN;
+    const q = /^\d+$/.test(qStr) ? parseInt(qStr, 10) : NaN;
     let pError = '';
     let qError = '';
 
     if (pStr === '' || isNaN(p)) {
-      pError = '请输入数值';
+      pError = '请输入整数';
     } else if (p <= 2 || p > 997) {
       pError = 'p 应在 3~997 之间（演示限制，p=2 会导致 n 可被轻易分解）';
     } else if (!isPrime(p)) {
@@ -96,7 +84,7 @@ Page({
     }
 
     if (qStr === '' || isNaN(q)) {
-      qError = '请输入数值';
+      qError = '请输入整数';
     } else if (q <= 2 || q > 997) {
       qError = 'q 应在 3~997 之间（演示限制，q=2 会导致 n 可被轻易分解）';
     } else if (!isPrime(q)) {
@@ -123,14 +111,16 @@ Page({
 
   onPSelect: function(e) {
     const idx = parseInt(e.detail.value, 10);
-    const val = PRIMES_2_997[idx];
+    const val = VALID_PRIMES[idx];
+    if (val === undefined) return;
     this.setData({ primeIndexP: idx, inputP: '' + val });
     this._updateFromInputs();
   },
 
   onQSelect: function(e) {
     const idx = parseInt(e.detail.value, 10);
-    const val = PRIMES_2_997[idx];
+    const val = VALID_PRIMES[idx];
+    if (val === undefined) return;
     this.setData({ primeIndexQ: idx, inputQ: '' + val });
     this._updateFromInputs();
   },
@@ -138,15 +128,23 @@ Page({
   // ── 随机选择 ──
 
   onRandomP: function() {
-    const idx = Math.floor(Math.random() * PRIMES_2_997.length);
-    const val = PRIMES_2_997[idx];
+    const other = parseInt(this.data.inputQ, 10);
+    let idx = Math.floor(Math.random() * VALID_PRIMES.length);
+    if (VALID_PRIMES[idx] === other) {
+      idx = (idx + 1) % VALID_PRIMES.length;
+    }
+    const val = VALID_PRIMES[idx];
     this.setData({ primeIndexP: idx, inputP: '' + val });
     this._updateFromInputs();
   },
 
   onRandomQ: function() {
-    const idx = Math.floor(Math.random() * PRIMES_2_997.length);
-    const val = PRIMES_2_997[idx];
+    const other = parseInt(this.data.inputP, 10);
+    let idx = Math.floor(Math.random() * VALID_PRIMES.length);
+    if (VALID_PRIMES[idx] === other) {
+      idx = (idx + 1) % VALID_PRIMES.length;
+    }
+    const val = VALID_PRIMES[idx];
     this.setData({ primeIndexQ: idx, inputQ: '' + val });
     this._updateFromInputs();
   },
@@ -170,8 +168,8 @@ Page({
       key._verifyDetail = verifyDetail;
 
       // 弱密钥检测（含 Wiener + 共模）
-      const knownKeys = this.data.knownKeys;
-      const warnings = detectWeakKey(key, { knownKeys: knownKeys });
+      if (!this._knownKeys) this._knownKeys = [];
+      const warnings = detectWeakKey(key, { knownKeys: this._knownKeys });
       let wienerWarning = '';
       const weakKeyWarnings = [];
       for (let i = 0; i < warnings.length; i++) {
@@ -184,17 +182,19 @@ Page({
       }
 
       // 记录已知密钥（用于共模检测），上限 50 条
-      knownKeys.push({ n: key.n, e: key.e });
-      if (knownKeys.length > 50) knownKeys.shift();
+      this._knownKeys.push({ n: key.n, e: key.e });
+      if (this._knownKeys.length > 50) this._knownKeys.shift();
 
       this.setData({
         keypair: key,
         wienerWarning: wienerWarning,
         weakKeyWarnings: weakKeyWarnings,
-        knownKeys: knownKeys,
         encrypted: null,
         decrypted: null,
+        computedPlaintext: '',
+        computedCiphertext: '',
         modPowSteps: null,
+        showModPowDetails: false,
         showEeDetails: false
       });
     } catch (e) {
@@ -210,13 +210,13 @@ Page({
       return;
     }
     const mStr = this.data.plaintext.trim();
-    const m = parseInt(mStr, 10);
-    if (isNaN(m) || mStr === '') {
-      wx.showToast({ title: '请输入有效明文', icon: 'none' });
+    if (!/^\d+$/.test(mStr)) {
+      wx.showToast({ title: '请输入非负整数明文', icon: 'none' });
       return;
     }
-    if (m >= this.data.keypair.n) {
-      wx.showToast({ title: '明文必须小于 n（当前 n=' + this.data.keypair.n + '）', icon: 'none' });
+    const m = parseInt(mStr, 10);
+    if (m < 0 || m >= this.data.keypair.n) {
+      wx.showToast({ title: '明文需满足 0 ≤ m < ' + this.data.keypair.n, icon: 'none' });
       return;
     }
 
@@ -224,7 +224,9 @@ Page({
     const steps = modPowWithSteps(m, this.data.keypair.e, this.data.keypair.n);
     this.setData({
       encrypted: c,
+      computedPlaintext: String(m),
       decrypted: null,
+      computedCiphertext: '',
       modPowSteps: steps,
       modPowLabel: m + '^' + this.data.keypair.e + ' mod ' + this.data.keypair.n
     });
@@ -236,9 +238,13 @@ Page({
       return;
     }
     const cStr = this.data.ciphertext.trim();
+    if (!/^\d+$/.test(cStr)) {
+      wx.showToast({ title: '请输入非负整数密文', icon: 'none' });
+      return;
+    }
     const c = parseInt(cStr, 10);
-    if (isNaN(c) || cStr === '') {
-      wx.showToast({ title: '请输入有效密文', icon: 'none' });
+    if (c < 0 || c >= this.data.keypair.n) {
+      wx.showToast({ title: '密文需满足 0 ≤ c < ' + this.data.keypair.n, icon: 'none' });
       return;
     }
 
@@ -246,7 +252,9 @@ Page({
     const steps = modPowWithSteps(c, this.data.keypair.d, this.data.keypair.n);
     this.setData({
       decrypted: m,
+      computedCiphertext: String(c),
       encrypted: null,
+      computedPlaintext: '',
       modPowSteps: steps,
       modPowLabel: c + '^' + this.data.keypair.d + ' mod ' + this.data.keypair.n
     });
@@ -260,10 +268,14 @@ Page({
     this.setData({ ciphertext: e.detail.value });
   },
 
-  // ── 模幂过程展开 ──
+  // ── 折叠展开 ──
 
-  onToggleDetails: function() {
-    this.setData({ showDetails: !this.data.showDetails });
+  onToggleModPowDetails: function() {
+    this.setData({ showModPowDetails: !this.data.showModPowDetails });
+  },
+
+  onTogglePhiDetails: function() {
+    this.setData({ showPhiDetails: !this.data.showPhiDetails });
   },
 
   onToggleEeDetails: function() {
@@ -277,7 +289,14 @@ Page({
   },
 
   onTextModeTypeChange: function(e) {
-    this.setData({ textModeType: e.detail.value });
+    const idx = parseInt(e.detail.value, 10);
+    const type = idx === 1 ? 'decrypt' : 'encrypt';
+    this.setData({
+      textModeIndex: idx,
+      textModeType: type,
+      textModeResult: null,
+      textModeOutput: ''
+    });
   },
 
   onTextModeRun: function() {
@@ -286,49 +305,70 @@ Page({
       return;
     }
     const text = this.data.textModePlain;
-    if (!text) {
-      wx.showToast({ title: '请输入文本', icon: 'none' });
+    if (!text || !text.trim()) {
+      wx.showToast({ title: '请输入内容', icon: 'none' });
       return;
     }
 
-    // 检查是否包含非 ASCII 字符
-    for (let i = 0; i < text.length; i++) {
-      if (text.charCodeAt(i) > 127) {
-        wx.showToast({ title: '暂只支持 ASCII 字符', icon: 'none' });
-        return;
-      }
-    }
-
     const key = this.data.keypair;
-    const results = [];
     const isEncrypt = this.data.textModeType === 'encrypt';
+    const results = [];
 
-    for (let j = 0; j < text.length; j++) {
-      const code = text.charCodeAt(j);
-      if (code >= key.n) {
-        wx.showToast({ title: '字符码值 (' + code + ') 超出 n=' + key.n + '，请换更大 p/q', icon: 'none' });
-        return;
+    if (isEncrypt) {
+      for (let i = 0; i < text.length; i++) {
+        if (text.charCodeAt(i) > 127) {
+          wx.showToast({ title: '暂只支持 ASCII 字符', icon: 'none' });
+          return;
+        }
       }
-      let out;
-      if (isEncrypt) {
-        out = encrypt(code, key.e, key.n);
-      } else {
-        out = decrypt(code, key.d, key.n);
+      const cipherTokens = [];
+      for (let j = 0; j < text.length; j++) {
+        const code = text.charCodeAt(j);
+        if (code >= key.n) {
+          wx.showToast({ title: '字符码值 (' + code + ') 超出 n=' + key.n + '，请换更大 p/q', icon: 'none' });
+          return;
+        }
+        const out = encrypt(code, key.e, key.n);
+        cipherTokens.push(String(out));
+        results.push({ col1: text[j], col2: code, col3: out });
       }
-      results.push({ char: text[j], code: code, out: out });
+      this.setData({
+        textModeResult: results,
+        textModeOutput: cipherTokens.join(' ')
+      });
+    } else {
+      const tokens = text.trim().split(/[\s,，]+/).filter(Boolean);
+      let decodedStr = '';
+      for (let k = 0; k < tokens.length; k++) {
+        if (!/^\d+$/.test(tokens[k])) {
+          wx.showToast({ title: '密文须为空格分隔的非负整数', icon: 'none' });
+          return;
+        }
+        const c = parseInt(tokens[k], 10);
+        if (c < 0 || c >= key.n) {
+          wx.showToast({ title: '密文 ' + c + ' 超出范围 [0, ' + (key.n - 1) + ']', icon: 'none' });
+          return;
+        }
+        const m = decrypt(c, key.d, key.n);
+        const ch = (m >= 32 && m <= 126) ? String.fromCharCode(m) : '·';
+        decodedStr += ch;
+        results.push({ col1: c, col2: m, col3: ch });
+      }
+      this.setData({
+        textModeResult: results,
+        textModeOutput: decodedStr
+      });
     }
-
-    this.setData({ textModeResult: results });
   },
 
   onTextModeClear: function() {
-    this.setData({ textModePlain: '', textModeResult: null });
+    this.setData({ textModePlain: '', textModeResult: null, textModeOutput: '' });
   },
 
   // ── 引导弹窗 ──
 
   onRsaIntroClose: function() {
     this.setData({ showRsaIntro: false });
-    try { wx.setStorageSync('intro_seen_rsa', true); } catch(e) {}
+    try { wx.setStorageSync('intro_v2_rsa-calc', true); } catch (e) { /* 静默降级 */ }
   }
 });

@@ -9,9 +9,10 @@ Page({
   behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     message: 'The quick brown fox jumps over the lazy dog',
+    computedMessage: '',
     byteLength: 0,
     numBlocks: 0,
-    rounds: [],
+    hasResult: false,
     currentRound: 0,
     currentRoundData: null,
     wGrid: [],
@@ -28,6 +29,7 @@ Page({
 
   _rounds: [],
   _playTimer: null,
+  _prevHighlightIdx: -1,
 
   onLoad() {
     this._refreshMeta(this.data.message);
@@ -74,34 +76,43 @@ Page({
 
     this._rounds = result.rounds;
 
-    // Avalanche comparison: flip 1 bit of input
+    // Avalanche comparison: flip 1 bit of actual UTF-8 bytes
     let avalanche;
     try {
       const flipped = flipFirstBit(message, 'utf-8');
-      const report = avalancheReport(message, flipped.flippedStr, 'utf-8');
-      avalanche = this._buildAvalancheData(report, flipped.flippedStr);
+      const report = avalancheReport(flipped.original, flipped.flipped);
+      avalanche = this._buildAvalancheData(report, flipped.flippedDisplay);
     } catch (err) {
       avalanche = { error: String(err.message) };
     }
 
+    const initialWGrid = result.rounds.length > 0
+      ? this._buildWGrid(result.rounds[0].W, 0)
+      : [];
+    this._prevHighlightIdx = 0;
+
     this.setData({
-      rounds: result.rounds,
+      hasResult: result.rounds.length > 0,
+      computedMessage: message,
       currentRound: 0,
+      wGrid: initialWGrid,
       finalHash: result.finalHash,
       numBlocks: result.numBlocks,
       byteLength: bytes,
       avalanche,
       isPlaying: false
     });
-    this._renderRound(0);
+    this._renderRound(0, true);
     this._startPlay();
   },
 
   onReset() {
     this._stopPlay();
     this._rounds = [];
+    this._prevHighlightIdx = -1;
     this.setData({
-      rounds: [],
+      hasResult: false,
+      computedMessage: '',
       currentRound: 0,
       currentRoundData: null,
       wGrid: [],
@@ -128,6 +139,9 @@ Page({
     if (this.data.isPlaying) {
       this._stopPlay();
     } else {
+      if (this._rounds.length > 0 && this.data.currentRound >= this._rounds.length - 1) {
+        this._renderRound(0);
+      }
       this._startPlay();
     }
   },
@@ -164,21 +178,29 @@ Page({
     });
   },
 
-  _renderRound(idx) {
+  _renderRound(idx, skipWGridPatch) {
     const r = this._rounds[idx];
     if (!r) return;
-    const wGrid = this._buildWGrid(r.W, idx);
     const toHex = (v) => v.toString(16).padStart(8, '0');
     const currentRoundData = {
       aHex: toHex(r.a), bHex: toHex(r.b), cHex: toHex(r.c), dHex: toHex(r.d),
       eHex: toHex(r.e), fHex: toHex(r.f), gHex: toHex(r.g), hHex: toHex(r.h),
       T1Hex: toHex(r.T1), T2Hex: toHex(r.T2), KHex: toHex(r.K)
     };
-    this.setData({
+    const patch = {
       currentRound: idx,
-      currentRoundData,
-      wGrid
-    });
+      currentRoundData
+    };
+    if (!skipWGridPatch && this._prevHighlightIdx !== idx) {
+      if (this._prevHighlightIdx >= 0 && this._prevHighlightIdx < 64) {
+        patch['wGrid[' + this._prevHighlightIdx + '].highlight'] = false;
+      }
+      if (idx >= 0 && idx < 64) {
+        patch['wGrid[' + idx + '].highlight'] = true;
+      }
+      this._prevHighlightIdx = idx;
+    }
+    this.setData(patch);
   },
 
   _buildWGrid(W, currentT) {
@@ -186,14 +208,14 @@ Page({
     for (let i = 0; i < 64; i++) {
       grid.push({
         index: i,
-        value: W[i].toString(16).padStart(8, '0').slice(0, 6),
+        value: W[i].toString(16).padStart(8, '0'),
         highlight: i === currentT
       });
     }
     return grid;
   },
 
-  _buildAvalancheData(report, flippedStr) {
+  _buildAvalancheData(report, flippedDisplay) {
     const diffBits = [];
     for (let i = 0; i < 256; i++) {
       const nibbleA = parseInt(report.originalHash[Math.floor(i / 4)], 16);
@@ -206,7 +228,7 @@ Page({
       bitDistance: report.bitDistance,
       diffPercent: Math.round(report.diffRatio * 100),
       diffBits,
-      flippedText: flippedStr
+      flippedDisplay
     };
   },
 

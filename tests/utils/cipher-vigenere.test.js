@@ -41,4 +41,8 @@ describe('vigenereWithSteps', () => {
     expect(steps.mapping.length).toBe(12);
     expect(steps.offsets.length).toBeGreaterThan(0);
   });
+  test('throws on empty or non-alpha key', () => {
+    expect(() => vigenereWithSteps('HELLO', '')).toThrow('alphabetic');
+    expect(() => vigenereWithSteps('HELLO', '12345!')).toThrow('alphabetic');
+  });
 });

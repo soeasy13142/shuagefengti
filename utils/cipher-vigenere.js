@@ -96,6 +96,9 @@ function vigenereDecrypt(ciphertext, key) {
  */
 function vigenereWithSteps(plaintext, key) {
   const cleanKey = _filterKey(key);
+  if (cleanKey.length === 0) {
+    throw new Error('Key must contain at least one alphabetic character');
+  }
   let result = '';
   let keyRepeated = '';
   const offsets = [];

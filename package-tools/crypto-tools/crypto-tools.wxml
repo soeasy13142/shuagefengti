@@ -69,14 +69,15 @@
         <view class="freq-chart">
           <view wx:for="{{caesarFreqResults}}" wx:key="letter" class="freq-row">
             <text class="freq-letter">{{item.letter}}</text>
-            <view class="freq-bar-bg">
-              <view class="freq-bar" style="width: {{item.pct * 6}}px;"></view>
+            <view class="freq-bars">
+              <view class="freq-bar-bg">
+                <view class="freq-bar" style="width: {{item.barWidthPct}}%;"></view>
+              </view>
+              <view class="freq-bar-bg freq-std-bg">
+                <view class="freq-bar freq-std-bar" style="width: {{item.stdWidthPct}}%;"></view>
+              </view>
             </view>
             <text class="freq-pct">{{item.pct}}%</text>
-            <!-- 标准频率对比 -->
-            <view class="freq-bar-bg freq-std-bg">
-              <view class="freq-bar freq-std-bar" style="width: {{caesarStdFreq[item.letter].pct * 6}}px;"></view>
-            </view>
           </view>
         </view>
         <view class="freq-legend">
@@ -124,6 +125,7 @@
         <text>偏移过程</text>
       </view>
       <view wx:if="{{vigenereShowSteps && vigenereStepData}}" class="collapsible-body">
+        <text wx:if="{{vigenereStepsTruncated}}" class="trunc-hint">仅展示前 80 个字符的偏移过程</text>
         <view class="step-section">
           <text class="step-label">密钥循环：</text>
           <text class="step-value">{{vigenereStepData.keyRepeated}}</text>
@@ -136,7 +138,7 @@
               <text class="step-col step-col-offset">偏移</text>
               <text class="step-col step-col-output">输出</text>
             </view>
-            <view wx:for="{{vigenereStepData.mapping}}" wx:key="*this" class="step-row">
+            <view wx:for="{{vigenereStepData.mapping}}" wx:key="index" class="step-row">
               <text class="step-col step-col-input">{{item.input}}</text>
               <text class="step-col step-col-key">{{item.keyChar}}</text>
               <text class="step-col step-col-offset">{{item.offset}}</text>
@@ -157,14 +159,15 @@
         <view class="freq-chart">
           <view wx:for="{{vigenereFreqResults}}" wx:key="letter" class="freq-row">
             <text class="freq-letter">{{item.letter}}</text>
-            <view class="freq-bar-bg">
-              <view class="freq-bar" style="width: {{item.pct * 6}}px;"></view>
+            <view class="freq-bars">
+              <view class="freq-bar-bg">
+                <view class="freq-bar" style="width: {{item.barWidthPct}}%;"></view>
+              </view>
+              <view class="freq-bar-bg freq-std-bg">
+                <view class="freq-bar freq-std-bar" style="width: {{item.stdWidthPct}}%;"></view>
+              </view>
             </view>
             <text class="freq-pct">{{item.pct}}%</text>
-            <!-- 标准频率对比 -->
-            <view class="freq-bar-bg freq-std-bg">
-              <view class="freq-bar freq-std-bar" style="width: {{vigenereStdFreq[item.letter].pct * 6}}px;"></view>
-            </view>
           </view>
         </view>
         <view class="freq-legend">
@@ -212,9 +215,10 @@
         <text>栅栏结构</text>
       </view>
       <view wx:if="{{railFenceShowStructure && railFenceStructureData}}" class="collapsible-body">
+        <text wx:if="{{railFenceStructTruncated}}" class="trunc-hint">仅展示前 80 个字符的栅栏结构</text>
         <scroll-view class="structure-scroll" scroll-x>
-          <view wx:for="{{railFenceStructureData.grid}}" wx:for-item="row" wx:key="*this" class="structure-row">
-            <view wx:for="{{row}}" wx:for-item="cell" wx:key="*this" class="structure-cell {{cell ? 'structure-cell-filled' : ''}}">
+          <view wx:for="{{railFenceStructureData.grid}}" wx:for-index="rowIdx" wx:for-item="row" wx:key="rowIdx" class="structure-row">
+            <view wx:for="{{row}}" wx:for-index="colIdx" wx:for-item="cell" wx:key="colIdx" class="structure-cell {{cell ? 'structure-cell-filled' : ''}}">
               <text>{{cell || '.'}}</text>
             </view>
           </view>

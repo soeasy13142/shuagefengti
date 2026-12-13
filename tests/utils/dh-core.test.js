@@ -53,8 +53,12 @@ describe('generateKeypair', () => {
     expect(() => generateKeypair(997, 7, 0)).toThrow();
     expect(() => generateKeypair(997, 7, 1)).toThrow();
   });
-  test('private key must be < p', () => {
+  test('private key must be <= p - 2', () => {
+    expect(() => generateKeypair(997, 7, 996)).toThrow();
     expect(() => generateKeypair(997, 7, 997)).toThrow();
+  });
+  test('rejects p < 5', () => {
+    expect(() => generateKeypair(3, 2, 2)).toThrow();
   });
 });
 
@@ -114,5 +118,10 @@ describe('generateMitmScenario', () => {
     const scenario = generateMitmScenario(997, 7, 123, 456, 789);
     const mitmSteps = scenario.steps.filter(s => s.type === 'mitmIntercept');
     expect(mitmSteps.length).toBe(2);
+  });
+  test('MITM uses distinct Eve keys so Alice and Bob still diverge when a === b', () => {
+    const scenario = generateMitmScenario(997, 7, 123, 123, 789);
+    expect(scenario.eve.privateKey).not.toBe(scenario.eve.privateKeyBob);
+    expect(scenario.alice.sharedKey).not.toBe(scenario.bob.sharedKey);
   });
 });

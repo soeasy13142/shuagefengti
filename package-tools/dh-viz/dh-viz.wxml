@@ -5,14 +5,14 @@
 
     <view class="param-row">
       <text class="param-label">素数 p</text>
-      <picker class="param-picker" mode="selector" range="{{presetPrimes}}" value="{{presetPrimes.indexOf(p)}}" bindchange="onPrimeChange">
+      <picker class="param-picker" mode="selector" range="{{presetPrimes}}" value="{{primeIndex}}" bindchange="onPrimeChange">
         <view class="picker-value">{{p}}</view>
       </picker>
     </view>
 
     <view class="param-row">
       <text class="param-label">本原根 g</text>
-      <picker class="param-picker" mode="selector" range="{{availableRoots}}" value="{{availableRoots.indexOf(g)}}" bindchange="onGChange">
+      <picker class="param-picker" mode="selector" range="{{availableRoots}}" value="{{gIndex}}" bindchange="onGChange">
         <view class="picker-value">{{g}}</view>
       </picker>
       <text class="param-helper">共 {{availableRoots.length}} 个本原根</text>
@@ -20,7 +20,7 @@
 
     <view class="param-row">
       <text class="param-label">场景</text>
-      <picker class="param-picker" mode="selector" range="{{['正常交换', 'MITM 攻击']}}" value="{{scene === 'mitm' ? 1 : 0}}" bindchange="onSceneChange">
+      <picker class="param-picker" mode="selector" range="{{sceneOptions}}" value="{{sceneIndex}}" bindchange="onSceneChange">
         <view class="picker-value">{{scene === 'mitm' ? 'MITM 攻击' : '正常交换'}}</view>
       </picker>
     </view>
@@ -34,7 +34,7 @@
   </view>
 
   <!-- ===== 主视图：双方面板 ===== -->
-  <view class="panels-wrapper" wx:if="{{hasExchanged}}">
+  <view class="panels-wrapper" wx:if="{{alice && bob}}">
     <!-- 公共信道说明 -->
     <view class="channel-section">
       <view class="channel-header">
@@ -55,16 +55,16 @@
           <input class="key-input" type="number" value="{{alice.privateKey}}" bindinput="onAlicePrivInput" disabled="{{hasExchanged}}" />
           <button class="btn-small" bindtap="onRandomAlice" wx:if="{{!hasExchanged}}">🎲</button>
         </view>
-        <view class="calc-row">
+        <view class="calc-row" wx:if="{{hasExchanged && alice.publicKey !== null}}">
           <text class="calc-label">公钥 A = g^a mod p</text>
           <text class="calc-expr">{{g}}^{{alice.privateKey}} mod {{p}}</text>
           <text class="calc-result">= {{alice.publicKey}}</text>
         </view>
-        <view class="key-received">
+        <view class="key-received" wx:if="{{hasExchanged}}">
           <text class="key-label">收到的公钥</text>
-          <text class="key-value">{{alice.receivedPublicKey || '—'}}</text>
+          <text class="key-value">{{showAliceReceived ? alice.receivedPublicKey : '—'}}</text>
         </view>
-        <view class="calc-row" wx:if="{{alice.sharedKey > 0}}">
+        <view class="calc-row" wx:if="{{showAliceShared && alice.sharedKey > 0}}">
           <text class="calc-label">共享密钥 K = B^a mod p</text>
           <text class="calc-result">= {{alice.sharedKey}}</text>
         </view>
@@ -81,15 +81,15 @@
     </view>
 
     <!-- MITM: Eve 中间面板 -->
-    <view class="panel-eve" wx:if="{{scene === 'mitm' && eve}}">
+    <view class="panel-eve" wx:if="{{scene === 'mitm' && eve && hasExchanged}}">
       <view class="eve-body">
         <text class="eve-title">Eve (中间人)</text>
         <text class="eve-desc">拦截并篡改公钥</text>
         <view class="eve-detail">
-          <text>Eve 私钥 e = {{eve.privateKey}}</text>
-          <text>公钥 E = g^e mod p = {{eve.publicKey}}</text>
-          <text>K_ae = {{eve.sharedKeyAlice}}</text>
-          <text>K_be = {{eve.sharedKeyBob}}</text>
+          <text>e₁={{eve.privateKey}} → E_b={{eve.publicKey}}</text>
+          <text>e₂={{eve.privateKeyBob}} → E_a={{eve.publicKeyBob}}</text>
+          <text wx:if="{{showEveSharedAlice}}">K_ae = {{eve.sharedKeyAlice}}</text>
+          <text wx:if="{{showEveSharedBob}}">K_be = {{eve.sharedKeyBob}}</text>
         </view>
       </view>
     </view>
@@ -115,16 +115,16 @@
           <input class="key-input" type="number" value="{{bob.privateKey}}" bindinput="onBobPrivInput" disabled="{{hasExchanged}}" />
           <button class="btn-small" bindtap="onRandomBob" wx:if="{{!hasExchanged}}">🎲</button>
         </view>
-        <view class="calc-row">
+        <view class="calc-row" wx:if="{{hasExchanged && bob.publicKey !== null}}">
           <text class="calc-label">公钥 B = g^b mod p</text>
           <text class="calc-expr">{{g}}^{{bob.privateKey}} mod {{p}}</text>
           <text class="calc-result">= {{bob.publicKey}}</text>
         </view>
-        <view class="key-received">
+        <view class="key-received" wx:if="{{hasExchanged}}">
           <text class="key-label">收到的公钥</text>
-          <text class="key-value">{{bob.receivedPublicKey || '—'}}</text>
+          <text class="key-value">{{showBobReceived ? bob.receivedPublicKey : '—'}}</text>
         </view>
-        <view class="calc-row" wx:if="{{bob.sharedKey > 0}}">
+        <view class="calc-row" wx:if="{{showBobShared && bob.sharedKey > 0}}">
           <text class="calc-label">共享密钥 K = A^b mod p</text>
           <text class="calc-result">= {{bob.sharedKey}}</text>
         </view>
@@ -133,8 +133,8 @@
   </view>
 
   <!-- ===== 密钥一致性验证 ===== -->
-  <view class="verify-band" wx:if="{{hasExchanged && alice && bob}}">
-    <text wx:if="{{scene === 'mitm'}}" class="verify-warn">⚠️ MITM 攻击：Alice 和 Bob 的共享密钥不一致！</text>
+  <view class="verify-band" wx:if="{{showVerify && alice && bob}}">
+    <text wx:if="{{scene === 'mitm'}}" class="verify-warn">⚠️ MITM 攻击：Alice (K={{alice.sharedKey}}) 与 Bob (K={{bob.sharedKey}}) 密钥不一致！</text>
     <text wx:elif="{{keysMatch}}" class="verify-ok">✅ 双方共享密钥一致：{{alice.sharedKey}}</text>
     <text wx:else class="verify-warn">⚠️ 共享密钥不一致！</text>
   </view>
@@ -144,7 +144,7 @@
     <text class="section-title">交换过程（步骤 {{currentStep}}/{{totalSteps}}）</text>
 
     <!-- 进度条 -->
-    <slider class="warm-slider" min="0" max="{{totalSteps}}" value="{{currentStep}}" bindchange="onSliderStepChange" backgroundColor="#e6dfd8" activeColor="#cc785c" block-size="16" />
+    <slider class="warm-slider" min="0" max="{{totalSteps}}" value="{{currentStep}}" bindchange="onSliderStepChange" backgroundColor="rgba(128,128,128,0.25)" activeColor="#cc785c" block-size="16" />
 
     <!-- 当前步骤说明 -->
     <view class="step-detail" wx:if="{{currentStep > 0 && currentStep <= steps.length}}">
@@ -169,6 +169,10 @@
       <text>{{showDiscreteLog ? '▲' : '▼'}} 离散对数难度</text>
     </view>
 
+    <view class="collapsible-body" wx:if="{{showDiscreteLog && !discreteLogResult}}">
+      <text class="dl-info">请先点击「▶ 开始交换」生成公钥后，再查看离散对数暴力搜索演示。</text>
+    </view>
+
     <view class="collapsible-body" wx:if="{{showDiscreteLog && discreteLogResult}}">
       <text class="dl-info">已知: g={{g}}, p={{p}}, A={{discreteLogResult.totalSpace > 0 ? (alice ? alice.publicKey : '?') : '?'}}</text>
       <text class="dl-info">求 a: 暴力搜索 g^? ≡ A (mod {{p}})</text>
@@ -185,12 +189,13 @@
         <view class="progress-fill" style="width: {{discreteLogPct + '%'}}"></view>
       </view>
 
-      <!-- 搜索步骤（仅显示一部分） -->
-      <view class="dl-steps" wx:if="{{discreteLogResult.steps.length > 0}}">
-        <view wx:for="{{discreteLogResult.steps}}" wx:key="x" class="dl-step {{item.result === (alice ? alice.publicKey : -1) ? 'dl-step-found' : ''}}">
+      <!-- 搜索步骤（预览前 60 步 + 命中步） -->
+      <view class="dl-steps" wx:if="{{discreteLogPreview.length > 0}}">
+        <view wx:for="{{discreteLogPreview}}" wx:key="x" class="dl-step {{item.found ? 'dl-step-found' : ''}}">
           <text class="dl-step-x">{{g}}^{{item.x}} mod {{p}} = {{item.result}}</text>
-          <text class="dl-step-mark" wx:if="{{item.result === (alice ? alice.publicKey : -1)}}">✓</text>
+          <text class="dl-step-mark" wx:if="{{item.found}}">✓</text>
         </view>
+        <text class="dl-info" wx:if="{{discreteLogTruncated}}">……（共尝试 {{discreteLogResult.attempts}} 步，已省略中间步骤）</text>
       </view>
 
       <text class="dl-note">提示: p 增大时搜索空间指数增长。素数 p 每增加 1 位，暴力破解难度翻倍。</text>

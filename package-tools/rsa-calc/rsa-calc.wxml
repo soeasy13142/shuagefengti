@@ -1,8 +1,9 @@
 <view class="page">
   <intro-modal
+    toolId="rsa-calc"
     show="{{showRsaIntro}}"
-    introContent="{{rsaIntroContent}}"
     bind:close="onRsaIntroClose"
+    bind:enter="onRsaIntroClose"
   />
   <!-- 密钥生成区 -->
   <view class="card">
@@ -16,7 +17,7 @@
           <picker class="picker" mode="selector" range="{{primeList}}" range-key="label" bindchange="onPSelect">
             <view class="picker-btn">▼ 选素数</view>
           </picker>
-          <input class="input {{pError ? 'input-error' : ''}}" type="digit" value="{{inputP}}" bindinput="onPInput" placeholder="输入 p" />
+          <input class="input {{pError ? 'input-error' : ''}}" type="number" value="{{inputP}}" bindinput="onPInput" placeholder="输入 p" />
           <button class="btn-random" bindtap="onRandomP">🎲</button>
         </view>
         <text class="error-text" wx:if="{{pError}}">{{pError}}</text>
@@ -28,7 +29,7 @@
           <picker class="picker" mode="selector" range="{{primeList}}" range-key="label" bindchange="onQSelect">
             <view class="picker-btn">▼ 选素数</view>
           </picker>
-          <input class="input {{qError ? 'input-error' : ''}}" type="digit" value="{{inputQ}}" bindinput="onQInput" placeholder="输入 q" />
+          <input class="input {{qError ? 'input-error' : ''}}" type="number" value="{{inputQ}}" bindinput="onQInput" placeholder="输入 q" />
           <button class="btn-random" bindtap="onRandomQ">🎲</button>
         </view>
         <text class="error-text" wx:if="{{qError}}">{{qError}}</text>
@@ -76,30 +77,30 @@
     <view class="crypto-row">
       <view class="crypto-section">
         <text class="field-label">加密</text>
-        <input class="input" type="digit" value="{{plaintext}}" bindinput="onPlaintextInput" placeholder="明文 (0 ≤ m < {{keypair.n}})" />
+        <input class="input" type="number" value="{{plaintext}}" bindinput="onPlaintextInput" placeholder="明文 (0 ≤ m < {{keypair.n}})" />
         <button class="btn-primary btn-small" bindtap="onEncrypt">加密</button>
         <text class="result-text" wx:if="{{encrypted !== null}}">
-          {{plaintext}}^{{keypair.e}} mod {{keypair.n}} = <text class="result-value">{{encrypted}}</text>
+          {{computedPlaintext}}^{{keypair.e}} mod {{keypair.n}} = <text class="result-value">{{encrypted}}</text>
         </text>
       </view>
 
       <view class="crypto-section">
         <text class="field-label">解密</text>
-        <input class="input" type="digit" value="{{ciphertext}}" bindinput="onCiphertextInput" placeholder="密文" />
+        <input class="input" type="number" value="{{ciphertext}}" bindinput="onCiphertextInput" placeholder="密文 (0 ≤ c < {{keypair.n}})" />
         <button class="btn-primary btn-small" bindtap="onDecrypt">解密</button>
         <text class="result-text" wx:if="{{decrypted !== null}}">
-          {{ciphertext}}^{{keypair.d}} mod {{keypair.n}} = <text class="result-value">{{decrypted}}</text>
+          {{computedCiphertext}}^{{keypair.d}} mod {{keypair.n}} = <text class="result-value">{{decrypted}}</text>
         </text>
       </view>
     </view>
 
     <!-- 模幂过程 -->
     <view class="detail-section" wx:if="{{modPowSteps}}">
-      <view class="detail-header" bindtap="onToggleDetails">
-        <text class="detail-toggle {{showDetails ? 'expanded' : ''}}">▶</text>
+      <view class="detail-header" bindtap="onToggleModPowDetails">
+        <text class="detail-toggle {{showModPowDetails ? 'expanded' : ''}}">▶</text>
         <text>查看模幂运算过程</text>
       </view>
-      <view class="detail-body" wx:if="{{showDetails}}">
+      <view class="detail-body" wx:if="{{showModPowDetails}}">
         <text class="step-title">计算 {{modPowLabel}}</text>
         <text class="step-subtitle">{{modPowSteps.exp}} 的二进制：{{modPowSteps.binary}}</text>
         <view class="step-table">
@@ -122,23 +123,28 @@
     <view class="text-mode-section">
       <text class="field-label">文字模式（ASCII）</text>
       <view class="text-mode-row">
-        <input class="input input-text" type="text" value="{{textModePlain}}" bindinput="onTextModePlainInput" placeholder="输入 ASCII 文本" />
-        <picker class="picker" mode="selector" range="{{['encrypt', 'decrypt']}}" bindchange="onTextModeTypeChange">
+        <input class="input input-text" type="text" value="{{textModePlain}}" bindinput="onTextModePlainInput"
+          placeholder="{{textModeType === 'encrypt' ? '输入 ASCII 文本，如 Hi' : '输入空格分隔的密文整数'}}" />
+        <picker class="picker" mode="selector" range="{{textModeOptions}}" value="{{textModeIndex}}" bindchange="onTextModeTypeChange">
           <view class="picker-btn">{{textModeType === 'encrypt' ? '加密' : '解密'}}</view>
         </picker>
         <button class="btn-primary btn-small" bindtap="onTextModeRun">执行</button>
         <button class="btn-secondary btn-small" bindtap="onTextModeClear">清空</button>
       </view>
       <view class="text-mode-result" wx:if="{{textModeResult}}">
+        <view class="text-mode-summary" wx:if="{{textModeOutput}}">
+          <text class="summary-label">{{textModeType === 'encrypt' ? '密文序列：' : '还原文本：'}}</text>
+          <text class="summary-val">{{textModeOutput}}</text>
+        </view>
         <view class="text-mode-result-row text-mode-result-header">
-          <text class="tm-cell tm-cell-char">字符</text>
-          <text class="tm-cell tm-cell-code">ASCII</text>
-          <text class="tm-cell tm-cell-out">{{textModeType === 'encrypt' ? '密文' : '明文'}}</text>
+          <text class="tm-cell tm-cell-char">{{textModeType === 'encrypt' ? '字符' : '密文 c'}}</text>
+          <text class="tm-cell tm-cell-code">{{textModeType === 'encrypt' ? 'ASCII' : '明文 m'}}</text>
+          <text class="tm-cell tm-cell-out">{{textModeType === 'encrypt' ? '密文 c' : '字符'}}</text>
         </view>
         <view class="text-mode-result-row" wx:for="{{textModeResult}}" wx:key="index">
-          <text class="tm-cell tm-cell-char">{{item.char}}</text>
-          <text class="tm-cell tm-cell-code">{{item.code}}</text>
-          <text class="tm-cell tm-cell-out">{{item.out}}</text>
+          <text class="tm-cell tm-cell-char">{{item.col1}}</text>
+          <text class="tm-cell tm-cell-code">{{item.col2}}</text>
+          <text class="tm-cell tm-cell-out">{{item.col3}}</text>
         </view>
       </view>
     </view>
@@ -149,11 +155,11 @@
     <text class="card-title">第三步：数论中间过程</text>
 
     <view class="detail-section">
-      <view class="detail-header" bindtap="onToggleDetails">
-        <text class="detail-toggle {{showDetails ? 'expanded' : ''}}">▶</text>
+      <view class="detail-header" bindtap="onTogglePhiDetails">
+        <text class="detail-toggle {{showPhiDetails ? 'expanded' : ''}}">▶</text>
         <text>φ(n) 计算</text>
       </view>
-      <view class="detail-body" wx:if="{{showDetails}}">
+      <view class="detail-body" wx:if="{{showPhiDetails}}">
         <text class="formula-line">φ(n) = ({{keypair.p}}-1)({{keypair.q}}-1)</text>
         <text class="formula-line">= {{keypair.p-1}} × {{keypair.q-1}}</text>
         <text class="formula-line formula-result">= {{keypair.phi}}</text>

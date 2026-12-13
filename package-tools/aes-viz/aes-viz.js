@@ -21,10 +21,9 @@ Page({
     currentRound: 0,
     currentStep: 0,
     totalRounds: 10,
-    trace: [],
-    keyTrace: null,
     showKeyExpansion: false,
     currentStepName: '',
+    currentTitle: '',
     ciphertextHex: '',
     initialRoundKey: '',
 
@@ -40,15 +39,20 @@ Page({
     // AES 侧边帮助面板
     aesHelpVisible: false,
     aesHelpItems: [
-      { step: '① 输入明文与密钥', desc: '在输入框中输入 16 字节（32个十六进制字符）的明文和密钥。内置 FIPS 197 标准测试向量和全零/全 FF 预设。' },
+      { step: '① 输入明文与密钥', desc: '在输入框中输入 16 字节（32 个十六进制字符）的明文和密钥。内置 FIPS 197 标准测试向量和全零/全 FF 预设。' },
       { step: '② 密钥扩展 (KeyExpansion)', desc: '从初始密钥生成 44 个字 W[0..43] 的轮密钥。支持展开/折叠查看每轮的扩展过程。' },
-      { step: '③ 初始轮 AddRoundKey', desc: '初始轮：将明文与第 0 轮密钥进行 XOR 运算。' },
-      { step: '④ 主轮操作 (×10)', desc: '每轮依次执行 4 步：SubBytes（S 盒字节替换）、ShiftRows（行移位）、MixColumns（列混合，第 10 轮跳过）、AddRoundKey（加轮密钥）。当前轮次高亮显示。' },
-      { step: '⑤ 步进控制', desc: '使用步进控制器前进/后退单轮，点击「自动播放」观看完整加密过程，速度可调。' }
+      { step: '③ 初始轮 AddRoundKey', desc: '第 0 轮将明文状态矩阵与初始轮密钥进行逐字节 XOR 运算。' },
+      { step: '④ 主轮操作 (×10)', desc: '每轮依次执行 SubBytes（S 盒替换）、ShiftRows（行移位）、MixColumns（列混合，第 10 轮跳过）、AddRoundKey（轮密钥加）。矩阵展示执行该步骤后的结果状态。' },
+      { step: '⑤ 步进控制', desc: '使用「轮次」和「步骤」的 ◀ / ▶ 按钮逐步查看 4×4 状态矩阵与每步变换详情。' }
     ]
   },
 
+  _trace: null,
+  _keyTrace: null,
+
   onLoad: function() {
+    this._trace = [];
+    this._keyTrace = null;
     this._applyPreset(0);
   },
 
@@ -147,14 +151,15 @@ Page({
   },
 
   onResetTap: function() {
+    this._trace = [];
+    this._keyTrace = null;
     this._applyPreset(this.data.presetIndex);
     this.setData({
       hasComputed: false,
-      trace: [],
-      keyTrace: null,
       currentRound: 0,
       currentStep: 0,
       currentStepName: '',
+      currentTitle: '',
       ciphertextHex: '',
       initialRoundKey: '',
       matrixCells: [],
@@ -249,14 +254,17 @@ Page({
     const ciphertext = bytesToHex(stateToBytes(state));
     const initialRoundKeyBytes = this._fmtWord(getRoundKey(w, 0));
 
+    this._trace = trace;
+    this._keyTrace = keyTrace;
+    const keyWordsDisplay = this._renderKeyWordsDisplay(keyTrace);
+
     this.setData({
-      trace: trace,
-      keyTrace: keyTrace,
       hasComputed: true,
       currentRound: 0,
       currentStep: 0,
       ciphertextHex: ciphertext,
-      initialRoundKey: initialRoundKeyBytes
+      initialRoundKey: initialRoundKeyBytes,
+      keyWordsDisplay: keyWordsDisplay
     });
 
     this._renderCurrentStep();
@@ -264,8 +272,8 @@ Page({
 
   _buildSBoxDetail: function(before, after) {
     const detail = [];
-    for (let col = 0; col < AES_COLS; col++) {
-      for (let row = 0; row < AES_ROWS; row++) {
+    for (let row = 0; row < AES_ROWS; row++) {
+      for (let col = 0; col < AES_COLS; col++) {
         detail.push({
           row: row,
           col: col,
@@ -308,7 +316,8 @@ Page({
     const step = this.data.currentStep;
     if (round === 0) return; // Round 0 has no sub-steps
     if (step > 0) {
-      this.setData({ currentStep: step - 1 });
+      const prevStep = (round === 10 && step === 3) ? 1 : step - 1;
+      this.setData({ currentStep: prevStep });
       this._renderCurrentStep();
     }
   },
@@ -318,7 +327,8 @@ Page({
     const step = this.data.currentStep;
     if (round === 0) return; // Round 0 has no sub-steps
     if (step < 3) {
-      this.setData({ currentStep: step + 1 });
+      const nextStep = (round === 10 && step === 1) ? 3 : step + 1;
+      this.setData({ currentStep: nextStep });
       this._renderCurrentStep();
     }
   },
@@ -341,14 +351,13 @@ Page({
       }
       roundKeyDisplay = this._fmtWord(entry.roundKey);
     } else if (step === 0) {
-      // SubBytes: show before state, all cells modified
-      stateBytes = entry.beforeBytes;
+      // SubBytes: show state AFTER SubBytes
+      stateBytes = entry.sbBytes;
       for (let row = 0; row < AES_ROWS; row++) {
         for (let col = 0; col < AES_COLS; col++) {
           modifiedRowCols.push({ row: row, col: col });
         }
       }
-      // Build S-box display
       if (entry.sBoxDetails) {
         sboxDisplay = entry.sBoxDetails.map(function(d) {
           return {
@@ -358,9 +367,8 @@ Page({
         });
       }
     } else if (step === 1) {
-      // ShiftRows: show state after SubBytes
-      stateBytes = entry.sbBytes;
-      // Rows 1-3 have shifted cells
+      // ShiftRows: show state AFTER ShiftRows
+      stateBytes = entry.srBytes;
       for (let col = 0; col < AES_COLS; col++) {
         modifiedRowCols.push({ row: 1, col: col });
         modifiedRowCols.push({ row: 2, col: col });
@@ -373,8 +381,8 @@ Page({
         '第 3 行循环左移 3 字节'
       ];
     } else if (step === 2) {
-      // MixColumns
-      stateBytes = entry.srBytes;
+      // MixColumns: show state AFTER MixColumns
+      stateBytes = entry.mcBytes;
       for (let row = 0; row < AES_ROWS; row++) {
         for (let col = 0; col < AES_COLS; col++) {
           modifiedRowCols.push({ row: row, col: col });
@@ -390,7 +398,7 @@ Page({
         });
       }
     } else {
-      // AddRoundKey
+      // AddRoundKey: show state AFTER AddRoundKey
       stateBytes = entry.arkBytes;
       for (let row = 0; row < AES_ROWS; row++) {
         for (let col = 0; col < AES_COLS; col++) {
@@ -415,24 +423,27 @@ Page({
       return STEP_NAMES.map(function(name, i) {
         return {
           name: name,
-          active: i === 3, // Only AddRoundKey is active for round 0
-          done: i === 3
+          active: i === 3,
+          done: i === 3,
+          skipped: i !== 3
         };
       });
     }
     return STEP_NAMES.map(function(name, i) {
+      const skipped = round === 10 && i === 2;
       return {
         name: name,
-        active: i === step,
-        done: i < step
+        active: !skipped && i === step,
+        done: !skipped && i < step,
+        skipped: skipped
       };
     });
   },
 
-  _renderKeyWordsDisplay: function() {
+  _renderKeyWordsDisplay: function(keyTrace) {
     const keyWordsDisplay = [];
-    if (this.data.keyTrace) {
-      this.data.keyTrace.steps.forEach(function(s) {
+    if (keyTrace) {
+      keyTrace.steps.forEach(function(s) {
         keyWordsDisplay.push({
           index: s.index,
           type: s.type === 'initial' ? '初始' : s.type === 'rotSubRcon' ? 'RotWord+SubWord+Rcon' : '直接 XOR',
@@ -451,16 +462,14 @@ Page({
   _renderCurrentStep: function() {
     const round = this.data.currentRound;
     const step = this.data.currentStep;
-    const trace = this.data.trace;
+    const trace = this._trace;
     if (!trace || trace.length === 0) return;
 
-    // trace is now 0-indexed: trace[0] = Round 0, trace[1..10] = Rounds 1-10
     const entry = trace[round];
     if (!entry) return;
 
     const matrixData = this._renderStateMatrix(round, step, entry);
     const stepSequence = this._renderStepSequence(round, step);
-    const keyWordsDisplay = this._renderKeyWordsDisplay();
 
     const currentStepName = round === 0 ? 'AddRoundKey（初始密钥）' : STEP_NAMES[step];
     const currentTitle = round === 0
@@ -468,7 +477,6 @@ Page({
       : currentStepName + ' · 第 ' + round + ' 轮';
 
     this.setData({
-      currentStateBytes: matrixData.stateBytes,
       currentStepName: currentStepName,
       currentTitle: currentTitle,
       matrixCells: this._makeMatrixCells(matrixData.stateBytes, matrixData.modifiedRowCols),
@@ -476,8 +484,7 @@ Page({
       sboxDisplay: matrixData.sboxDisplay,
       mixcolDisplay: matrixData.mixcolDisplay,
       shiftRowInfo: matrixData.shiftRowInfo,
-      roundKeyDisplay: matrixData.roundKeyDisplay,
-      keyWordsDisplay: keyWordsDisplay
+      roundKeyDisplay: matrixData.roundKeyDisplay
     });
   },
 

@@ -36,10 +36,9 @@
   <!-- 使用说明（内联折叠） -->
   <inline-collapse title="SHA-256 使用说明">
     <text>▸ 在输入框中输入任意文本（中英文均可）</text>
-    <text>▸ 点击「计算哈希」查看 64 轮压缩函数完整过程</text>
-    <text>▸ 每轮展示：消息调度 W[i]、轮常数 K[i]、工作变量 a~h 的变化</text>
-    <text>▸ 「雪崩对比」模式：改 1 个字符，对比两次哈希结果差异</text>
-    <text>▸ 消息填充过程也可见：补位 → 补长度 → 分块</text>
+    <text>▸ 点击「计算」查看首块 64 轮压缩函数完整过程</text>
+    <text>▸ 每轮展示：消息扩展 W[0..63]、轮常数 K[t]、工作变量 a~h 与 T1/T2</text>
+    <text>▸ 「雪崩效应」区自动翻转输入首字节 1 bit，直观对比 256 位哈希差异</text>
   </inline-collapse>
 
   <!-- 雪崩效应卡 -->
@@ -47,25 +46,24 @@
     <text class="band-label">雪崩效应</text>
     <view class="avalanche-row">
       <text class="avalanche-text">原文本：</text>
-      <text class="avalanche-value" decode="true">"{{message}}"</text>
+      <text class="avalanche-value">"{{computedMessage}}"</text>
     </view>
     <view class="avalanche-row">
       <text class="avalanche-text">改 1 bit：</text>
-      <text class="avalanche-value">"{{avalanche.flippedText}}"</text>
+      <text class="avalanche-value">{{avalanche.flippedDisplay}}</text>
     </view>
     <view class="avalanche-diff">
       <text class="diff-text">Hash 差异：256 位中 {{avalanche.bitDistance}} 位不同（{{avalanche.diffPercent}}%）</text>
       <view class="diff-bar">
-        <view class="diff-bit"
+        <view class="diff-bit {{item ? 'diff-bit-diff' : 'diff-bit-same'}}"
               wx:for="{{avalanche.diffBits}}"
-              wx:key="index"
-              style="background-color: {{item ? '#cc785c' : '#d4cfc2'}}"></view>
+              wx:key="index"></view>
       </view>
     </view>
   </view>
 
   <!-- 步进控制器 -->
-  <view wx:if="{{rounds.length > 0}}" class="control-band">
+  <view wx:if="{{hasResult}}" class="control-band">
     <button class="btn-secondary btn-small" bindtap="onPrevRound" hover-class="btn-hover">← 上一步</button>
     <text class="round-counter">{{currentRound + 1}} / 64</text>
     <button class="btn-secondary btn-small" bindtap="onNextRound" hover-class="btn-hover">下一步 →</button>
@@ -81,7 +79,7 @@
   </view>
 
   <!-- W 网格（消息扩展） -->
-  <view wx:if="{{rounds.length > 0}}" class="w-band">
+  <view wx:if="{{hasResult}}" class="w-band">
     <text class="band-label">消息扩展 W[0..63]</text>
     <view class="w-grid">
       <view wx:for="{{wGrid}}"
@@ -143,11 +141,11 @@
   </view>
 
   <!-- 最终 hash -->
-  <view wx:if="{{rounds.length > 0}}" class="hash-band">
+  <view wx:if="{{hasResult}}" class="hash-band">
     <text class="band-label">最终 hash</text>
     <view class="hash-final">
-      <text class="hash-prefix">SHA-256("{{message}}")</text>
-      <text class="hash-value" decode="true">{{finalHash}}</text>
+      <text class="hash-prefix">SHA-256("{{computedMessage}}")</text>
+      <text class="hash-value">{{finalHash}}</text>
     </view>
   </view>
 
