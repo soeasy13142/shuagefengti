@@ -214,6 +214,68 @@ describe('generateConfig', () => {
     expect(config).toContain('proxy_pass http://localhost:8080;');
     expect(config).not.toContain('try_files');
   });
+
+  test('suppresses HTTP→HTTPS redirect and HSTS when enableSSL is false', () => {
+    const config = generateConfig({
+      serverName: 'plain.example.com',
+      listenPort: '80',
+      enableSSL: false,
+      sslCertPath: '',
+      sslKeyPath: '',
+      rootDir: '/var/www/html',
+      indexFiles: 'index.html',
+      proxyPass: '',
+      enableRedirect: true,
+      nginxVersion: 'modern',
+      sslCipherProfile: 'intermediate',
+      sslProtocols: '',
+      sslCiphers: '',
+      http2Enabled: false,
+      enableOCSPStapling: false,
+      clientMaxBodySize: '',
+      enableHSTS: true,
+      hstsPreload: true,
+      enableXContentTypeOptions: true,
+      enableXFrameOptions: true,
+      enableReferrerPolicy: true,
+      accessLogPath: '',
+      errorLogPath: '',
+      enableCatchAll: false,
+    });
+    expect(config).not.toContain('return 301 https://');
+    expect(config).not.toContain('Strict-Transport-Security');
+    expect(config.match(/listen 80;/g).length).toBe(1);
+  });
+
+  test('falls back to TLSv1.2 TLSv1.3 when sslProtocols is empty', () => {
+    const config = generateConfig({
+      serverName: 'ssl.example.com',
+      listenPort: '443',
+      enableSSL: true,
+      sslCertPath: '/etc/ssl/cert.pem',
+      sslKeyPath: '/etc/ssl/key.pem',
+      rootDir: '',
+      indexFiles: '',
+      proxyPass: '',
+      enableRedirect: false,
+      nginxVersion: 'modern',
+      sslCipherProfile: 'intermediate',
+      sslProtocols: '   ',
+      sslCiphers: '',
+      http2Enabled: false,
+      enableOCSPStapling: false,
+      clientMaxBodySize: '',
+      enableHSTS: false,
+      hstsPreload: false,
+      enableXContentTypeOptions: false,
+      enableXFrameOptions: false,
+      enableReferrerPolicy: false,
+      accessLogPath: '',
+      errorLogPath: '',
+      enableCatchAll: false,
+    });
+    expect(config).toContain('ssl_protocols TLSv1.2 TLSv1.3;');
+  });
 });
 
 describe('validateInputs', () => {
@@ -343,5 +405,63 @@ describe('validateInputs', () => {
       clientMaxBodySize: '10m',
     });
     expect(errors.filter(e => e.field === 'clientMaxBodySize')).toEqual([]);
+  });
+
+  test('rejects non-numeric port strings like 80abc', () => {
+    const errors = validateInputs({
+      serverName: 'example.com',
+      listenPort: '80abc',
+      enableSSL: false,
+      sslCertPath: '',
+      sslKeyPath: '',
+      rootDir: '',
+      proxyPass: '',
+      clientMaxBodySize: '',
+    });
+    expect(errors.some(e => e.field === 'listenPort')).toBe(true);
+  });
+
+  test('rejects directive injection characters across fields', () => {
+    const errors = validateInputs({
+      serverName: 'example.com; return 200 ok',
+      listenPort: '443',
+      enableSSL: true,
+      sslCertPath: '/etc/cert.pem;\nlocation / {}',
+      sslKeyPath: '/etc/key.pem}',
+      sslProtocols: 'TLSv1.3; evil',
+      sslCiphers: 'HIGH; drop',
+      rootDir: '/var/www; echo',
+      indexFiles: 'index.html; bad',
+      proxyPass: 'http://127.0.0.1:3000; bad',
+      clientMaxBodySize: '',
+      accessLogPath: '/var/log/a.log\nserver {}',
+      errorLogPath: '/var/log/e.log;',
+    });
+    const fields = errors.map(e => e.field);
+    expect(fields).toContain('serverName');
+    expect(fields).toContain('sslCertPath');
+    expect(fields).toContain('sslKeyPath');
+    expect(fields).toContain('sslProtocols');
+    expect(fields).toContain('sslCiphers');
+    expect(fields).toContain('rootDir');
+    expect(fields).toContain('indexFiles');
+    expect(fields).toContain('proxyPass');
+    expect(fields).toContain('accessLogPath');
+    expect(fields).toContain('errorLogPath');
+  });
+
+  test('rejects empty sslProtocols string when enableSSL is true', () => {
+    const errors = validateInputs({
+      serverName: 'example.com',
+      listenPort: '443',
+      enableSSL: true,
+      sslCertPath: '/etc/cert.pem',
+      sslKeyPath: '/etc/key.pem',
+      sslProtocols: '   ',
+      rootDir: '',
+      proxyPass: '',
+      clientMaxBodySize: '',
+    });
+    expect(errors.some(e => e.field === 'sslProtocols')).toBe(true);
   });
 });

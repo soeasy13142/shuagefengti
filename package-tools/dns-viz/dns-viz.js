@@ -1,6 +1,6 @@
 const { resolveSteps, validateDomain } = require('../../utils/dns-resolver');
 const { LRUCache } = require('../../utils/dns-cache');
-const { DNS_AUTHORITATIVE_SERVERS } = require('../../utils/dns-data');
+const { DNS_TLD_SERVERS, DNS_AUTHORITATIVE_SERVERS } = require('../../utils/dns-data');
 
 const SCENARIOS = ['首次查询', '再次查询命中缓存', 'CNAME 链'];
 
@@ -16,6 +16,8 @@ Page({
     currentStepObj: null,
     payloadText: '',
     progressPercent: 0,
+    tldLabel: '.com',
+    tldServerText: 'a.gtld-servers.net · 192.5.6.30',
     authServerText: '',
     errorMessage: '',
     activeLane: '',
@@ -45,6 +47,7 @@ Page({
   },
 
   onStartTap() {
+    this._stopPlay();
     const { domain, scenarioIndex } = this.data;
     if (!validateDomain(domain)) {
       this.setData({
@@ -104,6 +107,7 @@ Page({
   },
 
   onPrevStep() {
+    this._stopPlay();
     const { currentStep } = this.data;
     if (currentStep > 0) {
       this._renderStep(currentStep - 1);
@@ -111,11 +115,10 @@ Page({
   },
 
   onNextStep() {
+    this._stopPlay();
     const { currentStep, steps } = this.data;
     if (currentStep < steps.length - 1) {
       this._renderStep(currentStep + 1);
-    } else {
-      this._stopPlay();
     }
   },
 
@@ -123,14 +126,27 @@ Page({
     if (this.data.isPlaying) {
       this._stopPlay();
     } else {
+      if (this.data.steps.length > 0 && this.data.currentStep >= this.data.steps.length - 1) {
+        this._renderStep(0);
+      }
       this._startPlay();
     }
   },
 
   _refreshAuthServer() {
-    const domain = this.data.domain;
-    const auth = DNS_AUTHORITATIVE_SERVERS[domain] || DNS_AUTHORITATIVE_SERVERS['example.com'];
+    const raw = (this.data.domain || '').trim().toLowerCase();
+    const baseDomain = raw.startsWith('www.') ? raw.slice(4) : raw;
+    const parts = raw.split('.');
+    const tld = parts.length > 1 ? parts[parts.length - 1] : 'com';
+    const tldList = DNS_TLD_SERVERS[tld];
+    const tldInfo = tldList ? tldList[0] : DNS_TLD_SERVERS.com[0];
+    const tldLabel = tldList ? `.${tld}` : `.${tld} → .com`;
+    const auth = DNS_AUTHORITATIVE_SERVERS[raw] ||
+      DNS_AUTHORITATIVE_SERVERS[baseDomain] ||
+      DNS_AUTHORITATIVE_SERVERS['example.com'];
     this.setData({
+      tldLabel,
+      tldServerText: `${tldInfo.name} · ${tldInfo.ipv4}`,
       authServerText: `${auth.name} · ${auth.ipv4}`
     });
   },
@@ -154,7 +170,7 @@ Page({
     const lines = [];
     if (step.payload.header) {
       const h = step.payload.header;
-      lines.push(`Header: ID=${h.id} RD=${h.rd} RAC=${h.rac} QD=${h.qdcount} AN=${h.ancount}`);
+      lines.push(`Header: ID=${h.id} RD=${h.rd} RA=${h.ra} QD=${h.qdcount} AN=${h.ancount}`);
     }
     if (step.payload.question) {
       const q = step.payload.question;

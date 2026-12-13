@@ -35,7 +35,7 @@ function _buildClientHello(ecdhe) {
   }];
 }
 
-function _buildServerHelloAndCert(ecdhe) {
+function _buildServerHelloAndCert(ecdhe, keys) {
   return [
     {
       step: 1, from: 'server', to: 'client', type: 'handshake',
@@ -52,7 +52,29 @@ function _buildServerHelloAndCert(ecdhe) {
       examTip: 'ServerHello 中的 cipher_suite 决定了后续所有加密参数的算法选择'
     },
     {
-      step: 2, from: 'server', to: 'client', type: 'handshake',
+      step: 2, from: '-', to: '-', type: 'keyDerive',
+      payload: {
+        label: '握手密钥派生 (Handshake Keys)',
+        fields: [
+          { name: '协商曲线', value: 'X25519' },
+          { name: 'KDF', value: 'HKDF-SHA256' },
+          { name: '用途', value: '加密后续握手消息（EncryptedExtensions / Certificate / Finished）' }
+        ]
+      },
+      derivedKeys: {
+        handshakeSecret: keys.handshakeSecret,
+        serverTrafficKey: keys.serverTrafficKey,
+        serverTrafficIV: keys.serverTrafficIV,
+        clientTrafficKey: keys.clientTrafficKey,
+        clientTrafficIV: keys.clientTrafficIV,
+        appTrafficKey: keys.appTrafficKey,
+        appTrafficIV: keys.appTrafficIV
+      },
+      explanation: 'ServerHello 完成后，双方立即在本地通过 HKDF 派生握手流量密钥，后续所有握手报文均加密传输。',
+      examTip: 'TLS 1.3 每次握手独立派生密钥，ServerHello 之后的所有握手消息（含证书）均已加密'
+    },
+    {
+      step: 3, from: 'server', to: 'client', type: 'handshake',
       payload: {
         label: 'EncryptedExtensions',
         fields: [
@@ -61,10 +83,10 @@ function _buildServerHelloAndCert(ecdhe) {
           { name: 'max_fragment_length', value: '2^14 = 16384 bytes' }
         ]
       },
-      explanation: '服务端发送加密扩展信息，从此时起所有 Server 消息已被握手密钥加密。'
+      explanation: '服务端发送加密扩展信息，从此时起所有 Server 消息均使用握手密钥加密。'
     },
     {
-      step: 3, from: 'server', to: 'client', type: 'handshake',
+      step: 4, from: 'server', to: 'client', type: 'handshake',
       payload: {
         label: 'Certificate',
         fields: [
@@ -77,7 +99,7 @@ function _buildServerHelloAndCert(ecdhe) {
       examTip: 'TLS 1.3 的 Certificate 消息始终被加密，提升了握手阶段的隐私性'
     },
     {
-      step: 4, from: 'server', to: 'client', type: 'handshake',
+      step: 5, from: 'server', to: 'client', type: 'handshake',
       payload: {
         label: 'CertificateVerify',
         fields: [
@@ -88,7 +110,7 @@ function _buildServerHelloAndCert(ecdhe) {
       explanation: '服务端用证书私钥对握手上下文签名，客户端验证签名确认真实性。'
     },
     {
-      step: 5, from: 'server', to: 'client', type: 'handshake',
+      step: 6, from: 'server', to: 'client', type: 'handshake',
       payload: {
         label: 'Finished',
         fields: [
@@ -103,23 +125,12 @@ function _buildServerHelloAndCert(ecdhe) {
 function _buildFinishedAndKeys(keys) {
   return [
     {
-      step: 6, from: 'client', to: 'server', type: 'handshake',
+      step: 7, from: '-', to: '-', type: 'keyDerive',
       payload: {
-        label: 'Finished',
+        label: '应用密钥派生 (Application Keys)',
         fields: [
-          { name: 'verify_data', value: '3a:8b:5c:7d:2f:9a:4e:6c...', note: 'HMAC of handshake transcript' }
-        ]
-      },
-      explanation: '客户端发送 Finished 消息，双方完成握手认证。'
-    },
-    {
-      step: 7, from: 'client', to: 'server', type: 'keyDerive',
-      payload: {
-        label: '密钥派生',
-        fields: [
-          { name: '协商曲线', value: 'X25519' },
-          { name: '密钥交换', value: 'ECDHE' },
-          { name: 'KDF', value: 'HKDF-SHA256' }
+          { name: '密钥来源', value: 'Master Secret (HKDF-Expand-Label)' },
+          { name: '用途', value: '加密双向 Application Data' }
         ]
       },
       derivedKeys: {
@@ -131,11 +142,21 @@ function _buildFinishedAndKeys(keys) {
         appTrafficKey: keys.appTrafficKey,
         appTrafficIV: keys.appTrafficIV
       },
-      explanation: '双方基于 ECDHE 共享密钥，通过 HKDF-Extract + HKDF-Expand 派生出 4 组对称密钥 + IV。',
-      examTip: 'TLS 1.3 每次握手独立派生密钥，前向安全性（Forward Secrecy）由此保证'
+      explanation: '服务端 Finished 校验通过后，双方在本地基于握手摘要派生应用流量密钥（Client/Server Application Traffic Key + IV）。',
+      examTip: 'TLS 1.3 废除了 TLS 1.2 的 ChangeCipherSpec 切换语义，密钥切换由握手状态机隐式完成'
     },
     {
       step: 8, from: 'client', to: 'server', type: 'handshake',
+      payload: {
+        label: 'Finished',
+        fields: [
+          { name: 'verify_data', value: '3a:8b:5c:7d:2f:9a:4e:6c...', note: 'HMAC of handshake transcript' }
+        ]
+      },
+      explanation: '客户端发送 Finished 消息，双方完成握手认证。'
+    },
+    {
+      step: 9, from: 'client', to: 'server', type: 'handshake',
       payload: {
         label: 'Application Data',
         fields: [
@@ -143,11 +164,11 @@ function _buildFinishedAndKeys(keys) {
           { name: 'encrypted', value: 'yes - 使用 clientTrafficKey 加密' }
         ]
       },
-      explanation: '安全连接已建立，开始加密通信。',
+      explanation: '安全连接已建立，客户端在发送 Finished 后立即开始发送加密应用数据。',
       examTip: 'TLS 1.3 初次握手仅需 1-RTT 即可开始发送应用数据'
     },
     {
-      step: 9, from: 'server', to: 'client', type: 'handshake',
+      step: 10, from: 'server', to: 'client', type: 'handshake',
       payload: {
         label: 'Application Data',
         fields: [
@@ -156,16 +177,6 @@ function _buildFinishedAndKeys(keys) {
         ]
       },
       explanation: '服务端发送加密响应。'
-    },
-    {
-      step: 10, from: 'client', to: 'server', type: 'handshake',
-      payload: {
-        label: 'Change Cipher Spec',
-        fields: [
-          { name: 'message', value: '1 (0x01)', note: '表示后续记录将使用新密码参数' }
-        ]
-      },
-      explanation: '客户端通知切换到已协商的安全参数。'
     },
     {
       step: 11, from: '-', to: '-', type: 'summary',
@@ -189,7 +200,7 @@ function _buildFullHandshake() {
 
   return [].concat(
     _buildClientHello(ecdhe),
-    _buildServerHelloAndCert(ecdhe),
+    _buildServerHelloAndCert(ecdhe, keys),
     _buildFinishedAndKeys(keys)
   );
 }
@@ -251,17 +262,7 @@ function _buildPskRemainingSteps() {
       explanation: '服务端发送 Finished 消息。'
     },
     {
-      step: 4, from: 'client', to: 'server', type: 'handshake',
-      payload: {
-        label: 'Finished',
-        fields: [
-          { name: 'verify_data', value: '2d:9a:4e:7c:1b:3f:8e:5a...' }
-        ]
-      },
-      explanation: '客户端发送 Finished 消息，完成 PSK 握手。'
-    },
-    {
-      step: 5, from: 'client', to: 'server', type: 'keyDerive',
+      step: 4, from: '-', to: '-', type: 'keyDerive',
       payload: {
         label: '密钥派生 (PSK)',
         fields: [
@@ -269,7 +270,7 @@ function _buildPskRemainingSteps() {
         ]
       },
       derivedKeys: {
-        handshakeSecret: 'fh:3a:8c:1e:6d:9b:4f:2a:7e:5c:0d:8f:3a:1b:7e:4c',
+        handshakeSecret: 'fa:3a:8c:1e:6d:9b:4f:2a:7e:5c:0d:8f:3a:1b:7e:4c',
         serverTrafficKey: '2a:7e:4c:9d:1f:8b:3a:5e:6c:0d:4f:8a:1e:7b:3c:9d',
         serverTrafficIV: '1c:5e:8a:3d:7f:2b:4e:9a',
         clientTrafficKey: '3e:8c:1a:5d:7f:2b:9a:4e:6c:0d:8f:1b:3a:7e:4c:9d',
@@ -277,8 +278,18 @@ function _buildPskRemainingSteps() {
         appTrafficKey: '5c:9d:2e:7a:1f:8b:3c:4e:6a:0d:8f:1e:4b:7c:3a:9d',
         appTrafficIV: '2e:7a:4c:8d:0b:3f:1a:5e'
       },
-      explanation: '基于 PSK 派生会话密钥，无需完整的 ECDHE 密钥交换。',
+      explanation: '基于 PSK 在本地派生会话密钥，无需完整的证书验证。',
       examTip: 'PSK 恢复可在 0-RTT 内完成（如果支持 early_data），比初次握手快一个往返'
+    },
+    {
+      step: 5, from: 'client', to: 'server', type: 'handshake',
+      payload: {
+        label: 'Finished',
+        fields: [
+          { name: 'verify_data', value: '2d:9a:4e:7c:1b:3f:8e:5a...' }
+        ]
+      },
+      explanation: '客户端发送 Finished 消息，完成 PSK 握手。'
     },
     {
       step: 6, from: 'client', to: 'server', type: 'handshake',

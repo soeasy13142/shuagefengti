@@ -62,7 +62,7 @@ page {
 }
 
 .field-required {
-  color: #e74c3c;
+  color: var(--wrong);
   margin-left: 4rpx;
 }
 
@@ -79,12 +79,12 @@ page {
 }
 
 .field-input::placeholder {
-  color: #b0aba0;
+  color: var(--ink-subtle);
   font-size: 26rpx;
 }
 
 .field-input.error {
-  border-color: #e74c3c;
+  border-color: var(--wrong);
 }
 
 .field-input:focus {
@@ -92,8 +92,9 @@ page {
 }
 
 .field-error {
+  display: block;
   font-size: 22rpx;
-  color: #e74c3c;
+  color: var(--wrong);
   margin-top: 6rpx;
   padding-left: 4rpx;
 }
@@ -134,7 +135,7 @@ page {
 .toggle-track {
   width: 88rpx;
   height: 48rpx;
-  background: #ddd7cc;
+  background: rgba(128, 128, 128, 0.32);
   border-radius: 24rpx;
   transition: background 0.2s;
 }
@@ -149,9 +150,8 @@ page {
   left: 4rpx;
   width: 40rpx;
   height: 40rpx;
-  background: #ffffff;
+  background: var(--on-accent);
   border-radius: 50%;
-  box-shadow: 0 2rpx 4rpx rgba(0,0,0,0.1);
   transition: transform 0.2s;
 }
 
@@ -187,15 +187,17 @@ page {
   flex: 0 0 120rpx;
   background: var(--surface);
   color: var(--ink);
+  border: 2rpx solid var(--hairline);
   height: 88rpx;
-  line-height: 88rpx;
+  line-height: 84rpx;
   text-align: center;
   border-radius: 20rpx;
   font-size: 30rpx;
+  box-sizing: border-box;
 }
 
 .btn-secondary:active {
-  background: #ddd7cc;
+  background: var(--surface-2);
 }
 
 /* ── Config Preview ── */
@@ -204,6 +206,7 @@ page {
   border-radius: 24rpx;
   overflow: hidden;
   background: #181715;
+  border: 2rpx solid var(--hairline);
 }
 
 .preview-header {
@@ -222,7 +225,7 @@ page {
 
 .preview-badge {
   font-size: 20rpx;
-  color: #6c6a64;
+  color: #c8c4bc;
   background: #2a2928;
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
@@ -246,7 +249,7 @@ page {
 .preview-empty {
   padding: 60rpx 0;
   text-align: center;
-  color: #6c6a64;
+  color: var(--ink-mute);
   font-size: 26rpx;
 }
 

@@ -49,8 +49,8 @@
       <text class="lane-ip">a.root-servers.net · 198.41.0.4</text>
     </view>
     <view class="lane lane-tld {{activeLane === 'tld' ? 'active' : ''}}">
-      <text class="lane-name">TLD Server (.com)</text>
-      <text class="lane-ip">192.5.6.30</text>
+      <text class="lane-name">TLD Server ({{tldLabel}})</text>
+      <text class="lane-ip">{{tldServerText}}</text>
     </view>
     <view class="lane lane-auth {{activeLane === 'auth' ? 'active' : ''}}">
       <text class="lane-name">Authoritative</text>
@@ -83,7 +83,7 @@
 
   <!-- 进度条 -->
   <view wx:if="{{steps.length > 0}}" class="progress-band">
-    <progress percent="{{progressPercent}}" stroke-width="4" color="#cc785c" backgroundColor="#efe9de" />
+    <progress percent="{{progressPercent}}" stroke-width="4" color="#cc785c" backgroundColor="rgba(128,128,128,0.25)" />
   </view>
 
 </view>

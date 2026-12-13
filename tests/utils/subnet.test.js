@@ -211,23 +211,59 @@ describe('calculateSubnet — 255.255.255.255/32', () => {
 });
 
 describe('calculateSubnet — 10.0.0.1/32', () => {
-  test('单主机地址', () => {
+  test('单主机地址 firstHost 与 lastHost 均为自身', () => {
     const r = calculateSubnet('10.0.0.1', 32);
     expect(r).not.toBeNull();
     expect(r.subnetMask).toBe('255.255.255.255');
     expect(r.networkAddress).toBe('10.0.0.1');
     expect(r.broadcastAddress).toBe('10.0.0.1');
+    expect(r.firstHost).toBe('10.0.0.1');
+    expect(r.lastHost).toBe('10.0.0.1');
+    expect(r.totalHosts).toBe(1);
+  });
+
+  test('偶数末段 /32 单主机地址同样 firstHost === lastHost === network', () => {
+    const r = calculateSubnet('192.168.1.2', 32);
+    expect(r).not.toBeNull();
+    expect(r.networkAddress).toBe('192.168.1.2');
+    expect(r.broadcastAddress).toBe('192.168.1.2');
+    expect(r.firstHost).toBe('192.168.1.2');
+    expect(r.lastHost).toBe('192.168.1.2');
     expect(r.totalHosts).toBe(1);
   });
 });
 
 describe('calculateSubnet — /31 点对点链路', () => {
-  test('/31 有两个可用地址', () => {
+  test('/31 按 RFC 3021 有两个可用地址且 firstHost=network、lastHost=broadcast', () => {
     const r = calculateSubnet('10.0.0.0', 31);
     expect(r).not.toBeNull();
     expect(r.totalHosts).toBe(2);
     expect(r.networkAddress).toBe('10.0.0.0');
     expect(r.broadcastAddress).toBe('10.0.0.1');
+    expect(r.firstHost).toBe('10.0.0.0');
+    expect(r.lastHost).toBe('10.0.0.1');
+  });
+
+  test('/31 输入奇数地址同样正确计算两端主机', () => {
+    const r = calculateSubnet('192.168.10.5', 31);
+    expect(r).not.toBeNull();
+    expect(r.networkAddress).toBe('192.168.10.4');
+    expect(r.broadcastAddress).toBe('192.168.10.5');
+    expect(r.firstHost).toBe('192.168.10.4');
+    expect(r.lastHost).toBe('192.168.10.5');
+    expect(r.totalHosts).toBe(2);
+  });
+});
+
+describe('calculateSubnet — /30 最小常规子网', () => {
+  test('/30 首主机+1、末主机-1', () => {
+    const r = calculateSubnet('10.0.0.0', 30);
+    expect(r).not.toBeNull();
+    expect(r.networkAddress).toBe('10.0.0.0');
+    expect(r.broadcastAddress).toBe('10.0.0.3');
+    expect(r.firstHost).toBe('10.0.0.1');
+    expect(r.lastHost).toBe('10.0.0.2');
+    expect(r.totalHosts).toBe(2);
   });
 });
 

@@ -102,9 +102,30 @@ describe('parseHttp — error handling', () => {
     expect(result.notes.some(n => n.message.includes('Host'))).toBe(true);
   });
 
-  test('headers without colon are skipped gracefully', () => {
-    const raw = 'GET / HTTP/1.1\r\nBadHeaderNoColon\r\n\r\n';
+  test('headers without colon are skipped gracefully and emit warning note', () => {
+    const raw = 'GET / HTTP/1.1\r\nHost: x.com\r\nBadHeaderNoColon\r\n\r\n';
     const result = parseHttp(raw);
-    expect(result.headers).toHaveLength(0);
+    expect(result.headers).toHaveLength(1);
+    expect(result.notes.some(n => n.message.includes('冒号'))).toBe(true);
+  });
+
+  test('supports empty reason phrase, UTF-8 byte Content-Length, and non-zero Content-Length on empty body', () => {
+    const emptyPhrase = parseHttp('HTTP/1.1 200\r\nContent-Length: 6\r\n\r\n你好');
+    expect(emptyPhrase.errors).toHaveLength(0);
+    expect(emptyPhrase.statusCode.code).toBe(200);
+    expect(emptyPhrase.body.length).toBe(6);
+    expect(emptyPhrase.notes).toHaveLength(0);
+
+    const mismatchEmpty = parseHttp('POST / HTTP/1.1\r\nHost: x.com\r\nContent-Length: 10\r\n\r\n');
+    expect(mismatchEmpty.notes.some(n => n.message.includes('Content-Length'))).toBe(true);
+  });
+
+  test('all built-in SAMPLES parse cleanly without Content-Length warnings', () => {
+    const { SAMPLES } = require('../../utils/http-samples');
+    SAMPLES.forEach(s => {
+      const res = parseHttp(s.raw);
+      expect(res.errors).toHaveLength(0);
+      expect(res.notes.filter(n => n.message.includes('Content-Length'))).toHaveLength(0);
+    });
   });
 });

@@ -13,21 +13,21 @@ const SAMPLES = [
   {
     id: 'post-json',
     label: 'POST 提交 JSON',
-    raw: 'POST /api/users HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 42\r\n\r\n{"name":"Alice","email":"alice@example.com"}',
+    raw: 'POST /api/users HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 44\r\n\r\n{"name":"Alice","email":"alice@example.com"}',
     expectedType: 'request',
     description: 'POST 请求提交 JSON 数据到 API 接口，需要设置 Content-Type 和 Content-Length'
   },
   {
     id: 'put-update',
     label: 'PUT 更新资源',
-    raw: 'PUT /api/users/42 HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 27\r\nAuthorization: Bearer token123\r\n\r\n{"name":"Alice Updated"}',
+    raw: 'PUT /api/users/42 HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 24\r\nAuthorization: Bearer token123\r\n\r\n{"name":"Alice Updated"}',
     expectedType: 'request',
     description: 'PUT 请求更新已有资源，通常需要 Authorization 头携带认证凭证'
   },
   {
     id: 'get-200',
     label: '200 OK 响应',
-    raw: 'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 28\r\nCache-Control: max-age=3600\r\n\r\n{"message":"Hello, World!"}',
+    raw: 'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 27\r\nCache-Control: max-age=3600\r\n\r\n{"message":"Hello, World!"}',
     expectedType: 'response',
     description: '最常见的成功响应，包含 JSON 格式的响应体'
   },

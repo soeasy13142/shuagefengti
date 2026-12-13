@@ -15,6 +15,8 @@ const CIPHER_PROFILES = {
 const HSTS_MAX_AGE = 31536000;
 const MAX_PORT = 65535;
 const MAX_DNS_LABEL_LENGTH = 63;
+const UNSAFE_DIRECTIVE_RE = /[;{}\r\n]/;
+const UNSAFE_DIRECTIVE_MSG = '不能包含 ; { } 或换行符';
 
 /**
  * Strip trailing slash from a path
@@ -46,7 +48,7 @@ function _cleanServerName(name) {
  */
 function _listenLine(inputs, ipv6) {
   const prefix = ipv6 ? 'listen [::]:' : 'listen ';
-  const port = inputs.listenPort;
+  const port = String(inputs.listenPort).trim();
   let line = prefix + port;
 
   if (inputs.enableSSL) {
@@ -116,7 +118,7 @@ function _locationBlock(inputs) {
  */
 function _securityHeaders(inputs) {
   const headers = [];
-  if (inputs.enableHSTS) {
+  if (inputs.enableHSTS && inputs.enableSSL) {
     let hsts = 'max-age=' + HSTS_MAX_AGE + '; includeSubDomains';
     if (inputs.hstsPreload) hsts += '; preload';
     headers.push('    add_header Strict-Transport-Security "' + hsts + '" always;');
@@ -155,10 +157,11 @@ function _serverBlock(inputs) {
   // SSL
   if (inputs.enableSSL) {
     lines.push('    # SSL');
-    lines.push('    ssl_certificate ' + inputs.sslCertPath + ';');
-    lines.push('    ssl_certificate_key ' + inputs.sslKeyPath + ';');
-    lines.push('    ssl_protocols ' + inputs.sslProtocols + ';');
-    const ciphers = inputs.sslCiphers || CIPHER_PROFILES[inputs.sslCipherProfile] || CIPHER_PROFILES.intermediate;
+    lines.push('    ssl_certificate ' + inputs.sslCertPath.trim() + ';');
+    lines.push('    ssl_certificate_key ' + inputs.sslKeyPath.trim() + ';');
+    const protocols = (inputs.sslProtocols || '').trim() || 'TLSv1.2 TLSv1.3';
+    lines.push('    ssl_protocols ' + protocols + ';');
+    const ciphers = (inputs.sslCiphers || '').trim() || CIPHER_PROFILES[inputs.sslCipherProfile] || CIPHER_PROFILES.intermediate;
     lines.push('    ssl_ciphers ' + ciphers + ';');
     lines.push('    ssl_prefer_server_ciphers off;');
     lines.push('    ssl_session_cache shared:SSL:10m;');
@@ -263,7 +266,7 @@ function _catchAllBlock(_inputs) {
 function generateConfig(inputs) {
   const blocks = [];
 
-  if (inputs.enableRedirect) {
+  if (inputs.enableRedirect && inputs.enableSSL && String(inputs.listenPort).trim() !== '80') {
     blocks.push(_redirectBlock(inputs));
   }
 
@@ -280,6 +283,9 @@ function _validateServerName(inputs) {
   if (!inputs.serverName || !inputs.serverName.trim()) {
     return [{ field: 'serverName', message: '请输入域名' }];
   }
+  if (UNSAFE_DIRECTIVE_RE.test(inputs.serverName)) {
+    return [{ field: 'serverName', message: UNSAFE_DIRECTIVE_MSG }];
+  }
   const cleaned = _cleanServerName(inputs.serverName);
   if (!cleaned || /[/:?#]/.test(cleaned)) {
     return [{ field: 'serverName', message: '域名格式无效' }];
@@ -293,6 +299,79 @@ function _validateServerName(inputs) {
   return [];
 }
 
+function _validateSslFields(inputs) {
+  if (!inputs.enableSSL) return [];
+  const errors = [];
+
+  if (!inputs.sslCertPath || !inputs.sslCertPath.trim()) {
+    errors.push({ field: 'sslCertPath', message: 'HTTPS 需要 SSL 证书路径' });
+  } else if (UNSAFE_DIRECTIVE_RE.test(inputs.sslCertPath)) {
+    errors.push({ field: 'sslCertPath', message: UNSAFE_DIRECTIVE_MSG });
+  } else if (inputs.sslCertPath.trim().charAt(0) !== '/') {
+    errors.push({ field: 'sslCertPath', message: '请输入绝对路径' });
+  }
+
+  if (!inputs.sslKeyPath || !inputs.sslKeyPath.trim()) {
+    errors.push({ field: 'sslKeyPath', message: 'HTTPS 需要 SSL 密钥路径' });
+  } else if (UNSAFE_DIRECTIVE_RE.test(inputs.sslKeyPath)) {
+    errors.push({ field: 'sslKeyPath', message: UNSAFE_DIRECTIVE_MSG });
+  } else if (inputs.sslKeyPath.trim().charAt(0) !== '/') {
+    errors.push({ field: 'sslKeyPath', message: '请输入绝对路径' });
+  }
+
+  if (typeof inputs.sslProtocols === 'string') {
+    if (!inputs.sslProtocols.trim()) {
+      errors.push({ field: 'sslProtocols', message: '请指定至少一个 SSL 协议' });
+    } else if (UNSAFE_DIRECTIVE_RE.test(inputs.sslProtocols)) {
+      errors.push({ field: 'sslProtocols', message: UNSAFE_DIRECTIVE_MSG });
+    }
+  }
+
+  if (inputs.sslCiphers && UNSAFE_DIRECTIVE_RE.test(inputs.sslCiphers)) {
+    errors.push({ field: 'sslCiphers', message: UNSAFE_DIRECTIVE_MSG });
+  }
+
+  return errors;
+}
+
+function _validateOptionalFields(inputs) {
+  const errors = [];
+
+  if (inputs.rootDir) {
+    if (UNSAFE_DIRECTIVE_RE.test(inputs.rootDir)) {
+      errors.push({ field: 'rootDir', message: UNSAFE_DIRECTIVE_MSG });
+    } else if (inputs.rootDir.charAt(0) !== '/') {
+      errors.push({ field: 'rootDir', message: '请输入绝对路径，如 /var/www/html' });
+    }
+  }
+
+  if (inputs.indexFiles && UNSAFE_DIRECTIVE_RE.test(inputs.indexFiles)) {
+    errors.push({ field: 'indexFiles', message: UNSAFE_DIRECTIVE_MSG });
+  }
+
+  if (inputs.proxyPass) {
+    if (UNSAFE_DIRECTIVE_RE.test(inputs.proxyPass)) {
+      errors.push({ field: 'proxyPass', message: UNSAFE_DIRECTIVE_MSG });
+    } else if (/\s/.test(inputs.proxyPass.trim())) {
+      errors.push({ field: 'proxyPass', message: '代理地址不能包含空格' });
+    }
+  }
+
+  if (inputs.clientMaxBodySize && !/^\d+[kKmMgG]$/.test(inputs.clientMaxBodySize)) {
+    errors.push({ field: 'clientMaxBodySize', message: '格式如 10m / 50k / 1g' });
+  }
+
+  if (inputs.accessLogPath && UNSAFE_DIRECTIVE_RE.test(inputs.accessLogPath)) {
+    errors.push({ field: 'accessLogPath', message: UNSAFE_DIRECTIVE_MSG });
+  }
+
+  if (inputs.errorLogPath && UNSAFE_DIRECTIVE_RE.test(inputs.errorLogPath)) {
+    errors.push({ field: 'errorLogPath', message: UNSAFE_DIRECTIVE_MSG });
+  }
+
+  return errors;
+}
+
 /**
  * Validate form inputs
  * @param {object} inputs - Form input values
@@ -304,35 +383,15 @@ function validateInputs(inputs) {
   // serverName
   errors = errors.concat(_validateServerName(inputs));
 
-  // Port
-  const port = parseInt(inputs.listenPort, 10);
-  if (isNaN(port) || port < 1 || port > MAX_PORT) {
+  // Port (strict positive integer 1..65535)
+  const portStr = String(inputs.listenPort == null ? '' : inputs.listenPort).trim();
+  const port = /^\d+$/.test(portStr) ? Number(portStr) : NaN;
+  if (!Number.isInteger(port) || port < 1 || port > MAX_PORT) {
     errors.push({ field: 'listenPort', message: '端口范围 1-65535' });
   }
 
-  // SSL paths
-  if (inputs.enableSSL) {
-    if (!inputs.sslCertPath || !inputs.sslCertPath.trim()) {
-      errors.push({ field: 'sslCertPath', message: 'HTTPS 需要 SSL 证书路径' });
-    } else if (inputs.sslCertPath.charAt(0) !== '/') {
-      errors.push({ field: 'sslCertPath', message: '请输入绝对路径' });
-    }
-    if (!inputs.sslKeyPath || !inputs.sslKeyPath.trim()) {
-      errors.push({ field: 'sslKeyPath', message: 'HTTPS 需要 SSL 密钥路径' });
-    } else if (inputs.sslKeyPath.charAt(0) !== '/') {
-      errors.push({ field: 'sslKeyPath', message: '请输入绝对路径' });
-    }
-  }
-
-  // rootDir
-  if (inputs.rootDir && inputs.rootDir.charAt(0) !== '/') {
-    errors.push({ field: 'rootDir', message: '请输入绝对路径，如 /var/www/html' });
-  }
-
-  // clientMaxBodySize
-  if (inputs.clientMaxBodySize && !/^\d+[kKmMgG]$/.test(inputs.clientMaxBodySize)) {
-    errors.push({ field: 'clientMaxBodySize', message: '格式如 10m / 50k / 1g' });
-  }
+  errors = errors.concat(_validateSslFields(inputs));
+  errors = errors.concat(_validateOptionalFields(inputs));
 
   return errors;
 }

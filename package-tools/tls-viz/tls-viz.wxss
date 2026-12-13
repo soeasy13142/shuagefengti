@@ -20,7 +20,7 @@
 .error-text {
   display: block;
   margin-top: 12rpx;
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 24rpx;
 }
 
@@ -111,7 +111,7 @@
 
 .endpoint-label {
   font-size: 24rpx;
-  color: #141413;
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -136,27 +136,27 @@
 }
 
 .message-bubble {
-  background: #faf9f5;
+  background: var(--surface-2);
+  border: 2rpx solid var(--hairline);
   border-radius: 16rpx;
   padding: 16rpx 24rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04);
   max-width: 320rpx;
   text-align: center;
 }
 
 .message-bubble.msg-alert {
-  border: 2rpx solid #c0392b;
-  background: #fce8e8;
+  border: 2rpx solid var(--wrong);
+  background: rgba(231, 76, 60, 0.14);
 }
 
 .message-bubble.msg-key {
-  border: 2rpx solid #7a9c5c;
-  background: #f0f5ea;
+  border: 2rpx solid var(--correct);
+  background: rgba(39, 174, 96, 0.14);
 }
 
 .message-label {
   font-size: 24rpx;
-  color: #141413;
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -259,7 +259,7 @@
 }
 
 .field-row.field-highlight {
-  background: #ffe8d6;
+  background: var(--cat-soft-2);
   margin: 0 -16rpx;
   padding: 12rpx 16rpx;
   border-radius: 8rpx;
@@ -323,17 +323,17 @@
 
 /* ======================== 密钥派生 ======================== */
 .key-derive-band {
-  background: #f0f5ea;
+  background: var(--surface-2);
   border-radius: 16rpx;
   padding: 16rpx;
   margin-bottom: 16rpx;
-  border: 2rpx solid #d0dfc0;
+  border: 2rpx solid var(--correct);
 }
 
 .key-derive-title {
   display: block;
   font-size: 22rpx;
-  color: #5a7a3a;
+  color: var(--correct);
   margin-bottom: 12rpx;
   letter-spacing: 1rpx;
   font-weight: 600;
@@ -361,14 +361,14 @@
 
 .key-value {
   font-size: 18rpx;
-  color: #3a5a2a;
+  color: var(--ink);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   word-break: break-all;
 }
 
 /* ======================== 面试考点 ======================== */
 .exam-tip {
-  background: #f5ede2;
+  background: var(--cat-soft-2);
   border-radius: 12rpx;
   padding: 16rpx;
   border-left: 4rpx solid var(--accent);
@@ -398,12 +398,16 @@
   text-align: center;
 }
 
+.summary-band-alert {
+  background: var(--wrong);
+}
+
 .summary-title {
   display: block;
   font-size: 36rpx;
   font-weight: 700;
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
-  color: #fff;
+  color: var(--on-accent);
   margin-bottom: 12rpx;
   letter-spacing: -2rpx;
 }
@@ -411,7 +415,8 @@
 .summary-text {
   display: block;
   font-size: 24rpx;
-  color: #f5ede2;
+  color: var(--on-accent);
+  opacity: 0.9;
   line-height: 1.6;
 }
 
@@ -446,7 +451,7 @@
 
 .ctrl-play:active { background: var(--accent-press); }
 
-.ctrl-play .ctrl-icon { color: #fff; font-size: 32rpx; }
+.ctrl-play .ctrl-icon { color: var(--on-accent); font-size: 32rpx; }
 
 .ctrl-icon {
   font-size: 28rpx;

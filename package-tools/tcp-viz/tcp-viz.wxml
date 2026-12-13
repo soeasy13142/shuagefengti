@@ -144,7 +144,7 @@
     </view>
     <view class="speed-area">
       <text class="speed-label">速度</text>
-      <slider class="speed-slider" min="1" max="10" step="1" value="{{speed}}" activeColor="#cc785c" backgroundColor="#e6dfd8" bindchange="onSpeedChange" />
+      <slider class="speed-slider" min="1" max="10" step="1" value="{{speed}}" activeColor="#cc785c" backgroundColor="rgba(128,128,128,0.25)" bindchange="onSpeedChange" />
     </view>
   </view>
 

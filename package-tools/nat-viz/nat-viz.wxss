@@ -20,7 +20,7 @@
 .error-text {
   display: block;
   margin-top: 12rpx;
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 24rpx;
 }
 
@@ -57,7 +57,7 @@
 
 .scenario-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .action-row {
@@ -69,7 +69,7 @@
 .btn-primary {
   flex: 1;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border: none;
   border-radius: 999rpx;
   padding: 20rpx 0;
@@ -115,7 +115,7 @@
 
 .zone-active {
   border-color: var(--accent);
-  background: #fdf1ea;
+  background: var(--cat-soft-2);
 }
 
 .zone-title {
@@ -154,7 +154,7 @@
 
 .arrow-symbol {
   font-size: 28rpx;
-  color: #cc785c;
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -178,7 +178,7 @@
 
 .host-active .host-ip,
 .host-active .host-port {
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .host-ip {
@@ -259,7 +259,7 @@
 }
 
 .translated-block {
-  background: #fdf1ea;
+  background: var(--cat-soft-2);
   border-radius: 12rpx;
   padding: 16rpx;
   margin-bottom: 12rpx;
@@ -288,8 +288,8 @@
 
 .exam-tip {
   margin-top: 12rpx;
-  background: #fdf8ee;
-  border-left: 6rpx solid #d4a574;
+  background: var(--cat-soft-4);
+  border-left: 6rpx solid var(--cat-accent-4);
   border-radius: 8rpx;
   padding: 12rpx 16rpx;
 }
@@ -298,7 +298,7 @@
   display: block;
   font-size: 20rpx;
   font-weight: 700;
-  color: #d4a574;
+  color: var(--cat-accent-4);
   margin-bottom: 4rpx;
 }
 
@@ -355,12 +355,12 @@
 .col-status { width: 80rpx; }
 
 .status-active {
-  color: #27ae60;
+  color: var(--correct);
   font-weight: 600;
 }
 
 .status-expired {
-  color: #e74c3c;
+  color: var(--wrong);
 }
 
 .row-expired {
@@ -417,9 +417,9 @@
   background: var(--accent);
 }
 
-.ctrl-play .ctrl-icon { color: #fff; font-size: 32rpx; }
+.ctrl-play .ctrl-icon { color: var(--on-accent); font-size: 32rpx; }
 
-.ctrl-pause .ctrl-icon { color: #fff; font-size: 32rpx; }
+.ctrl-pause .ctrl-icon { color: var(--on-accent); font-size: 32rpx; }
 
 .ctrl-icon {
   font-size: 28rpx;

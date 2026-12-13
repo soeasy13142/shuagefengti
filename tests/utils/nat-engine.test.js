@@ -43,7 +43,7 @@ describe('snat', () => {
     expect(result.tableUpdate.entry.internalIp).toBe('192.168.1.2');
   });
 
-  test('reuses existing mapping for same (srcIp, srcPort, remoteHost)', () => {
+  test('reuses existing mapping for same (srcIp, srcPort, remoteHost, protocol) when Active', () => {
     const packet = { srcIp: '192.168.1.2', srcPort: 40000, dstIp: '203.0.113.5', dstPort: 80, protocol: 'TCP', direction: 'outbound' };
     const existingEntry = { internalIp: '192.168.1.2', internalPort: 40000, externalPort: 50000, remoteHost: '203.0.113.5', protocol: 'TCP', timeout: 60, state: 'Active' };
     const table = [existingEntry];
@@ -51,6 +51,25 @@ describe('snat', () => {
     const result = snat(packet, pool, table, '203.0.113.1');
     expect(result.packet.srcPort).toBe(50000);
     expect(result.tableUpdate.action).toBe('noop');
+  });
+
+  test('allocates new mapping when protocol differs for same (srcIp, srcPort, remoteHost)', () => {
+    const udpPacket = { srcIp: '192.168.1.2', srcPort: 40000, dstIp: '203.0.113.5', dstPort: 53, protocol: 'UDP', direction: 'outbound' };
+    const tcpEntry = { internalIp: '192.168.1.2', internalPort: 40000, externalPort: 50000, remoteHost: '203.0.113.5', protocol: 'TCP', timeout: 60, state: 'Active' };
+    const result = snat(udpPacket, [50000, 50001], [tcpEntry], '203.0.113.1');
+    expect(result.error).toBeUndefined();
+    expect(result.packet.srcPort).toBe(50001);
+    expect(result.tableUpdate.action).toBe('add');
+    expect(result.tableUpdate.entry.protocol).toBe('UDP');
+  });
+
+  test('ignores Expired entries and reclaims their port during SNAT', () => {
+    const packet = { srcIp: '192.168.1.2', srcPort: 40000, dstIp: '203.0.113.5', dstPort: 80, protocol: 'TCP', direction: 'outbound' };
+    const expiredEntry = { internalIp: '192.168.1.2', internalPort: 40000, externalPort: 50000, remoteHost: '203.0.113.5', protocol: 'TCP', timeout: 60, state: 'Expired' };
+    const result = snat(packet, [50000], [expiredEntry], '203.0.113.1');
+    expect(result.error).toBeUndefined();
+    expect(result.packet.srcPort).toBe(50000);
+    expect(result.tableUpdate.action).toBe('add');
   });
 
   test('returns error when port pool exhausted', () => {

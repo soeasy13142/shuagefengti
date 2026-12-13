@@ -48,8 +48,9 @@ function fragment(datagramSize, mtu) {
   // Clamp inputs
   const totalBytes = Math.min(Math.max(datagramSize, 0), MAX_DATAGRAM);
   const clampedMtu = Math.max(mtu, MIN_MTU);
-  const payloadPerFragment = clampedMtu - IP_HEADER;
-  const totalFragments = Math.ceil(totalBytes / payloadPerFragment);
+  // RFC 791: 非最后分片的数据载荷长度必须是 8 字节的整数倍
+  const payloadPerFragment = Math.max(8, Math.floor((clampedMtu - IP_HEADER) / 8) * 8);
+  const totalFragments = totalBytes === 0 ? 0 : Math.ceil(totalBytes / payloadPerFragment);
   const id = randomId();
 
   const fragments = [];

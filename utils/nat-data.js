@@ -36,8 +36,8 @@ const SCENARIOS = [
       {
         step: 2,
         zone: 'router',
-        packet: { srcIp: '203.0.113.1', srcPort: 50000, dstIp: '203.0.113.5', dstPort: 80, protocol: 'TCP', direction: 'outbound' },
-        translated: { srcIp: '192.168.1.2', srcPort: 40000 },
+        packet: { srcIp: '192.168.1.2', srcPort: 40000, dstIp: '203.0.113.5', dstPort: 80, protocol: 'TCP', direction: 'outbound' },
+        translated: { srcIp: '203.0.113.1', srcPort: 50000 },
         tableUpdate: {
           action: 'add',
           entry: { internalIp: '192.168.1.2', internalPort: 40000, externalPort: 50000, remoteHost: '203.0.113.5', protocol: 'TCP', timeout: 60, state: 'Active' }
@@ -62,8 +62,8 @@ const SCENARIOS = [
       {
         step: 5,
         zone: 'router',
-        packet: { srcIp: '203.0.113.5', srcPort: 80, dstIp: '192.168.1.2', dstPort: 40000, protocol: 'TCP', direction: 'inbound' },
-        translated: { dstIp: '203.0.113.1', dstPort: 50000 },
+        packet: { srcIp: '203.0.113.5', srcPort: 80, dstIp: '203.0.113.1', dstPort: 50000, protocol: 'TCP', direction: 'inbound' },
+        translated: { dstIp: '192.168.1.2', dstPort: 40000 },
         tableUpdate: { action: 'noop' },
         explanation: 'NAT 路由器查映射表，将目标恢复为 192.168.1.2:40000，转发给内网主机。',
         examTip: 'NAT 必须维护映射表才能正确回送响应报文——这就是"有状态"的含义。'
@@ -94,7 +94,8 @@ const SCENARIOS = [
       {
         step: 2,
         zone: 'router',
-        packet: { srcIp: '203.0.113.1', srcPort: 50000, dstIp: '203.0.113.5', dstPort: 80, protocol: 'TCP', direction: 'outbound' },
+        packet: { srcIp: '192.168.1.2', srcPort: 40000, dstIp: '203.0.113.5', dstPort: 80, protocol: 'TCP', direction: 'outbound' },
+        translated: { srcIp: '203.0.113.1', srcPort: 50000 },
         tableUpdate: {
           action: 'add',
           entry: { internalIp: '192.168.1.2', internalPort: 40000, externalPort: 50000, remoteHost: '203.0.113.5', protocol: 'TCP', timeout: 60, state: 'Active' }
@@ -111,7 +112,8 @@ const SCENARIOS = [
       {
         step: 4,
         zone: 'router',
-        packet: { srcIp: '203.0.113.1', srcPort: 50001, dstIp: '8.8.8.8', dstPort: 53, protocol: 'UDP', direction: 'outbound' },
+        packet: { srcIp: '192.168.1.3', srcPort: 41000, dstIp: '8.8.8.8', dstPort: 53, protocol: 'UDP', direction: 'outbound' },
+        translated: { srcIp: '203.0.113.1', srcPort: 50001 },
         tableUpdate: {
           action: 'add',
           entry: { internalIp: '192.168.1.3', internalPort: 41000, externalPort: 50001, remoteHost: '8.8.8.8', protocol: 'UDP', timeout: 60, state: 'Active' }
@@ -136,7 +138,8 @@ const SCENARIOS = [
       {
         step: 7,
         zone: 'router',
-        packet: { srcIp: '8.8.8.8', srcPort: 53, dstIp: '192.168.1.3', dstPort: 41000, protocol: 'UDP', direction: 'inbound' },
+        packet: { srcIp: '8.8.8.8', srcPort: 53, dstIp: '203.0.113.1', dstPort: 50001, protocol: 'UDP', direction: 'inbound' },
+        translated: { dstIp: '192.168.1.3', dstPort: 41000 },
         tableUpdate: { action: 'noop' },
         explanation: 'NAT 根据映射表将 DNS 响应转发给主机 B（192.168.1.3:41000）。'
       },
@@ -167,7 +170,8 @@ const SCENARIOS = [
       {
         step: 2,
         zone: 'router',
-        packet: { srcIp: '203.0.113.100', srcPort: 30000, dstIp: '192.168.1.10', dstPort: 80, protocol: 'TCP', direction: 'inbound' },
+        packet: { srcIp: '203.0.113.100', srcPort: 30000, dstIp: '203.0.113.1', dstPort: 8080, protocol: 'TCP', direction: 'inbound' },
+        translated: { dstIp: '192.168.1.10', dstPort: 80 },
         tableUpdate: {
           action: 'add',
           entry: { internalIp: '192.168.1.10', internalPort: 80, externalPort: 8080, remoteHost: '203.0.113.100', protocol: 'TCP', timeout: 60, state: 'Active' }
@@ -192,7 +196,8 @@ const SCENARIOS = [
       {
         step: 5,
         zone: 'router',
-        packet: { srcIp: '203.0.113.1', srcPort: 8080, dstIp: '203.0.113.100', dstPort: 30000, protocol: 'TCP', direction: 'outbound' },
+        packet: { srcIp: '192.168.1.10', srcPort: 80, dstIp: '203.0.113.100', dstPort: 30000, protocol: 'TCP', direction: 'outbound' },
+        translated: { srcIp: '203.0.113.1', srcPort: 8080 },
         tableUpdate: { action: 'noop' },
         explanation: 'NAT 将响应源地址替换为公网 IP:8080，外网用户感知到的是 NAT 路由器的地址。'
       },

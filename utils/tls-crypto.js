@@ -23,7 +23,7 @@ function simulateEcdhe(seed) {
 function deriveTrafficKeys(sharedSecret) {
   // 模拟 HKDF 展开：基于 sharedSecret 生成确定性输出
   // 实际实现中应使用 HKDF-Extract + HKDF-Expand，此处简化模拟
-  const handshakeSecret = sharedSecret ? sharedSecret.slice(0, 10) + '5e:2a' : 'ff:00:00:00:00:00:00:01';
+  const handshakeSecret = sharedSecret ? sharedSecret.slice(0, 12) + '5e:2a' : 'ff:00:00:00:00:00:00:01';
 
   return {
     handshakeSecret,

@@ -38,19 +38,47 @@ function reassemble(fragments) {
     return { success: false, totalBytes: 0, totalFragments: 0, fragments: [], mergeSteps: [], errors: ['无分片数据'] };
   }
 
-  // Sort by offset to ensure correct order
+  // Sort by offset to ensure ascending byte order
   const sorted = [...fragments].sort(function(a, b) { return a.offset - b.offset; });
+  const errors = [];
 
-  // Verify no gaps (simplified)
+  // Validate contiguous coverage from offset 0 and MF=0 terminator
+  let expectedStart = 0;
+  for (let i = 0; i < sorted.length; i++) {
+    const f = sorted[i];
+    const startByte = f.offsetBytes !== undefined ? f.offsetBytes : f.offset * 8;
+    if (startByte !== expectedStart) {
+      errors.push('分片偏移不连续：期望字节 ' + expectedStart + '，实际 ' + startByte);
+      break;
+    }
+    if (i < sorted.length - 1 && !f.mf) {
+      errors.push('非末尾分片 ' + f.index + ' 的 MF 标志应为 1');
+    }
+    expectedStart += f.dataLength;
+  }
+  if (sorted[sorted.length - 1].mf) {
+    errors.push('缺少末尾分片（MF=0）');
+  }
+
+  if (errors.length > 0) {
+    return {
+      success: false,
+      totalBytes: 0,
+      totalFragments: sorted.length,
+      fragments: sorted,
+      mergeSteps: [],
+      errors: errors
+    };
+  }
+
   const totalBytes = sorted.reduce(function(sum, f) { return sum + f.dataLength; }, 0);
 
-  // Build merge steps for animation (reverse order: last fragment first)
+  // Build merge steps in ascending playback order so cumulativeBytes monotonically increases
   const mergeSteps = [];
-  const reversed = [...sorted].reverse();
   let cumulativeBytes = 0;
-  for (let i = 0; i < reversed.length; i++) {
-    const f = reversed[i];
-    cumulativeBytes = cumulativeBytes + f.dataLength;
+  for (let i = 0; i < sorted.length; i++) {
+    const f = sorted[i];
+    cumulativeBytes += f.dataLength;
     mergeSteps.push({
       fragmentIndex: f.index,
       cumulativeBytes: cumulativeBytes,
@@ -64,7 +92,7 @@ function reassemble(fragments) {
     totalBytes: totalBytes,
     totalFragments: sorted.length,
     fragments: sorted,
-    mergeSteps: mergeSteps.reverse()
+    mergeSteps: mergeSteps
   };
 }
 

@@ -92,6 +92,7 @@ Page({
 
   // 核心计算
   calculate() {
+    this.onAndPause();
     const { ip0, ip1, ip2, ip3, cidr } = this.data;
     const ipStr = `${ip0}.${ip1}.${ip2}.${ip3}`;
 
@@ -189,6 +190,7 @@ Page({
 
   // 构建全新显示数组
   _buildDisplayArrays() {
+    if (!this.data.result) return null;
     const ipFull = this.data.result.ipBinary.join('');
     const maskFull = this.data.result.maskBinary.join('');
     const andIpDisplay = [];
@@ -246,16 +248,17 @@ Page({
     }
   },
 
-  // 应用单步到显示数据
-  _applyAndStep(step, allSteps, targetIdx) {
+  // 应用单步到显示数据（支持合并额外字段以单次 setData 提交）
+  _applyAndStep(step, allSteps, targetIdx, extraData) {
     const display = this._buildDisplayArrays();
+    if (!display) return;
     this._applyHistory(allSteps, targetIdx, display);
     this._highlightCurrentStep(step, display);
-    this.setData({
+    this.setData(Object.assign({
       andIpDisplay: display.andIpDisplay,
       andMaskDisplay: display.andMaskDisplay,
       andResultDisplay: display.andResultDisplay
-    });
+    }, extraData || {}));
   },
 
   // 播放
@@ -272,28 +275,32 @@ Page({
   },
 
   _playAndNext() {
-    if (!this.data.andPlaying || this.data.andPaused) return;
+    if (!this.data.andPlaying || this.data.andPaused || !this.data.result) return;
     const nextIdx = this.data.andStepIndex + 1;
     if (nextIdx >= this.data.andSteps.length) {
       this.setData({ andPlaying: false });
       return;
     }
     const step = this.data.andSteps[nextIdx];
-    this.setData({ andStepIndex: nextIdx, andStepDesc: step.desc });
-    this._applyAndStep(step, this.data.andSteps, nextIdx);
-    if (step.type !== 'done') {
+    const isDone = step.type === 'done';
+    const patch = { andStepIndex: nextIdx, andStepDesc: step.desc };
+    if (isDone) {
+      patch.andPlaying = false;
+    }
+    this._applyAndStep(step, this.data.andSteps, nextIdx, patch);
+    if (!isDone) {
       const delay = this.data.andMode === 'octet' ? 800 : 200;
       this._andTimer = setTimeout(() => { this._playAndNext(); }, delay);
-    } else {
-      this.setData({ andPlaying: false });
     }
   },
 
   onAndPause() {
-    this.setData({ andPaused: true, andPlaying: false });
     if (this._andTimer) {
       clearTimeout(this._andTimer);
       this._andTimer = null;
+    }
+    if (this.data.andPlaying || !this.data.andPaused) {
+      this.setData({ andPaused: true, andPlaying: false });
     }
   },
 
@@ -306,8 +313,7 @@ Page({
     const idx = this.data.andStepIndex + 1;
     if (idx >= this.data.andSteps.length) return;
     const step = this.data.andSteps[idx];
-    this.setData({ andStepIndex: idx, andStepDesc: step.desc });
-    this._applyAndStep(step, this.data.andSteps, idx);
+    this._applyAndStep(step, this.data.andSteps, idx, { andStepIndex: idx, andStepDesc: step.desc });
   },
 
   onAndStepPrev() {
@@ -320,8 +326,7 @@ Page({
       return;
     }
     const step = this.data.andSteps[idx];
-    this.setData({ andStepIndex: idx, andStepDesc: step.desc });
-    this._applyAndStep(step, this.data.andSteps, idx);
+    this._applyAndStep(step, this.data.andSteps, idx, { andStepIndex: idx, andStepDesc: step.desc });
   },
 
   onAndReset() {

@@ -56,78 +56,63 @@ Page({
     customPort: '8443',
   },
 
-  onLoad: function () {
-    // Initialize port label
-    this._updatePortLabel();
-  },
+  onLoad: function () {},
 
   // ── Input Change ──
   onInputChange: function (e) {
     const field = e.currentTarget.dataset.field;
-    const value = e.detail.value;
-    const form = this._copyForm();
-    form[field] = value;
-    this.setData({ form: form });
+    if (!field) return;
+    this.setData({ ['form.' + field]: e.detail.value });
   },
 
   // ── Toggle Switch ──
   onToggleSwitch: function (e) {
     const field = e.currentTarget.dataset.field;
-    const form = this._copyForm();
-    form[field] = !form[field];
-    this.setData({ form: form });
+    if (!field) return;
+    this.setData({ ['form.' + field]: !this.data.form[field] });
   },
 
   // ── Port Picker ──
   onPortChange: function (e) {
     const index = parseInt(e.detail.value, 10);
-    const form = this._copyForm();
-    const isSSL = index === 0; // 443 = SSL
-    form.enableSSL = isSSL;
+    const updates = { portIndex: index };
     if (index === 0) {
-      form.listenPort = '443';
+      updates['form.enableSSL'] = true;
+      updates['form.listenPort'] = '443';
     } else if (index === 1) {
-      form.listenPort = '80';
+      updates['form.enableSSL'] = false;
+      updates['form.listenPort'] = '80';
+    } else {
+      updates['form.listenPort'] = this.data.customPort || '8443';
     }
-    // index 2 = custom, don't change the port value
-    this.setData({
-      portIndex: index,
-      form: form,
-    });
-    this._updatePortLabel();
+    this.setData(updates);
   },
 
   // ── Version Picker ──
   onVersionChange: function (e) {
     const index = parseInt(e.detail.value, 10);
-    const form = this._copyForm();
-    form.nginxVersion = index === 0 ? 'modern' : 'legacy';
     this.setData({
       versionIndex: index,
-      form: form,
+      'form.nginxVersion': index === 0 ? 'modern' : 'legacy',
     });
   },
 
   // ── Cipher Profile Picker ──
   onCipherChange: function (e) {
     const index = parseInt(e.detail.value, 10);
-    const form = this._copyForm();
-    form.sslCipherProfile = index === 0 ? 'intermediate' : 'modern';
     this.setData({
       cipherIndex: index,
-      form: form,
+      'form.sslCipherProfile': index === 0 ? 'intermediate' : 'modern',
     });
   },
 
   // ── Custom Port Input ──
   onCustomPortInput: function (e) {
-    this.setData({ customPort: e.detail.value });
-  },
-
-  onApplyCustomPort: function () {
-    const form = this._copyForm();
-    form.listenPort = this.data.customPort || '8443';
-    this.setData({ form: form });
+    const val = e.detail.value;
+    this.setData({
+      customPort: val,
+      'form.listenPort': val,
+    });
   },
 
   // ── Section Toggles ──
@@ -189,10 +174,20 @@ Page({
     errorsMap._hasErrors = validationErrors.length > 0;
 
     if (validationErrors.length > 0) {
-      this.setData({
+      const updates = {
         errors: errorsMap,
         generatedConfig: '',
-      });
+      };
+      if (errorsMap.serverName || errorsMap.listenPort || errorsMap.sslCertPath || errorsMap.sslKeyPath) {
+        updates.showBasic = true;
+      }
+      if (errorsMap.rootDir || errorsMap.indexFiles || errorsMap.proxyPass) {
+        updates.showCommon = true;
+      }
+      if (errorsMap.sslProtocols || errorsMap.sslCiphers || errorsMap.clientMaxBodySize || errorsMap.accessLogPath || errorsMap.errorLogPath) {
+        updates.showAdvanced = true;
+      }
+      this.setData(updates);
       return;
     }
 
@@ -224,16 +219,5 @@ Page({
         });
       },
     });
-  },
-
-  // ── Private Helpers ──
-  _copyForm: function () {
-    return JSON.parse(JSON.stringify(this.data.form));
-  },
-
-  _updatePortLabel: function () {
-    const labels = ['443 (HTTPS)', '80 (HTTP)', '自定义'];
-    const portLabel = labels[this.data.portIndex] || '443 (HTTPS)';
-    this.setData({ portLabel: portLabel });
   },
 });

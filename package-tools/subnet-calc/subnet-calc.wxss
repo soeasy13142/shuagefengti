@@ -77,13 +77,13 @@
 .error-hint {
   margin-top: 16rpx;
   padding: 12rpx 20rpx;
-  background: rgba(252, 165, 165, 0.2);
+  background: rgba(230, 67, 64, 0.14);
   border-radius: 12rpx;
 }
 
 .error-text {
   font-size: 24rpx;
-  color: #dc2626;
+  color: var(--wrong);
 }
 
 /* ═══════════════════════════════════════════
@@ -309,7 +309,7 @@
 }
 
 .type-private {
-  color: #16a34a;
+  color: var(--correct);
   font-weight: 600;
 }
 
@@ -450,29 +450,28 @@
 
 .and-bit-dim {
   background: var(--surface-2);
-  color: #8e8b82;
+  color: var(--ink-subtle);
 }
 
 .and-bit-active {
-  background: #cc785c;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--on-accent);
   transform: scale(1.15);
-  box-shadow: 0 2rpx 8rpx rgba(204, 120, 92, 0.4);
 }
 
 .and-bit-done {
   background: var(--surface-2);
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .and-bit-done-1 {
-  background: #cc785c;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .and-bit-done-0 {
-  background: #f5f0ea;
-  color: #8e8b82;
+  background: var(--surface-2);
+  color: var(--ink-subtle);
 }
 
 /* AND 运算符 */

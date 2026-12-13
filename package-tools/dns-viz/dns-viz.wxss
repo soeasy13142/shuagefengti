@@ -85,7 +85,7 @@
 .error-text {
   display: block;
   margin-top: 12rpx;
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 24rpx;
 }
 
@@ -109,7 +109,7 @@
 
 .lane.active {
   border: 2rpx solid var(--accent);
-  background-color: #f5ede2;
+  background-color: var(--cat-soft-2);
 }
 
 .lane-name {
@@ -183,7 +183,7 @@
 }
 
 .exam-tip {
-  background-color: #f5ede2;
+  background-color: var(--cat-soft-2);
   border-radius: 12rpx;
   padding: 16rpx;
   border-left: 4rpx solid var(--accent);

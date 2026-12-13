@@ -37,7 +37,7 @@
 .error-text {
   display: block;
   margin-top: 12rpx;
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 24rpx;
 }
 
@@ -169,8 +169,8 @@
 }
 
 .line-error .raw-line-text {
-  background: #fce4e4;
-  color: #c0392b;
+  background: rgba(231, 76, 60, 0.14);
+  color: var(--wrong);
 }
 
 /* ======================== 空状态 ======================== */
@@ -211,11 +211,11 @@
 }
 
 .card-error {
-  border-left: 6rpx solid #c0392b;
+  border-left: 6rpx solid var(--wrong);
 }
 
 .card-warn {
-  border-left: 6rpx solid #e67e22;
+  border-left: 6rpx solid var(--accent);
 }
 
 .field-row {
@@ -334,12 +334,12 @@
 
 .error-item-text {
   font-size: 24rpx;
-  color: #c0392b;
+  color: var(--wrong);
 }
 
 .warn-item-text {
   font-size: 24rpx;
-  color: #e67e22;
+  color: var(--accent);
 }
 
 /* ======================== 状态码速查 ======================== */
@@ -369,7 +369,7 @@
 
 .status-tab-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .status-list {

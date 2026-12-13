@@ -8,6 +8,7 @@ Page({
   data: {
     // 配置
     scenarioIndex: 0,
+    scenarioId: SCENARIOS[0].id,
     scenarioNames: SCENARIOS.map(function(s) { return s.name; }),
     scenarioDescription: SCENARIOS[0].description,
     errorMessage: '',
@@ -47,6 +48,7 @@ Page({
     this._stopPlay();
     this.setData({
       scenarioIndex: idx,
+      scenarioId: scenario.id,
       scenarioDescription: scenario.description,
       steps: [],
       currentStep: null,
@@ -78,6 +80,7 @@ Page({
 
     if (this.data.steps.length === 0) return;
 
+    this._stopPlay();
     this.setData({ isPlaying: true });
     this._playTimer = setInterval(() => {
       this._advanceStep();
@@ -172,6 +175,12 @@ Page({
         label: step.payload.label,
         direction: step.from === 'client' ? 'client-to-server' : 'server-to-client',
         type: step.type
+      };
+    } else if (step.type === 'keyDerive') {
+      activeMessage = {
+        label: step.payload.label,
+        direction: 'local-step',
+        type: 'keyDerive'
       };
     }
 

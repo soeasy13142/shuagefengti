@@ -85,7 +85,7 @@
     <!-- 头部 -->
     <view wx:if="{{parsed.headers.length > 0}}" class="result-card">
       <text class="result-card-title">🔷 头部（{{parsed.headers.length}} 个）</text>
-      <view wx:for="{{parsed.headers}}" wx:key="name" class="header-row">
+      <view wx:for="{{parsed.headers}}" wx:key="index" class="header-row">
         <view class="header-name-row">
           <text class="header-name">{{item.name}}:</text>
           <text class="header-value">{{item.value}}</text>
@@ -107,7 +107,7 @@
     <!-- 错误提示 -->
     <view wx:if="{{parsed.errors.length > 0}}" class="result-card card-error">
       <text class="result-card-title">❌ 解析错误</text>
-      <view wx:for="{{parsed.errors}}" wx:key="line" class="error-item">
+      <view wx:for="{{parsed.errors}}" wx:key="index" class="error-item">
         <text class="error-item-text">第 {{item.line}} 行: {{item.message}}</text>
       </view>
     </view>
@@ -115,7 +115,7 @@
     <!-- 警告 -->
     <view wx:if="{{parsed.notes.length > 0}}" class="result-card card-warn">
       <text class="result-card-title">⚠️ 注意事项</text>
-      <view wx:for="{{parsed.notes}}" wx:key="line" class="warn-item">
+      <view wx:for="{{parsed.notes}}" wx:key="index" class="warn-item">
         <text class="warn-item-text">{{item.message}}</text>
       </view>
     </view>

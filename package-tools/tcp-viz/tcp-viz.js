@@ -112,6 +112,10 @@ Page({
   },
 
   onPlay: function() {
+    this._stopTimer();
+    if (this.data.stepIndex >= this.data.totalSteps - 1) {
+      this._loadSteps(this.data.mode);
+    }
     this.setData({ playing: true });
     this._playNext();
   },
@@ -199,23 +203,7 @@ Page({
       this._loadSteps(this.data.mode);
       return;
     }
-    let clientInit, serverInit;
-    if (this.data.mode === 'handshake') {
-      clientInit = 'CLOSED'; serverInit = 'LISTEN';
-    } else {
-      clientInit = 'ESTABLISHED'; serverInit = 'ESTABLISHED';
-    }
-    this.setData({
-      stepIndex: -1,
-      visibleArrows: [],
-      clientStateLabel: clientInit,
-      clientStateColor: TCP_STATES[clientInit].color,
-      serverStateLabel: serverInit,
-      serverStateColor: TCP_STATES[serverInit].color
-    });
-    for (let i = 0; i <= targetIndex; i++) {
-      this._applyStep(i);
-    }
+    this._applyStep(targetIndex);
   },
 
   _buildArrows: function(upToIndex) {

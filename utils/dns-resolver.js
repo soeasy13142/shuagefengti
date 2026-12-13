@@ -78,34 +78,44 @@ function resolveSteps({ domain, scenario = 'first', cache, now = Math.floor(Date
     }];
   }
 
+  const normalizedDomain = domain.trim().toLowerCase();
+
   // 场景 1：缓存命中
-  const cached = cache.get(domain, now);
-  if (cached && scenario !== 'first') {
+  const cacheMeta = typeof cache.getWithMeta === 'function'
+    ? cache.getWithMeta(normalizedDomain, now)
+    : (() => {
+        const val = cache.get(normalizedDomain, now);
+        return val ? { value: val, remainingTtl: val.ttl || DEFAULT_TTL } : null;
+      })();
+  if (cacheMeta && scenario !== 'first') {
+    const cached = cacheMeta.value;
+    const baseTtl = cached.ttl || DEFAULT_TTL;
+    const remainingTtl = Math.min(baseTtl, Math.max(0, cacheMeta.remainingTtl));
     return [{
       step: 1,
       from: 'resolver',
       to: 'client',
       type: 'cacheHit',
       payload: {
-        header: { id: nextQueryId(), rd: true, rac: true, qdcount: 0, ancount: 1 },
+        header: { id: nextQueryId(), rd: true, ra: true, qdcount: 1, ancount: 1 },
         answer: {
-          name: domain,
+          name: normalizedDomain,
           type: 'A',
           class: 'IN',
-          ttl: cached.ttl || DEFAULT_TTL,
+          ttl: remainingTtl,
           rdata: cached.ip
         }
       },
       durationMs: 5,
-      explanation: `命中本地缓存，TTL 还剩 ${cached.ttl || DEFAULT_TTL} 秒`,
+      explanation: `命中本地缓存，TTL 还剩 ${remainingTtl} 秒`,
       examTip: '为什么需要 TTL？TTL 影响缓存一致性与查询延迟的权衡。',
       highlight: ['ttl', 'rdata']
     }];
   }
 
   // 场景 2：CNAME 链
-  if (scenario === 'cname' && domain.startsWith('www.')) {
-    const target = domain.slice(4);
+  if (scenario === 'cname' && normalizedDomain.startsWith('www.')) {
+    const target = normalizedDomain.slice(4);
     const authInfo = DNS_AUTHORITATIVE_SERVERS[target];
     if (!authInfo) {
       return [{
@@ -114,11 +124,11 @@ function resolveSteps({ domain, scenario = 'first', cache, now = Math.floor(Date
         explanation: `CNAME 目标 ${target} 未在演示数据中`, highlight: []
       }];
     }
-    return buildCnameSteps({ domain, target, authInfo, now });
+    return buildCnameSteps({ domain: normalizedDomain, target, authInfo, now });
   }
 
   // 场景 0：首次查询完整链路
-  return buildFirstQuerySteps({ domain, now, cache });
+  return buildFirstQuerySteps({ domain: normalizedDomain, now, cache });
 }
 
 /* ── 内部辅助函数 ── */
@@ -149,76 +159,53 @@ function getTld(domain) {
  * @returns {{ header: Object, question: Object }}
  * @private
  */
-function _makeQueryPayload(id, domain) {
+function _makeQueryPayload(id, domain, rd = true) {
   return {
-    header: { id, rd: true, rac: false, qdcount: 1, ancount: 0 },
+    header: { id, rd, ra: false, qdcount: 1, ancount: 0 },
     question: { qname: domain, qtype: 'A', qclass: 'IN' }
   };
 }
 
-/**
- * 构建 DNS response payload（复用模式：response 报文）。
- *
- * @param {number} id   查询 ID
- * @param {string} name 回答域名
- * @param {string} type 记录类型（如 'A' / 'NS' / 'CNAME'）
- * @param {string} classVal 类（如 'IN'）
- * @param {number} ttl  TTL（秒）
- * @param {string} rdata 资源数据
- * @returns {{ header: Object, answer: Object }}
- * @private
- */
-function _makeResponsePayload(id, name, type, classVal, ttl, rdata) {
+function _makeResponsePayload(id, name, type, classVal, ttl, rdata, opts = {}) {
+  const rd = opts.rd !== undefined ? opts.rd : false;
+  const ra = opts.ra !== undefined ? opts.ra : false;
+  const ancount = opts.ancount !== undefined ? opts.ancount : 1;
   return {
-    header: { id, rd: true, rac: true, qdcount: 1, ancount: 1 },
+    header: { id, rd, ra, qdcount: 1, ancount },
     answer: { name, type, class: classVal, ttl, rdata }
   };
 }
 
-/**
- * 构建步骤 1-3（client → resolver → root → resolver）。
- *
- * @param {Object} args
- * @param {string} args.domain
- * @param {number} args.id Query ID
- * @param {boolean} args.useFallback 是否因 TLD 未覆盖而降级
- * @param {{name:string}} args.tldInfo TLD 服务器信息
- * @param {number} stepNum 上一个步骤号（调用前已使用的步骤号，从 0 开始）
- * @returns {DnsStep[]}
- * @private
- */
 function _buildRootQuerySteps({ domain, id, useFallback, tldInfo }, stepNum) {
   const steps = [];
 
-  // 1. Client → Resolver (query)
+  // 1. Client → Resolver (recursive query: RD=1)
   steps.push({
     step: ++stepNum, from: 'client', to: 'resolver', type: 'query',
-    payload: _makeQueryPayload(id, domain),
+    payload: _makeQueryPayload(id, domain, true),
     durationMs: 20,
-    explanation: '客户端向本地递归解析器发起查询',
+    explanation: '客户端向本地递归解析器发起递归查询（RD=1）',
     highlight: ['qname']
   });
 
-  // 2. Resolver → Root (query)
+  // 2. Resolver → Root (iterative query: RD=0)
   steps.push({
     step: ++stepNum, from: 'resolver', to: 'root', type: 'query',
-    payload: _makeQueryPayload(id, domain),
+    payload: _makeQueryPayload(id, domain, false),
     durationMs: 50,
-    explanation: '解析器向根服务器查询',
+    explanation: '解析器向根服务器发起迭代查询（RD=0）',
     examTip: '全球 13 组根服务器，由 a.root-servers.net 至 m.root-servers.net。',
     highlight: ['qname']
   });
 
-  // 3. Root → Resolver (response: 返回 TLD 服务器列表)
+  // 3. Root → Resolver (referral response: RA=0, ANCOUNT=0)
   steps.push({
     step: stepNum + 1, from: 'root', to: 'resolver', type: 'response',
-    payload: {
-      header: { id, rd: true, rac: true, qdcount: 1, ancount: 0 },
-      answer: {
-        name: domain, type: 'NS', class: 'IN', ttl: 172800,
-        rdata: useFallback ? `${tldInfo.name}（fallback）` : tldInfo.name
-      }
-    },
+    payload: _makeResponsePayload(
+      id, domain, 'NS', 'IN', 172800,
+      useFallback ? `${tldInfo.name}（fallback）` : tldInfo.name,
+      { rd: false, ra: false, ancount: 0 }
+    ),
     durationMs: 80,
     explanation: useFallback
       ? `根服务器返回 .com TLD 服务器列表（演示模式：TLD .${getTld(domain)} 未覆盖）`
@@ -229,33 +216,22 @@ function _buildRootQuerySteps({ domain, id, useFallback, tldInfo }, stepNum) {
   return steps;
 }
 
-/**
- * 构建步骤 4-5（resolver → tld → resolver）。
- *
- * @param {Object} args
- * @param {string} args.domain
- * @param {number} args.id Query ID
- * @param {{name:string}} args.authInfo 权威服务器信息
- * @param {number} stepNum 上一个步骤号
- * @returns {DnsStep[]}
- * @private
- */
 function _buildTldQuerySteps({ domain, id, authInfo }, stepNum) {
   const steps = [];
 
-  // 4. Resolver → TLD (query)
+  // 4. Resolver → TLD (iterative query: RD=0)
   steps.push({
     step: ++stepNum, from: 'resolver', to: 'tld', type: 'query',
-    payload: _makeQueryPayload(id, domain),
+    payload: _makeQueryPayload(id, domain, false),
     durationMs: 60,
-    explanation: '解析器向 TLD 服务器查询',
+    explanation: '解析器向 TLD 服务器发起迭代查询（RD=0）',
     highlight: ['qname']
   });
 
-  // 5. TLD → Resolver (response: 返回权威 NS 记录)
+  // 5. TLD → Resolver (referral response: RA=0, ANCOUNT=0)
   steps.push({
     step: stepNum + 1, from: 'tld', to: 'resolver', type: 'response',
-    payload: _makeResponsePayload(id, domain, 'NS', 'IN', 86400, authInfo.name),
+    payload: _makeResponsePayload(id, domain, 'NS', 'IN', 86400, authInfo.name, { rd: false, ra: false, ancount: 0 }),
     durationMs: 90,
     explanation: `TLD 服务器返回 ${domain} 的权威 NS 记录`,
     highlight: ['rdata']
@@ -264,48 +240,35 @@ function _buildTldQuerySteps({ domain, id, authInfo }, stepNum) {
   return steps;
 }
 
-/**
- * 构建步骤 6-8（resolver → auth → resolver → client）。
- *
- * @param {Object} args
- * @param {string} args.domain
- * @param {number} args.id Query ID
- * @param {{name:string,ipv4:string}} args.authInfo 权威服务器信息
- * @param {number} args.now 当前时间戳
- * @param {LRUCache} args.cache LRU 缓存实例（write-through 写入）
- * @param {number} stepNum 上一个步骤号
- * @returns {DnsStep[]}
- * @private
- */
-function _buildAuthQuerySteps({ domain, id, authInfo, cache }, stepNum) {
+function _buildAuthQuerySteps({ domain, id, authInfo, now, cache }, stepNum) {
   const steps = [];
 
-  // 6. Resolver → Auth (query)
+  // 6. Resolver → Auth (iterative query: RD=0)
   steps.push({
     step: ++stepNum, from: 'resolver', to: 'auth', type: 'query',
-    payload: _makeQueryPayload(id, domain),
+    payload: _makeQueryPayload(id, domain, false),
     durationMs: 70,
-    explanation: '解析器向权威服务器查询',
+    explanation: '解析器向权威服务器发起迭代查询（RD=0）',
     highlight: ['qname']
   });
 
-  // 7. Auth → Resolver (response: 返回 A 记录)
+  // 7. Auth → Resolver (authoritative answer: RA=0, ANCOUNT=1)
   steps.push({
     step: ++stepNum, from: 'auth', to: 'resolver', type: 'response',
-    payload: _makeResponsePayload(id, domain, 'A', 'IN', 86400, authInfo.ipv4),
+    payload: _makeResponsePayload(id, domain, 'A', 'IN', 86400, authInfo.ipv4, { rd: false, ra: false, ancount: 1 }),
     durationMs: 100,
     explanation: `权威服务器返回 A 记录：${authInfo.ipv4}`,
     examTip: 'A 记录将域名映射到 IPv4 地址；AAAA 记录映射到 IPv6。',
     highlight: ['rdata']
   });
 
-  // 8. Resolver → Client (response: 最终结果 + 写入缓存)
-  cache.set(domain, { ip: authInfo.ipv4, ttl: 86400 }, 86400);
+  // 8. Resolver → Client (recursive response: RD=1, RA=1 + write-through cache with now)
+  cache.set(domain, { ip: authInfo.ipv4, ttl: 86400 }, 86400, now);
   steps.push({
     step: stepNum + 1, from: 'resolver', to: 'client', type: 'response',
-    payload: _makeResponsePayload(id, domain, 'A', 'IN', 86400, authInfo.ipv4),
+    payload: _makeResponsePayload(id, domain, 'A', 'IN', 86400, authInfo.ipv4, { rd: true, ra: true, ancount: 1 }),
     durationMs: 10,
-    explanation: `解析器返回最终结果给客户端，并写入缓存（TTL=86400）`,
+    explanation: '解析器返回最终结果给客户端，并写入缓存（TTL=86400）',
     examTip: '缓存 TTL 由权威 NS 决定，影响后续查询是否命中本地。',
     highlight: ['rdata', 'ttl']
   });
@@ -387,7 +350,7 @@ function _buildCnameQuerySteps({ domain, target, id }, stepNum) {
   // 1. Client → Resolver
   steps.push({
     step: ++stepNum, from: 'client', to: 'resolver', type: 'query',
-    payload: _makeQueryPayload(id, domain),
+    payload: _makeQueryPayload(id, domain, true),
     durationMs: 20,
     explanation: `客户端查询 ${domain}`,
     highlight: ['qname']
@@ -396,7 +359,7 @@ function _buildCnameQuerySteps({ domain, target, id }, stepNum) {
   // 2. Resolver → Auth (向权威查询 www 记录)
   steps.push({
     step: ++stepNum, from: 'resolver', to: 'auth', type: 'query',
-    payload: _makeQueryPayload(id, domain),
+    payload: _makeQueryPayload(id, domain, false),
     durationMs: 70,
     explanation: '解析器向权威服务器查询 www 子域',
     highlight: ['qname']
@@ -405,7 +368,7 @@ function _buildCnameQuerySteps({ domain, target, id }, stepNum) {
   // 3. Auth → Resolver (返回 CNAME)
   steps.push({
     step: stepNum + 1, from: 'auth', to: 'resolver', type: 'response',
-    payload: _makeResponsePayload(id, domain, 'CNAME', 'IN', 3600, target),
+    payload: _makeResponsePayload(id, domain, 'CNAME', 'IN', 3600, target, { rd: false, ra: false, ancount: 1 }),
     durationMs: 100,
     explanation: `权威服务器返回 CNAME：${domain} → ${target}`,
     examTip: 'CNAME（Canonical Name）将一个域名指向另一个域名，常用于 CDN / 别名。',
@@ -415,25 +378,13 @@ function _buildCnameQuerySteps({ domain, target, id }, stepNum) {
   return steps;
 }
 
-/**
- * 构建 CNAME 解析步骤 4-6（resolver → auth → resolver → client）。
- *
- * @param {Object} args
- * @param {string} args.domain
- * @param {string} args.target
- * @param {number} args.id Query ID
- * @param {{name:string,ipv4:string}} args.authInfo 权威信息
- * @param {number} stepNum 上一个步骤号
- * @returns {DnsStep[]}
- * @private
- */
 function _buildCnameResolutionSteps({ domain, target, id, authInfo }, stepNum) {
   const steps = [];
 
   // 4. Resolver → Auth (再查 target)
   steps.push({
     step: ++stepNum, from: 'resolver', to: 'auth', type: 'query',
-    payload: _makeQueryPayload(id, target),
+    payload: _makeQueryPayload(id, target, false),
     durationMs: 70,
     explanation: `解析器继续查询 CNAME 目标 ${target}`,
     highlight: ['qname']
@@ -442,7 +393,7 @@ function _buildCnameResolutionSteps({ domain, target, id, authInfo }, stepNum) {
   // 5. Auth → Resolver (返回 target 的 A 记录)
   steps.push({
     step: ++stepNum, from: 'auth', to: 'resolver', type: 'response',
-    payload: _makeResponsePayload(id, target, 'A', 'IN', 86400, authInfo.ipv4),
+    payload: _makeResponsePayload(id, target, 'A', 'IN', 86400, authInfo.ipv4, { rd: false, ra: false, ancount: 1 }),
     durationMs: 100,
     explanation: `权威返回 A 记录：${authInfo.ipv4}`,
     highlight: ['rdata']
@@ -451,7 +402,7 @@ function _buildCnameResolutionSteps({ domain, target, id, authInfo }, stepNum) {
   // 6. Resolver → Client (返回最终结果)
   steps.push({
     step: stepNum + 1, from: 'resolver', to: 'client', type: 'response',
-    payload: _makeResponsePayload(id, domain, 'A', 'IN', 86400, authInfo.ipv4),
+    payload: _makeResponsePayload(id, domain, 'A', 'IN', 86400, authInfo.ipv4, { rd: true, ra: true, ancount: 1 }),
     durationMs: 10,
     explanation: '解析器返回最终结果',
     highlight: ['rdata']
