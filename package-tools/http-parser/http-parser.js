@@ -1,6 +1,6 @@
 const { parseHttp } = require('../../utils/http-parser');
 const { SAMPLES } = require('../../utils/http-samples');
-const { STATUS_CODES, getStatusCodesByCategory } = require('../../utils/http-status-codes');
+const { getStatusCodesByCategory } = require('../../utils/http-status-codes');
 
 const STATUS_CATEGORIES = [
   { cat: '1xx', label: '1xx 信息' },

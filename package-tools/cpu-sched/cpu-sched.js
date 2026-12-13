@@ -2,7 +2,6 @@ const { fcfs, sjf, rr, mfq } = require('../../utils/scheduling');
 const { calculate } = require('../../utils/scheduling-metrics');
 const { validateProcess, randomProcesses, pidColor, MAX_PROCESSES } = require('../../utils/process');
 
-const ALGORITHMS = ['FCFS', 'SJF', 'RR', 'MFQ'];
 const SPEED_OPTIONS = [
   { label: '0.5x', delayMs: 800 },
   { label: '1x',   delayMs: 400 },
@@ -11,7 +10,7 @@ const SPEED_OPTIONS = [
 const GANTT_PX_PER_UNIT = 28;
 
 Page({
-  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     algorithm: 'FCFS',
     quantum: 2,
@@ -145,7 +144,7 @@ Page({
       this.setData({ errorMessage: '请添加有效进程' });
       return;
     }
-    let gantt = [];
+    let gantt;
     try {
       gantt = this._runAlgorithm(validPs);
     } catch (err) {
@@ -257,11 +256,6 @@ Page({
     const arrow = (delta, eps) => {
       if (Math.abs(delta) < eps) return '↑';
       return delta > 0 ? '↑' : '↓';
-    };
-    const color = (a, b, lowerBetter) => {
-      if (Math.abs(a - b) < 1e-6) return '#f59e0b';
-      const better = lowerBetter ? a < b : a > b;
-      return better ? '#34d399' : '#c0392b';
     };
 
     const tatDelta = metrics.avgTAT - fcfsMetrics.avgTAT;

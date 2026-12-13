@@ -14,15 +14,15 @@ Page({
   onLoad(options) {
     if (!options || !options.data) {
       wx.showToast({ title: '结果数据缺失', icon: 'none' });
-      setTimeout(() => wx.navigateBack(), 1500);
+      this._navBackTimer = setTimeout(() => wx.navigateBack(), 1500);
       return;
     }
     let resultData;
     try {
       resultData = JSON.parse(decodeURIComponent(options.data));
-    } catch (e) {
+    } catch (_e) {
       wx.showToast({ title: '结果数据解析失败', icon: 'none' });
-      setTimeout(() => wx.navigateBack(), 1500);
+      this._navBackTimer = setTimeout(() => wx.navigateBack(), 1500);
       return;
     }
     const minutes = Math.floor(resultData.duration / 60);
@@ -31,6 +31,13 @@ Page({
       ...resultData,
       durationText: minutes > 0 ? `${minutes}分${seconds}秒` : `${seconds}秒`
     });
+  },
+
+  onUnload() {
+    if (this._navBackTimer) {
+      clearTimeout(this._navBackTimer);
+      this._navBackTimer = null;
+    }
   },
 
   onReviewWrong() {

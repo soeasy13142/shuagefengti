@@ -66,7 +66,7 @@ describe('reassemble', () => {
     expect(Array.isArray(reassembled.mergeSteps)).toBe(true);
     expect(reassembled.mergeSteps.length).toBe(result.totalFragments);
     // Each step shows cumulative size after merging that fragment
-    reassembled.mergeSteps.forEach(function(step, i) {
+    reassembled.mergeSteps.forEach(function(step) {
       expect(typeof step.cumulativeBytes).toBe('number');
       expect(typeof step.fragmentIndex).toBe('number');
       expect(typeof step.description).toBe('string');

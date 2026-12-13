@@ -22,9 +22,8 @@
  * @property {string[]} highlight     高亮字段 key（如 'qname' / 'rdata' / 'ttl'）
  */
 
-const { LRUCache, DEFAULT_TTL } = require('./dns-cache');
+const { DEFAULT_TTL } = require('./dns-cache');
 const {
-  DNS_ROOT_SERVERS,
   DNS_TLD_SERVERS,
   DNS_AUTHORITATIVE_SERVERS
 } = require('./dns-data');
@@ -212,7 +211,7 @@ function _buildRootQuerySteps({ domain, id, useFallback, tldInfo }, stepNum) {
 
   // 3. Root → Resolver (response: 返回 TLD 服务器列表)
   steps.push({
-    step: ++stepNum, from: 'root', to: 'resolver', type: 'response',
+    step: stepNum + 1, from: 'root', to: 'resolver', type: 'response',
     payload: {
       header: { id, rd: true, rac: true, qdcount: 1, ancount: 0 },
       answer: {
@@ -255,7 +254,7 @@ function _buildTldQuerySteps({ domain, id, authInfo }, stepNum) {
 
   // 5. TLD → Resolver (response: 返回权威 NS 记录)
   steps.push({
-    step: ++stepNum, from: 'tld', to: 'resolver', type: 'response',
+    step: stepNum + 1, from: 'tld', to: 'resolver', type: 'response',
     payload: _makeResponsePayload(id, domain, 'NS', 'IN', 86400, authInfo.name),
     durationMs: 90,
     explanation: `TLD 服务器返回 ${domain} 的权威 NS 记录`,
@@ -278,7 +277,7 @@ function _buildTldQuerySteps({ domain, id, authInfo }, stepNum) {
  * @returns {DnsStep[]}
  * @private
  */
-function _buildAuthQuerySteps({ domain, id, authInfo, now, cache }, stepNum) {
+function _buildAuthQuerySteps({ domain, id, authInfo, cache }, stepNum) {
   const steps = [];
 
   // 6. Resolver → Auth (query)
@@ -303,7 +302,7 @@ function _buildAuthQuerySteps({ domain, id, authInfo, now, cache }, stepNum) {
   // 8. Resolver → Client (response: 最终结果 + 写入缓存)
   cache.set(domain, { ip: authInfo.ipv4, ttl: 86400 }, 86400);
   steps.push({
-    step: ++stepNum, from: 'resolver', to: 'client', type: 'response',
+    step: stepNum + 1, from: 'resolver', to: 'client', type: 'response',
     payload: _makeResponsePayload(id, domain, 'A', 'IN', 86400, authInfo.ipv4),
     durationMs: 10,
     explanation: `解析器返回最终结果给客户端，并写入缓存（TTL=86400）`,
@@ -359,7 +358,7 @@ function buildFirstQuerySteps({ domain, now, cache }) {
  * @returns {DnsStep[]}
  * @private
  */
-function buildCnameSteps({ domain, target, authInfo, now }) {
+function buildCnameSteps({ domain, target, authInfo }) {
   const id = nextQueryId();
   let stepNum = 0;
 
@@ -382,7 +381,7 @@ function buildCnameSteps({ domain, target, authInfo, now }) {
  * @returns {DnsStep[]}
  * @private
  */
-function _buildCnameQuerySteps({ domain, target, id, authInfo }, stepNum) {
+function _buildCnameQuerySteps({ domain, target, id }, stepNum) {
   const steps = [];
 
   // 1. Client → Resolver
@@ -405,7 +404,7 @@ function _buildCnameQuerySteps({ domain, target, id, authInfo }, stepNum) {
 
   // 3. Auth → Resolver (返回 CNAME)
   steps.push({
-    step: ++stepNum, from: 'auth', to: 'resolver', type: 'response',
+    step: stepNum + 1, from: 'auth', to: 'resolver', type: 'response',
     payload: _makeResponsePayload(id, domain, 'CNAME', 'IN', 3600, target),
     durationMs: 100,
     explanation: `权威服务器返回 CNAME：${domain} → ${target}`,
@@ -451,7 +450,7 @@ function _buildCnameResolutionSteps({ domain, target, id, authInfo }, stepNum) {
 
   // 6. Resolver → Client (返回最终结果)
   steps.push({
-    step: ++stepNum, from: 'resolver', to: 'client', type: 'response',
+    step: stepNum + 1, from: 'resolver', to: 'client', type: 'response',
     payload: _makeResponsePayload(id, domain, 'A', 'IN', 86400, authInfo.ipv4),
     durationMs: 10,
     explanation: '解析器返回最终结果',

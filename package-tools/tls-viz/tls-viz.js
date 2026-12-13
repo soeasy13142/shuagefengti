@@ -143,7 +143,7 @@ Page({
 
   _advanceStep() {
     const { steps, currentStep } = this.data;
-    let next = currentStep === null ? 0 : currentStep + 1;
+    const next = currentStep === null ? 0 : currentStep + 1;
 
     if (next >= steps.length) {
       this._stopPlay();

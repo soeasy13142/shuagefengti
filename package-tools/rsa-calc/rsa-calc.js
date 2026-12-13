@@ -1,4 +1,4 @@
-const { generateKeypair, encrypt, decrypt, modPowWithSteps, modPow, isPrime, gcd, extendedGcd, detectWeakKey } = require('../../utils/rsa-core');
+const { generateKeypair, encrypt, decrypt, modPowWithSteps, isPrime, detectWeakKey } = require('../../utils/rsa-core');
 const { PRIMES_2_997 } = require('../../utils/rsa-primes');
 
 const PRIME_INDICES = PRIMES_2_997.map(function(p, i) {

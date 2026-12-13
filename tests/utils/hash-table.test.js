@@ -14,8 +14,8 @@ describe('hash', () => {
   });
 
   test('不同 key 可能返回不同结果', () => {
-    let h1 = hash('apple', 7);
-    let h2 = hash('banana', 7);
+    const h1 = hash('apple', 7);
+    const h2 = hash('banana', 7);
     expect(h1).toBeGreaterThanOrEqual(0);
     expect(h1).toBeLessThan(7);
     expect(h2).toBeGreaterThanOrEqual(0);
@@ -24,8 +24,8 @@ describe('hash', () => {
 
   test('返回值在 [0, tableSize) 范围内', () => {
     for (let i = 0; i < 20; i++) {
-      let key = 'key' + i;
-      let h = hash(key, 7);
+      const key = 'key' + i;
+      const h = hash(key, 7);
       expect(h).toBeGreaterThanOrEqual(0);
       expect(h).toBeLessThan(7);
     }
@@ -34,14 +34,14 @@ describe('hash', () => {
 
 describe('createHashTable', () => {
   test('创建空表', () => {
-    let table = createHashTable(7);
+    const table = createHashTable(7);
     expect(table.size).toBe(7);
     expect(table.buckets.length).toBe(7);
     expect(table.count).toBe(0);
   });
 
   test('每个桶初始为空', () => {
-    let table = createHashTable(5);
+    const table = createHashTable(5);
     for (let i = 0; i < 5; i++) {
       expect(table.buckets[i].entries).toEqual([]);
     }
@@ -50,16 +50,16 @@ describe('createHashTable', () => {
 
 describe('htInsert', () => {
   test('不冲突时直接落入正确桶', () => {
-    let table = createHashTable(7);
-    let result = htInsert(table, 'apple', 3);
-    let bucketIndex = hash('apple', 7);
+    const table = createHashTable(7);
+    const result = htInsert(table, 'apple', 3);
+    const bucketIndex = hash('apple', 7);
     expect(result.table.buckets[bucketIndex].entries.length).toBe(1);
     expect(result.table.buckets[bucketIndex].entries[0].key).toBe('apple');
     expect(result.table.buckets[bucketIndex].entries[0].value).toBe(3);
   });
 
   test('冲突时链表变长', () => {
-    let table = createHashTable(7);
+    const table = createHashTable(7);
     let key1 = null, key2 = null;
     for (let i = 0; i < 100; i++) {
       for (let j = i + 1; j < 100; j++) {
@@ -73,106 +73,106 @@ describe('htInsert', () => {
     }
 
     if (key1 && key2) {
-      let result1 = htInsert(table, key1, 'v1');
-      let result2 = htInsert(result1.table, key2, 'v2');
-      let bucketIndex = hash(key1, 7);
+      const result1 = htInsert(table, key1, 'v1');
+      const result2 = htInsert(result1.table, key2, 'v2');
+      const bucketIndex = hash(key1, 7);
       expect(result2.table.buckets[bucketIndex].entries.length).toBe(2);
     }
   });
 
   test('插入后 count 增加', () => {
-    let table = createHashTable(7);
-    let result = htInsert(table, 'apple', 3);
+    const table = createHashTable(7);
+    const result = htInsert(table, 'apple', 3);
     expect(result.table.count).toBe(1);
   });
 
   test('步骤包含 hash-calc 类型', () => {
-    let table = createHashTable(7);
-    let result = htInsert(table, 'apple', 3);
-    let hashCalcStep = result.steps.find(function(s) { return s.type === 'hash-calc'; });
+    const table = createHashTable(7);
+    const result = htInsert(table, 'apple', 3);
+    const hashCalcStep = result.steps.find(function(s) { return s.type === 'hash-calc'; });
     expect(hashCalcStep).toBeDefined();
     expect(hashCalcStep.key).toBe('apple');
   });
 
   test('步骤包含 insert 类型', () => {
-    let table = createHashTable(7);
-    let result = htInsert(table, 'apple', 3);
-    let insertStep = result.steps.find(function(s) { return s.type === 'insert'; });
+    const table = createHashTable(7);
+    const result = htInsert(table, 'apple', 3);
+    const insertStep = result.steps.find(function(s) { return s.type === 'insert'; });
     expect(insertStep).toBeDefined();
   });
 
   test('冲突时步骤包含 collision 类型', () => {
-    let table = createHashTable(2);
-    let r1 = htInsert(table, 'ab', 1);
-    let r2 = htInsert(r1.table, 'ba', 2);
-    let collisionStep = r2.steps.find(function(s) { return s.type === 'collision'; });
+    const table = createHashTable(2);
+    const r1 = htInsert(table, 'ab', 1);
+    const r2 = htInsert(r1.table, 'ba', 2);
+    const collisionStep = r2.steps.find(function(s) { return s.type === 'collision'; });
     expect(collisionStep).toBeDefined();
   });
 
   test('最后一步为 done', () => {
-    let table = createHashTable(7);
-    let result = htInsert(table, 'apple', 3);
+    const table = createHashTable(7);
+    const result = htInsert(table, 'apple', 3);
     expect(result.steps[result.steps.length - 1].type).toBe('done');
   });
 });
 
 describe('htSearch', () => {
   test('查找存在的 key 返回 found', () => {
-    let table = createHashTable(7);
-    let inserted = htInsert(table, 'apple', 3);
-    let result = htSearch(inserted.table, 'apple');
+    const table = createHashTable(7);
+    const inserted = htInsert(table, 'apple', 3);
+    const result = htSearch(inserted.table, 'apple');
     expect(result.found).toBe(true);
     expect(result.value).toBe(3);
   });
 
   test('查找不存在的 key 返回 not-found', () => {
-    let table = createHashTable(7);
-    let result = htSearch(table, 'apple');
+    const table = createHashTable(7);
+    const result = htSearch(table, 'apple');
     expect(result.found).toBe(false);
   });
 
   test('步骤包含 hash-calc 和结果类型', () => {
-    let table = createHashTable(7);
-    let inserted = htInsert(table, 'apple', 3);
-    let result = htSearch(inserted.table, 'apple');
-    let types = result.steps.map(function(s) { return s.type; });
+    const table = createHashTable(7);
+    const inserted = htInsert(table, 'apple', 3);
+    const result = htSearch(inserted.table, 'apple');
+    const types = result.steps.map(function(s) { return s.type; });
     expect(types).toContain('hash-calc');
     expect(types).toContain('found');
   });
 
   test('查找不存在的 key 步骤包含 not-found', () => {
-    let table = createHashTable(7);
-    let result = htSearch(table, 'xyz');
-    let notFoundStep = result.steps.find(function(s) { return s.type === 'not-found'; });
+    const table = createHashTable(7);
+    const result = htSearch(table, 'xyz');
+    const notFoundStep = result.steps.find(function(s) { return s.type === 'not-found'; });
     expect(notFoundStep).toBeDefined();
   });
 });
 
 describe('loadFactor', () => {
   test('空表负载因子为 0', () => {
-    let table = createHashTable(7);
+    const table = createHashTable(7);
     expect(loadFactor(table)).toBe(0);
   });
 
   test('插入后负载因子正确', () => {
-    let table = createHashTable(7);
-    let r1 = htInsert(table, 'a', 1);
+    const table = createHashTable(7);
+    const r1 = htInsert(table, 'a', 1);
     expect(loadFactor(r1.table)).toBeCloseTo(1 / 7);
   });
 });
 
 describe('collisionCount', () => {
   test('无冲突时为 0', () => {
-    let table = createHashTable(7);
+    const table = createHashTable(7);
     expect(collisionCount(table)).toBe(0);
   });
 });
 
 describe('cloneTable', () => {
   test('深拷贝产生独立副本', () => {
-    let table = createHashTable(7);
-    let inserted = htInsert(table, 'apple', 3);
-    let cloned = cloneTable(inserted.table);
+    const table = createHashTable(7);
+    const inserted = htInsert(table, 'apple', 3);
+    const cloned = cloneTable(inserted.table);
     cloned.buckets[0].entries = [];
     expect(inserted.table.buckets[0].entries.length).toBe(
       hash('apple', 7) === 0 ? 1 : 0

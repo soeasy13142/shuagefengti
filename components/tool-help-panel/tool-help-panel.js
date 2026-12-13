@@ -13,17 +13,23 @@ Component({
   },
 
   methods: {
+    _clearTimers() {
+      if (this._fadeOutTimer) { clearTimeout(this._fadeOutTimer); this._fadeOutTimer = null; }
+      if (this._fadeInTimer) { clearTimeout(this._fadeInTimer); this._fadeInTimer = null; }
+    },
+
     _onModeChange() {
       const match = (this.data.content || []).find(c => c.mode === this.data.activeMode);
       const newContent = match || null;
       if (newContent !== this.data.currentContent) {
+        this._clearTimers();
         this.setData({ animClass: 'fade-out' });
-        const timer = setTimeout(() => {
+        this._fadeOutTimer = setTimeout(() => {
+          this._fadeOutTimer = null;
           this.setData({ currentContent: newContent, expansionOpen: false, animClass: 'fade-in' });
-          clearTimeout(timer);
-          const timer2 = setTimeout(() => {
+          this._fadeInTimer = setTimeout(() => {
+            this._fadeInTimer = null;
             this.setData({ animClass: '' });
-            clearTimeout(timer2);
           }, 150);
         }, 150);
       }
@@ -53,6 +59,9 @@ Component({
   lifetimes: {
     attached() {
       this._onModeChange();
+    },
+    detached() {
+      this._clearTimers();
     }
   }
 });

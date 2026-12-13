@@ -22,7 +22,6 @@ const {
 } = require('../../utils/cipher-railfence');
 const {
   analyzeFrequency,
-  STANDARD_ENGLISH_FREQ,
   STANDARD_ENGLISH_FREQ_BY_LETTER
 } = require('../../utils/cipher-freq');
 

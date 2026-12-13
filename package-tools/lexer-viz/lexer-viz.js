@@ -239,7 +239,7 @@ Page({
     const source = this.data.rawInput;
     const tokens = this.data.tokens;
     const steps = this.data.steps;
-    let cursorPos = 0;
+    let cursorPos;
 
     // Determine cursor position based on current step
     if (stepIndex >= 0 && stepIndex < steps.length) {
@@ -307,7 +307,7 @@ Page({
         const text = line[ci];
 
         // Merge consecutive chars with same class
-        let lastSeg = segments[segments.length - 1];
+        const lastSeg = segments[segments.length - 1];
         if (lastSeg && lastSeg.className === cls && !showCursor) {
           lastSeg.text += text;
         } else {

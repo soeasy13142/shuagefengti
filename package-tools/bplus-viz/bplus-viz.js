@@ -2,7 +2,7 @@ const { BPlusTree } = require('../../utils/bplus-tree');
 const { buildLayout, leafCount } = require('../../utils/bplus-node');
 
 Page({
-  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     m: 4,
     operation: 'insert',
@@ -211,7 +211,6 @@ Page({
   _computeEdgeStyle: function(e) {
     const dx = e.x2 - e.x1;
     const dy = e.y2 - e.y1;
-    const len = Math.sqrt(dx * dx + dy * dy);
     const angle = Math.atan2(dy, dx) * 180 / Math.PI;
     return {
       lenX: Math.abs(dx),

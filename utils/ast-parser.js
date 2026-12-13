@@ -74,7 +74,7 @@ function tokenize(input) {
   }
 
   while (i < input.length) {
-    let ch = input[i];
+    const ch = input[i];
 
     // Skip whitespace
     if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') {
@@ -177,7 +177,6 @@ Parser.prototype._expect = function(type) {
  * Returns clean AST with operator/leaf nodes only
  */
 Parser.prototype.parseE = function() {
-  const stepIdx = this.steps.length;
   this.steps.push({ action: 'parse', description: '应用 E → T E\'' });
   const left = this.parseT();
   const result = this.parseEprime(left);

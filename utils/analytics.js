@@ -30,12 +30,6 @@ function _formatDay(date) {
   return m + '-' + d;
 }
 
-function _buildEmptyTypeStats() {
-  return TYPE_KEYS.map(function (type) {
-    return { type: type, label: TYPE_LABELS[type], total: 0, correct: 0, accuracy: 0 };
-  });
-}
-
 function _buildSevenDayTrend(records, now) {
   const dates = [];
   for (let i = TREND_DAY_WINDOW - 1; i >= 0; i--) {

@@ -1,4 +1,4 @@
-const { fragment, randomId } = require('../../utils/ip-fragment');
+const { fragment } = require('../../utils/ip-fragment');
 const { reassemble } = require('../../utils/ip-reassemble');
 
 const IP_HEADER = 20;
@@ -35,24 +35,33 @@ Page({
 
   _debounceTimer: null,
   _animTimer: null,
+  _guideTimer: null,
 
   onLoad: function() {
     this._updateParams();
 
     // 首次访问检测
-    let showGuide = false;
     try {
-      showGuide = !wx.getStorageSync('guide_seen_ip_fragment');
+      const showGuide = !wx.getStorageSync('guide_seen_ip_fragment');
       if (showGuide) {
-        setTimeout(() => {
+        this._guideTimer = setTimeout(() => {
+          this._guideTimer = null;
           this.setData({ showIpGuide: true });
         }, 500);
       }
-    } catch(e) {}
+    } catch(_e) {}
   },
 
   onUnload: function() {
     this._stopAnim();
+    if (this._debounceTimer) {
+      clearTimeout(this._debounceTimer);
+      this._debounceTimer = null;
+    }
+    if (this._guideTimer) {
+      clearTimeout(this._guideTimer);
+      this._guideTimer = null;
+    }
   },
 
   // ── 参数更新 ──

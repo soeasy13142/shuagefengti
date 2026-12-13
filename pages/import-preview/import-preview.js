@@ -15,7 +15,7 @@ Page({
       const paperData = await storage.getTempImportDataAsync();
       if (!paperData || !paperData.questions) {
         wx.showToast({ title: '数据加载失败', icon: 'none' });
-        setTimeout(() => wx.navigateBack(), 1500);
+        this._navBackTimer = setTimeout(() => wx.navigateBack(), 1500);
         return;
       }
       const typeStats = this.calcTypeStats(paperData.questions);
@@ -25,9 +25,16 @@ Page({
         questions: paperData.questions,
         typeStats
       });
-    } catch (e) {
+    } catch (_e) {
       wx.showToast({ title: '数据加载失败', icon: 'none' });
-      setTimeout(() => wx.navigateBack(), 1500);
+      this._navBackTimer = setTimeout(() => wx.navigateBack(), 1500);
+    }
+  },
+
+  onUnload() {
+    if (this._navBackTimer) {
+      clearTimeout(this._navBackTimer);
+      this._navBackTimer = null;
     }
   },
 
@@ -48,7 +55,8 @@ Page({
     storage.savePaper(paper);
     storage.clearTempImportData();
     wx.showToast({ title: '导入成功' });
-    setTimeout(() => {
+    this._navBackTimer = setTimeout(() => {
+      this._navBackTimer = null;
       wx.navigateBack();
     }, 1500);
   },

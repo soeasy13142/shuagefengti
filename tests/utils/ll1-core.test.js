@@ -1,5 +1,5 @@
-var { parseGrammar } = require('../../utils/ll1-grammar');
-var {
+const { parseGrammar } = require('../../utils/ll1-grammar');
+const {
   computeFIRST,
   computeFOLLOW,
   buildParseTable,
@@ -22,16 +22,16 @@ function makeExprGrammar() {
 
 describe('computeFIRST', function() {
   test('terminals have FIRST = {themselves}', function() {
-    var g = parseGrammar('A → a');
-    var result = computeFIRST(g);
+    const g = parseGrammar('A → a');
+    const result = computeFIRST(g);
     expect(result.FIRST['a']).toBeDefined();
     expect(result.FIRST['a'].has('a')).toBe(true);
   });
 
   test('computes FIRST for expression grammar', function() {
-    var g = makeExprGrammar();
-    var result = computeFIRST(g);
-    var FIRST = result.FIRST;
+    const g = makeExprGrammar();
+    const result = computeFIRST(g);
+    const FIRST = result.FIRST;
 
     expect(FIRST['E'].has('(')).toBe(true);
     expect(FIRST['E'].has('id')).toBe(true);
@@ -52,13 +52,13 @@ describe('computeFIRST', function() {
   });
 
   test('handles epsilon propagation chain', function() {
-    var g = parseGrammar([
+    const g = parseGrammar([
       'A → B C',
       'B → ε',
       'C → c'
     ].join('\n'));
-    var result = computeFIRST(g);
-    var FIRST = result.FIRST;
+    const result = computeFIRST(g);
+    const FIRST = result.FIRST;
 
     expect(FIRST['B'].has(EPSILON)).toBe(true);
     expect(FIRST['A'].has('c')).toBe(true);
@@ -66,13 +66,13 @@ describe('computeFIRST', function() {
   });
 
   test('multiple nullable non-terminals with epsilon', function() {
-    var g = parseGrammar([
+    const g = parseGrammar([
       'S → A B',
       'A → a | ε',
       'B → b | ε'
     ].join('\n'));
-    var result = computeFIRST(g);
-    var FIRST = result.FIRST;
+    const result = computeFIRST(g);
+    const FIRST = result.FIRST;
 
     expect(FIRST['S'].has('a')).toBe(true);
     expect(FIRST['S'].has('b')).toBe(true);
@@ -82,10 +82,10 @@ describe('computeFIRST', function() {
 
 describe('computeFOLLOW', function() {
   test('start symbol has end marker', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var FOLLOW = followResult.FOLLOW;
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const FOLLOW = followResult.FOLLOW;
 
     expect(FOLLOW['E'].has(END_MARKER)).toBe(true);
     expect(FOLLOW['E'].has(')')).toBe(true);
@@ -94,10 +94,10 @@ describe('computeFOLLOW', function() {
   });
 
   test('propagates FOLLOW through epsilon productions', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var FOLLOW = followResult.FOLLOW;
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const FOLLOW = followResult.FOLLOW;
 
     // T appears in E → T E'. Since E' is nullable, FOLLOW[E] ⊆ FOLLOW[T]
     expect(FOLLOW['T'].has('+')).toBe(true);
@@ -111,14 +111,14 @@ describe('computeFOLLOW', function() {
   });
 
   test('multi-layer epsilon chain', function() {
-    var g = parseGrammar([
+    const g = parseGrammar([
       'S → A B',
       'A → a | ε',
       'B → b | ε'
     ].join('\n'));
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var FOLLOW = followResult.FOLLOW;
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const FOLLOW = followResult.FOLLOW;
 
     expect(FOLLOW['S'].has(END_MARKER)).toBe(true);
     // Since A is nullable, FOLLOW[S] ⊆ FOLLOW[A]
@@ -131,11 +131,11 @@ describe('computeFOLLOW', function() {
 
 describe('buildParseTable', function() {
   test('builds complete table for expression grammar', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var result = buildParseTable(g, firstResult, followResult);
-    var table = result.table;
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const result = buildParseTable(g, firstResult, followResult);
+    const table = result.table;
 
     // Check specific entries
     expect(table['E']['id']).not.toBeNull();
@@ -150,19 +150,19 @@ describe('buildParseTable', function() {
   });
 
   test('no conflicts for LL(1) expression grammar', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var result = buildParseTable(g, firstResult, followResult);
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const result = buildParseTable(g, firstResult, followResult);
 
     expect(isLL1(result.conflicts)).toBe(true);
   });
 
   test('detects conflicts in ambiguous grammar', function() {
-    var g = parseGrammar('A → a | a');
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var result = buildParseTable(g, firstResult, followResult);
+    const g = parseGrammar('A → a | a');
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const result = buildParseTable(g, firstResult, followResult);
 
     expect(result.conflicts['A']['a']).toBeDefined();
     expect(result.conflicts['A']['a'].length).toBe(2);
@@ -170,11 +170,11 @@ describe('buildParseTable', function() {
   });
 
   test('table columns include end marker', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var result = buildParseTable(g, firstResult, followResult);
-    var table = result.table;
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const result = buildParseTable(g, firstResult, followResult);
+    const table = result.table;
 
     // Check that the $ column exists for all non-terminals
     expect(table['E'][END_MARKER]).toBeDefined();
@@ -187,42 +187,42 @@ describe('buildParseTable', function() {
 
 describe('parseInput', function() {
   test('accepts valid input string', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, ['id', '+', 'id']);
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['id', '+', 'id']);
 
     expect(parseResult.accepted).toBe(true);
     expect(parseResult.steps.length).toBeGreaterThan(0);
   });
 
   test('accepts input with parentheses', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, ['(', 'id', '+', 'id', ')']);
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['(', 'id', '+', 'id', ')']);
 
     expect(parseResult.accepted).toBe(true);
   });
 
   test('rejects invalid input string', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, ['id', '+']);
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['id', '+']);
 
     expect(parseResult.accepted).toBe(false);
   });
 
   test('steps have correct structure', function() {
-    var g = parseGrammar('S → a');
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, ['a']);
+    const g = parseGrammar('S → a');
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['a']);
 
     expect(parseResult.steps.length).toBeGreaterThanOrEqual(3);
     expect(parseResult.steps[0].stack).toBeDefined();
@@ -233,36 +233,36 @@ describe('parseInput', function() {
     expect(parseResult.steps[0].action).toBeNull();
 
     // Should end with accept
-    var last = parseResult.steps[parseResult.steps.length - 1];
+    const last = parseResult.steps[parseResult.steps.length - 1];
     expect(last.action).toBe('accept');
   });
 
   test('accepts empty string when start symbol is nullable', function() {
-    var g = parseGrammar('S → ε');
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, []);
+    const g = parseGrammar('S → ε');
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, []);
 
     expect(parseResult.accepted).toBe(true);
   });
 
   test('handles multiplication expression', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, ['id', '*', 'id']);
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['id', '*', 'id']);
 
     expect(parseResult.accepted).toBe(true);
   });
 
   test('advanced expression: id + id * id', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, ['id', '+', 'id', '*', 'id']);
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['id', '+', 'id', '*', 'id']);
 
     expect(parseResult.accepted).toBe(true);
     expect(parseResult.steps.length).toBeGreaterThan(10);
@@ -271,12 +271,12 @@ describe('parseInput', function() {
 
 describe('buildParseTree', function() {
   test('creates root node with start symbol', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, ['id', '+', 'id']);
-    var tree = buildParseTree(parseResult.steps, g);
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['id', '+', 'id']);
+    const tree = buildParseTree(parseResult.steps, g);
 
     expect(tree.root).not.toBeNull();
     expect(tree.root.symbol).toBe('E');
@@ -285,12 +285,12 @@ describe('buildParseTree', function() {
   });
 
   test('flatNodes contains all tree nodes', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, ['id']);
-    var tree = buildParseTree(parseResult.steps, g);
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['id']);
+    const tree = buildParseTree(parseResult.steps, g);
 
     expect(tree.flatNodes.length).toBeGreaterThan(0);
 
@@ -300,16 +300,16 @@ describe('buildParseTree', function() {
   });
 
   test('marks non-terminal and terminal nodes correctly', function() {
-    var g = makeExprGrammar();
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, ['id']);
-    var tree = buildParseTree(parseResult.steps, g);
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['id']);
+    const tree = buildParseTree(parseResult.steps, g);
 
     // Find a terminal node (should have isNonTerminal = false)
-    var idNode = null;
-    for (var i = 0; i < tree.flatNodes.length; i++) {
+    let idNode = null;
+    for (let i = 0; i < tree.flatNodes.length; i++) {
       if (tree.flatNodes[i].symbol === 'id') {
         idNode = tree.flatNodes[i];
         break;
@@ -320,19 +320,19 @@ describe('buildParseTree', function() {
   });
 
   test('returns empty for no steps', function() {
-    var g = makeExprGrammar();
-    var tree = buildParseTree([], g);
+    const g = makeExprGrammar();
+    const tree = buildParseTree([], g);
     expect(tree.root).toBeNull();
     expect(tree.flatNodes).toEqual([]);
   });
 
   test('builds correct tree for single production grammar', function() {
-    var g = parseGrammar('S → a');
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, ['a']);
-    var tree = buildParseTree(parseResult.steps, g);
+    const g = parseGrammar('S → a');
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['a']);
+    const tree = buildParseTree(parseResult.steps, g);
 
     expect(tree.root.symbol).toBe('S');
     expect(tree.root.children.length).toBe(1);
@@ -341,12 +341,12 @@ describe('buildParseTree', function() {
   });
 
   test('epsilon production creates epsilon child node', function() {
-    var g = parseGrammar('S → ε');
-    var firstResult = computeFIRST(g);
-    var followResult = computeFOLLOW(g, firstResult);
-    var tableResult = buildParseTable(g, firstResult, followResult);
-    var parseResult = parseInput(g, tableResult.table, []);
-    var tree = buildParseTree(parseResult.steps, g);
+    const g = parseGrammar('S → ε');
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, []);
+    const tree = buildParseTree(parseResult.steps, g);
 
     // Root S has one child: ε
     expect(tree.root.children.length).toBe(1);

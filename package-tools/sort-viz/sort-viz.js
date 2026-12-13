@@ -5,7 +5,7 @@
 const sortAlgos = require('../../utils/sort-algorithms.js');
 
 Page({
-  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     algorithms: [
       { key: 'selection', name: '选择排序' },
@@ -28,6 +28,13 @@ Page({
     // ℹ︎ 介绍
     toolId: 'sort-viz',
     showIntro: false
+  },
+
+  onUnload: function() {
+    if (this._timer) {
+      clearTimeout(this._timer);
+      this._timer = null;
+    }
   },
 
   /* ========== 排序算法步骤生成器 ========== */

@@ -1,5 +1,5 @@
 const { createNode, _resetIdCounter } = require('../../utils/ast-parser');
-const { layoutTree, NODE_WIDTH, NODE_HEIGHT, H_GAP, V_GAP } = require('../../utils/ast-draw');
+const { layoutTree, NODE_WIDTH, NODE_HEIGHT } = require('../../utils/ast-draw');
 
 beforeEach(function() {
   _resetIdCounter();
@@ -7,18 +7,18 @@ beforeEach(function() {
 
 describe('layoutTree', function() {
   test('returns empty result for null root', function() {
-    var result = layoutTree(null);
+    const result = layoutTree(null);
     expect(result.nodePositions).toEqual({});
     expect(result.width).toBe(0);
     expect(result.height).toBe(0);
   });
 
   test('positions a single node', function() {
-    var node = createNode('NUM', '42');
-    var result = layoutTree(node);
-    var keys = Object.keys(result.nodePositions);
+    const node = createNode('NUM', '42');
+    const result = layoutTree(node);
+    const keys = Object.keys(result.nodePositions);
     expect(keys).toHaveLength(1);
-    var pos = result.nodePositions[node.id];
+    const pos = result.nodePositions[node.id];
     expect(pos).toBeTruthy();
     expect(pos.w).toBe(NODE_WIDTH);
     expect(pos.h).toBe(NODE_HEIGHT);
@@ -28,9 +28,9 @@ describe('layoutTree', function() {
   });
 
   test('positions parent and child vertically', function() {
-    var child = createNode('NUM', '1');
-    var parent = createNode('ADD', '+', [child]);
-    var result = layoutTree(parent);
+    const child = createNode('NUM', '1');
+    const parent = createNode('ADD', '+', [child]);
+    const result = layoutTree(parent);
     expect(result.nodePositions[parent.id]).toBeTruthy();
     expect(result.nodePositions[child.id]).toBeTruthy();
     // Parent should be above child (smaller y value)
@@ -38,12 +38,12 @@ describe('layoutTree', function() {
   });
 
   test('positions two children side by side', function() {
-    var left = createNode('NUM', '1');
-    var right = createNode('NUM', '2');
-    var parent = createNode('ADD', '+', [left, right]);
-    var result = layoutTree(parent);
-    var leftPos = result.nodePositions[left.id];
-    var rightPos = result.nodePositions[right.id];
+    const left = createNode('NUM', '1');
+    const right = createNode('NUM', '2');
+    const parent = createNode('ADD', '+', [left, right]);
+    const result = layoutTree(parent);
+    const leftPos = result.nodePositions[left.id];
+    const rightPos = result.nodePositions[right.id];
     // Left should be to the left of right
     expect(leftPos.x).toBeLessThan(rightPos.x);
     // Both children at same depth
@@ -51,12 +51,12 @@ describe('layoutTree', function() {
   });
 
   test('computes positions for deeper tree', function() {
-    var l1 = createNode('NUM', '1');
-    var l2 = createNode('NUM', '2');
-    var l3 = createNode('NUM', '3');
-    var inner = createNode('ADD', '+', [l2, l3]);
-    var root = createNode('MUL', '*', [l1, inner]);
-    var result = layoutTree(root);
+    const l1 = createNode('NUM', '1');
+    const l2 = createNode('NUM', '2');
+    const l3 = createNode('NUM', '3');
+    const inner = createNode('ADD', '+', [l2, l3]);
+    const root = createNode('MUL', '*', [l1, inner]);
+    const result = layoutTree(root);
     expect(result.nodePositions[root.id]).toBeTruthy();
     expect(result.nodePositions[inner.id]).toBeTruthy();
     expect(result.nodePositions[l1.id]).toBeTruthy();
@@ -66,17 +66,17 @@ describe('layoutTree', function() {
   });
 
   test('respects custom options', function() {
-    var node = createNode('NUM', '42');
-    var result = layoutTree(node, { nodeWidth: 200, nodeHeight: 80, hGap: 100, vGap: 150 });
+    const node = createNode('NUM', '42');
+    const result = layoutTree(node, { nodeWidth: 200, nodeHeight: 80, hGap: 100, vGap: 150 });
     expect(result.nodePositions[node.id].w).toBe(200);
     expect(result.nodePositions[node.id].h).toBe(80);
   });
 
   test('returns non-negative dimensions', function() {
-    var left = createNode('NUM', '1');
-    var right = createNode('NUM', '2');
-    var parent = createNode('ADD', '+', [left, right]);
-    var result = layoutTree(parent);
+    const left = createNode('NUM', '1');
+    const right = createNode('NUM', '2');
+    const parent = createNode('ADD', '+', [left, right]);
+    const result = layoutTree(parent);
     expect(result.width).toBeGreaterThan(0);
     expect(result.height).toBeGreaterThan(0);
   });

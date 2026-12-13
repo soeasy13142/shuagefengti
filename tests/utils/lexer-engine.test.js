@@ -230,8 +230,8 @@ describe('lexer-engine: steps', () => {
 
   test('last step ends at end of source', () => {
     const result = tokenize('int');
-    var steps = result.steps;
-    var lastStep = steps[steps.length - 1];
+    const steps = result.steps;
+    const lastStep = steps[steps.length - 1];
     expect(lastStep.sourceIndex).toBe(3);
   });
 });

@@ -12,7 +12,7 @@ const registry = require('../../utils/tool-registry');
 
 function buildAllViewData(activeCategories) {
   return activeCategories.map(function(cat) {
-    let featured = registry.getFeaturedToolsByCategory(cat.id, 4);
+    const featured = registry.getFeaturedToolsByCategory(cat.id, 4);
     let tools;
     if (featured.length === 0) {
       tools = registry.getToolsByCategory(cat.id).filter(function(t) { return t.available; });

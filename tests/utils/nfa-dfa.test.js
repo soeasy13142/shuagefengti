@@ -22,7 +22,6 @@ describe('epsilonClosure', () => {
 
   test('选择 a|b 的 ε 闭包', () => {
     const nfa = regexToNFA('a|b');
-    const startState = nfa.states.find(function(s) { return s.id === nfa.start; });
     const closure = epsilonClosure(nfa, [nfa.start]);
     // start has ε to both sub-automata starts, so closure includes start + both children start
     expect(closure.has(nfa.start)).toBe(true);

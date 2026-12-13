@@ -1,4 +1,4 @@
-const { hexToBytes, bytesToHex, sBox } = require('../../utils/aes-core');
+const { hexToBytes, bytesToHex } = require('../../utils/aes-core');
 const { AES_ROWS, AES_COLS, bytesToState, stateToBytes, subBytes, shiftRows, mixColumns, addRoundKey } = require('../../utils/aes-state');
 const { keyExpansion, getRoundKey, keyExpansionWithSteps } = require('../../utils/aes-key-expansion');
 
@@ -325,7 +325,7 @@ Page({
 
   _renderStateMatrix: function(round, step, entry) {
     let stateBytes;
-    let modifiedRowCols = [];
+    const modifiedRowCols = [];
     let sboxDisplay = [];
     let mixcolDisplay = [];
     let shiftRowInfo = [];
@@ -462,13 +462,14 @@ Page({
     const stepSequence = this._renderStepSequence(round, step);
     const keyWordsDisplay = this._renderKeyWordsDisplay();
 
+    const currentStepName = round === 0 ? 'AddRoundKey（初始密钥）' : STEP_NAMES[step];
     const currentTitle = round === 0
       ? 'Round 0: AddRoundKey（初始密钥）'
       : currentStepName + ' · 第 ' + round + ' 轮';
 
     this.setData({
       currentStateBytes: matrixData.stateBytes,
-      currentStepName: round === 0 ? 'AddRoundKey（初始密钥）' : STEP_NAMES[step],
+      currentStepName: currentStepName,
       currentTitle: currentTitle,
       matrixCells: this._makeMatrixCells(matrixData.stateBytes, matrixData.modifiedRowCols),
       stepSequence: stepSequence,

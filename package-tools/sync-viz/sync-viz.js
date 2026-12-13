@@ -1,20 +1,18 @@
 const {
   createSimulation: createSimulation,
   producerStep: producerStep,
-  consumerStep: consumerStep,
-  addRandomItems: addRandomItems,
-  resetSimulation: resetSimulation
+  consumerStep: consumerStep
 } = require('../../utils/producer-consumer');
 
 const { semWait, semSignal } = require('../../utils/semaphore');
 
-var ITEMS = ['🍎', '🍊', '🍇', '🍋', '🍉', '🍓', '🍑', '🍒'];
-var SPEED_OPTIONS = [
+const ITEMS = ['🍎', '🍊', '🍇', '🍋', '🍉', '🍓', '🍑', '🍒'];
+const SPEED_OPTIONS = [
   { label: '0.5x', delayMs: 2000 },
   { label: '1x',   delayMs: 1000 },
   { label: '2x',   delayMs: 500 }
 ];
-var LOG_ID_OFFSET = 10000;
+const LOG_ID_OFFSET = 10000;
 
 Page({
   behaviors: [require('../../utils/nav-theme').navThemeBehavior],
@@ -74,13 +72,13 @@ Page({
 
   _syncState: function() {
     if (!this._sim) return;
-    var buffer = this._sim.buffer.slice();
-    var bufferSize = this._sim.bufferSize;
-    var sems = this._sim.semaphores;
+    const buffer = this._sim.buffer.slice();
+    const bufferSize = this._sim.bufferSize;
+    const sems = this._sim.semaphores;
 
-    var fullPercent = bufferSize > 0 ? (sems.full.value / bufferSize) * 100 : 0;
-    var emptyPercent = bufferSize > 0 ? (sems.empty.value / bufferSize) * 100 : 0;
-    var mutexPercent = sems.mutex.value >= 0 ? sems.mutex.value * 100 : 0;
+    const fullPercent = bufferSize > 0 ? (sems.full.value / bufferSize) * 100 : 0;
+    const emptyPercent = bufferSize > 0 ? (sems.empty.value / bufferSize) * 100 : 0;
+    const mutexPercent = sems.mutex.value >= 0 ? sems.mutex.value * 100 : 0;
 
     this.setData({
       simulation: this._sim,
@@ -108,7 +106,7 @@ Page({
   },
 
   onBufferSizeChange: function(e) {
-    var val = Number(e.detail.value);
+    const val = Number(e.detail.value);
     if (val === this.data.bufferSize) return;
     this._stopAll();
     this.setData({ bufferSize: val });
@@ -178,16 +176,16 @@ Page({
   _doOneStep: function() {
     if (!this._sim) return;
 
-    var isProducer = this._stepActor === 'producer';
-    var sub = this._stepSubIdx;
-    var sim = this._sim;
-    var newSim = null;
-    var blocked = false;
+    const isProducer = this._stepActor === 'producer';
+    const sub = this._stepSubIdx;
+    const sim = this._sim;
+    let newSim = null;
+    let blocked = false;
 
     if (isProducer) {
       if (sub === 0) {
         // P(empty)
-        var pEmpty = semWait(sim.semaphores.empty, 'producer');
+        const pEmpty = semWait(sim.semaphores.empty, 'producer');
         newSim = Object.assign({}, sim, {
           semaphores: Object.assign({}, sim.semaphores, { empty: pEmpty.semaphore }),
           steps: sim.steps.concat([this._makeLog('producer', 'P(empty)', sim.stepCount, 'empty', sim.semaphores.empty.value, pEmpty.semaphore.value, pEmpty.blocked, false)]),
@@ -197,7 +195,7 @@ Page({
         if (blocked) this._blockedProducer = true;
       } else if (sub === 1) {
         // P(mutex)
-        var pMutex = semWait(sim.semaphores.mutex, 'producer');
+        const pMutex = semWait(sim.semaphores.mutex, 'producer');
         newSim = Object.assign({}, sim, {
           semaphores: Object.assign({}, sim.semaphores, { mutex: pMutex.semaphore }),
           steps: sim.steps.concat([this._makeLog('producer', 'P(mutex)', sim.stepCount, 'mutex', sim.semaphores.mutex.value, pMutex.semaphore.value, false, false)]),
@@ -205,9 +203,9 @@ Page({
         });
       } else if (sub === 2) {
         // Produce item
-        var newBuffer = sim.buffer.slice();
+        const newBuffer = sim.buffer.slice();
         newBuffer[sim.producerIndex] = this._stepItem;
-        var newProdIdx = (sim.producerIndex + 1) % sim.bufferSize;
+        const newProdIdx = (sim.producerIndex + 1) % sim.bufferSize;
         newSim = Object.assign({}, sim, {
           buffer: newBuffer,
           producerIndex: newProdIdx,
@@ -216,8 +214,7 @@ Page({
         });
       } else if (sub === 3) {
         // V(mutex)
-        var vMutex = semSignal(sim.semaphores.mutex);
-        var wokenProducer = vMutex.woken === 'producer' || vMutex.woken === 'consumer';
+        const vMutex = semSignal(sim.semaphores.mutex);
         newSim = Object.assign({}, sim, {
           semaphores: Object.assign({}, sim.semaphores, { mutex: vMutex.semaphore }),
           steps: sim.steps.concat([this._makeLog('producer', 'V(mutex)', sim.stepCount, 'mutex', sim.semaphores.mutex.value, vMutex.semaphore.value, false, vMutex.woken !== null)]),
@@ -227,7 +224,7 @@ Page({
         if (vMutex.woken === 'producer') this._blockedProducer = false;
       } else if (sub === 4) {
         // V(full) — cycle complete
-        var vFull = semSignal(sim.semaphores.full);
+        const vFull = semSignal(sim.semaphores.full);
         newSim = Object.assign({}, sim, {
           semaphores: Object.assign({}, sim.semaphores, { full: vFull.semaphore }),
           steps: sim.steps.concat([this._makeLog('producer', 'V(full)', sim.stepCount, 'full', sim.semaphores.full.value, vFull.semaphore.value, false, vFull.woken !== null)]),
@@ -240,7 +237,7 @@ Page({
       // Consumer steps
       if (sub === 0) {
         // P(full)
-        var pFull = semWait(sim.semaphores.full, 'consumer');
+        const pFull = semWait(sim.semaphores.full, 'consumer');
         newSim = Object.assign({}, sim, {
           semaphores: Object.assign({}, sim.semaphores, { full: pFull.semaphore }),
           steps: sim.steps.concat([this._makeLog('consumer', 'P(full)', sim.stepCount, 'full', sim.semaphores.full.value, pFull.semaphore.value, pFull.blocked, false)]),
@@ -250,7 +247,7 @@ Page({
         if (blocked) this._blockedConsumer = true;
       } else if (sub === 1) {
         // P(mutex)
-        var pMutexC = semWait(sim.semaphores.mutex, 'consumer');
+        const pMutexC = semWait(sim.semaphores.mutex, 'consumer');
         newSim = Object.assign({}, sim, {
           semaphores: Object.assign({}, sim.semaphores, { mutex: pMutexC.semaphore }),
           steps: sim.steps.concat([this._makeLog('consumer', 'P(mutex)', sim.stepCount, 'mutex', sim.semaphores.mutex.value, pMutexC.semaphore.value, false, false)]),
@@ -258,10 +255,10 @@ Page({
         });
       } else if (sub === 2) {
         // Consume item
-        var newBufferC = sim.buffer.slice();
-        var item = newBufferC[sim.consumerIndex] || '';
+        const newBufferC = sim.buffer.slice();
+        const item = newBufferC[sim.consumerIndex] || '';
         newBufferC[sim.consumerIndex] = null;
-        var newConsIdx = (sim.consumerIndex + 1) % sim.bufferSize;
+        const newConsIdx = (sim.consumerIndex + 1) % sim.bufferSize;
         newSim = Object.assign({}, sim, {
           buffer: newBufferC,
           consumerIndex: newConsIdx,
@@ -270,7 +267,7 @@ Page({
         });
       } else if (sub === 3) {
         // V(mutex)
-        var vMutexC = semSignal(sim.semaphores.mutex);
+        const vMutexC = semSignal(sim.semaphores.mutex);
         newSim = Object.assign({}, sim, {
           semaphores: Object.assign({}, sim.semaphores, { mutex: vMutexC.semaphore }),
           steps: sim.steps.concat([this._makeLog('consumer', 'V(mutex)', sim.stepCount, 'mutex', sim.semaphores.mutex.value, vMutexC.semaphore.value, false, vMutexC.woken !== null)]),
@@ -280,7 +277,7 @@ Page({
         if (vMutexC.woken === 'consumer') this._blockedConsumer = false;
       } else if (sub === 4) {
         // V(empty) — cycle complete
-        var vEmpty = semSignal(sim.semaphores.empty);
+        const vEmpty = semSignal(sim.semaphores.empty);
         newSim = Object.assign({}, sim, {
           semaphores: Object.assign({}, sim.semaphores, { empty: vEmpty.semaphore }),
           steps: sim.steps.concat([this._makeLog('consumer', 'V(empty)', sim.stepCount, 'empty', sim.semaphores.empty.value, vEmpty.semaphore.value, false, vEmpty.woken !== null)]),
@@ -296,7 +293,7 @@ Page({
 
     // Advance sub-step
     this._stepSubIdx++;
-    var cycleDone = sub >= 4;
+    const cycleDone = sub >= 4;
     if (cycleDone || blocked) {
       this._stepSubIdx = 0;
       this._stepActor = isProducer ? 'consumer' : 'producer';
@@ -312,7 +309,7 @@ Page({
    * 在页面层生成日志条目（ID 从 LOG_ID_OFFSET 开始，避免与模块层日志 ID 冲突）
    */
   _makeLog: function(actor, action, timestamp, semName, semBefore, semAfter, blocked, woken) {
-    var log = {
+    const log = {
       id: this._stepLogId++,
       timestamp: timestamp,
       actor: actor,
@@ -337,14 +334,14 @@ Page({
   },
 
   _startTimers: function() {
-    var speedIdx = this.data.speedIndex;
-    var producerDelay = this.data.producerInterval * SPEED_OPTIONS[speedIdx].delayMs / 1000;
-    var consumerDelay = this.data.consumerInterval * SPEED_OPTIONS[speedIdx].delayMs / 1000;
+    const speedIdx = this.data.speedIndex;
+    const producerDelay = this.data.producerInterval * SPEED_OPTIONS[speedIdx].delayMs / 1000;
+    const consumerDelay = this.data.consumerInterval * SPEED_OPTIONS[speedIdx].delayMs / 1000;
 
     this._producerTimer = setInterval(() => {
       if (!this._sim) return;
-      var item = ITEMS[Math.floor(Math.random() * ITEMS.length)];
-      var result = producerStep(this._sim, item);
+      const item = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+      const result = producerStep(this._sim, item);
       if (result.blocked) {
         this._blockedProducer = true;
       } else {
@@ -360,7 +357,7 @@ Page({
 
     this._consumerTimer = setInterval(() => {
       if (!this._sim) return;
-      var result = consumerStep(this._sim);
+      const result = consumerStep(this._sim);
       if (result.blocked) {
         this._blockedConsumer = true;
       } else {

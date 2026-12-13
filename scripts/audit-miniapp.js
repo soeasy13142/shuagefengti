@@ -174,7 +174,34 @@ for (const compJs of walkFiles(path.join(ROOT, 'components'), (f) => f.endsWith(
   }
 }
 
-// 6. WXSS @import path validation
+// 6. Relative require() path validation across runtime JS
+const runtimeJsFiles = [
+  path.join(ROOT, 'app.js'),
+  ...walkFiles(path.join(ROOT, 'pages'), (f) => f.endsWith('.js')),
+  ...walkFiles(path.join(ROOT, 'package-tools'), (f) => f.endsWith('.js')),
+  ...walkFiles(path.join(ROOT, 'components'), (f) => f.endsWith('.js')),
+  ...walkFiles(path.join(ROOT, 'utils'), (f) => f.endsWith('.js'))
+].filter((f) => fs.existsSync(f));
+
+const REQUIRE_RE = /\brequire\(\s*['"](\.[^'"]+)['"]\s*\)/g;
+for (const jf of runtimeJsFiles) {
+  const code = stripJsComments(fs.readFileSync(jf, 'utf8'));
+  let m;
+  while ((m = REQUIRE_RE.exec(code)) !== null) {
+    const target = m[1];
+    const base = path.resolve(path.dirname(jf), target);
+    const exists =
+      fs.existsSync(base) ||
+      fs.existsSync(`${base}.js`) ||
+      fs.existsSync(`${base}.json`) ||
+      fs.existsSync(path.join(base, 'index.js'));
+    if (!exists) {
+      err('broken-require', rel(jf), `require('${target}') 目标模块不存在`);
+    }
+  }
+}
+
+// 7. WXSS @import path validation
 const wxssFiles = [
   path.join(ROOT, 'app.wxss'),
   ...walkFiles(path.join(ROOT, 'pages'), (f) => f.endsWith('.wxss')),

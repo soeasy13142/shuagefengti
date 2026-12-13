@@ -4,7 +4,6 @@ const {
   computeFOLLOW,
   buildParseTable,
   parseInput,
-  isLL1,
   buildParseTree
 } = require('../../utils/ll1-core');
 

@@ -203,14 +203,14 @@ function generateDataScenario(type) {
  */
 function getDataTransferSteps(scenario) {
   const steps = [];
-  let stepNum = 0;
+  const stepNum = 0;
   const windowSize = scenario.windowSize;
   const segSize = scenario.segmentSize;
 
   if (scenario.type === 'normal') {
-    stepNum = _buildNormalTransferSteps(scenario, steps, stepNum, scenario.initialSeq, windowSize, segSize);
+    _buildNormalTransferSteps(scenario, steps, stepNum, scenario.initialSeq, windowSize, segSize);
   } else if (scenario.type === 'loss') {
-    stepNum = _buildLossTransferSteps(scenario, steps, stepNum, scenario.initialSeq, windowSize);
+    _buildLossTransferSteps(scenario, steps, stepNum, scenario.initialSeq, windowSize);
   }
 
   return steps;

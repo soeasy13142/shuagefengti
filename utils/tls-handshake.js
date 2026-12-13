@@ -1,4 +1,4 @@
-const { CIPHER_SUITES, SUPPORTED_GROUPS, CERT_TEMPLATES, SCENARIOS } = require('./tls-data');
+const { CIPHER_SUITES, SUPPORTED_GROUPS, CERT_TEMPLATES } = require('./tls-data');
 const { simulateEcdhe, deriveTrafficKeys } = require('./tls-crypto');
 
 /**

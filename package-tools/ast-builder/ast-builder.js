@@ -1,6 +1,5 @@
-const { tokenize, parseExpression, _resetIdCounter } = require('../../utils/ast-parser');
+const { parseExpression, _resetIdCounter } = require('../../utils/ast-parser');
 const {
-  astDepth, astNodeCount, walkAST,
   evaluateAST, annotateTypes, getSdtRules, applySdtStep
 } = require('../../utils/ast-eval');
 const { layoutTree, NODE_WIDTH, NODE_HEIGHT } = require('../../utils/ast-draw');
@@ -130,14 +129,14 @@ Page({
     const ast = result.ast;
     const annotatedAst = annotateTypes(ast);
     const evalVal = evaluateAST(ast);
-    let layout = layoutTree(annotatedAst, {
+    const layout = layoutTree(annotatedAst, {
       nodeWidth: NODE_WIDTH,
       nodeHeight: NODE_HEIGHT,
       hGap: 60,
       vGap: 100
     });
 
-    let flatTree = this._flattenTree(annotatedAst, layout.nodePositions);
+    const flatTree = this._flattenTree(annotatedAst, layout.nodePositions);
 
     this.setData({
       tokens: result.tokens,
@@ -283,10 +282,11 @@ Page({
     const expr = this.data.exprInput.trim();
     if (!expr) { return; }
     _resetIdCounter();
+    let result;
     try {
-      const result = parseExpression(expr);
-    } catch (e) {
-      this.setData({ showError: true, errorText: e.message || '解析错误', parsePhase: 'input', currentStep: -1 });
+      result = parseExpression(expr);
+    } catch (_e) {
+      this.setData({ showError: true, errorText: _e.message || '解析错误', parsePhase: 'input', currentStep: -1 });
       return;
     }
     let current = result.ast;

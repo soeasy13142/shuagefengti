@@ -2,7 +2,7 @@
  * DH 密钥交换 页面逻辑
  */
 
-const { modPow, isPrimitiveRoot, findPrimitiveRoots, generateKeypair, computeSharedKey, bruteForceDiscreteLog } = require('../../utils/dh-core');
+const { findPrimitiveRoots, generateKeypair, computeSharedKey, bruteForceDiscreteLog } = require('../../utils/dh-core');
 const { generateMitmScenario } = require('../../utils/dh-mitm');
 
 // 可用素数列表（与 RSA 一致的 p ≤ 997 限制）

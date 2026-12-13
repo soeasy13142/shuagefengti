@@ -14,30 +14,30 @@ global.wx = {
     Object.keys(storage).forEach(k => delete storage[k]);
   },
   getStorage(options) {
-    const { key, success, fail } = options;
+    const { key, success } = options;
     const data = storage[key] !== undefined ? storage[key] : null;
     success && success({ data: data });
   },
   setStorage(options) {
-    const { key, data, success, fail } = options;
+    const { key, data, success } = options;
     storage[key] = data;
     success && success();
   },
   removeStorage(options) {
-    const { key, success, fail } = options;
+    const { key, success } = options;
     delete storage[key];
     success && success();
   },
-  showToast(options) {},
-  showModal(options) {},
-  navigateTo(options) {},
-  redirectTo(options) {},
-  switchTab(options) {},
+  showToast(_options) {},
+  showModal(_options) {},
+  navigateTo(_options) {},
+  redirectTo(_options) {},
+  switchTab(_options) {},
   navigateBack() {},
-  chooseMessageFile(options) {},
+  chooseMessageFile(_options) {},
   getFileSystemManager() {
     return {
-      readFileSync(filePath, encoding) {
+      readFileSync(_filePath, _encoding) {
         return '';
       }
     };

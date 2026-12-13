@@ -68,7 +68,7 @@ function computeFIRST(grammar) {
  * @param {Set<string>} nonTerminals
  * @returns {Set<string>}
  */
-function _computeFIRSTOfSequence(symbols, FIRST, nonTerminals) {
+function _computeFIRSTOfSequence(symbols, FIRST, _nonTerminals) {
   const result = new Set();
   let allNullable = true;
 
@@ -375,8 +375,8 @@ function parseInput(grammar, table, input) {
   });
 
   while (true) {
-    let top = stack[stack.length - 1];
-    let lookahead = inputBuf[0];
+    const top = stack[stack.length - 1];
+    const lookahead = inputBuf[0];
 
     // Accept
     if (top === END_MARKER && lookahead === END_MARKER) {
@@ -483,7 +483,7 @@ function buildParseTree(steps, grammar) {
     return { root: null, flatNodes: [] };
   }
 
-  var root = {
+  const root = {
     symbol: grammar.startSymbol,
     children: [],
     isNonTerminal: true,
@@ -492,27 +492,26 @@ function buildParseTree(steps, grammar) {
   };
 
   // Collect only expand steps
-  var expandSteps = [];
-  for (var i = 0; i < steps.length; i++) {
+  const expandSteps = [];
+  for (let i = 0; i < steps.length; i++) {
     if (steps[i].action === 'expand') {
       expandSteps.push(steps[i]);
     }
   }
 
-  for (var e = 0; e < expandSteps.length; e++) {
-    var step = expandSteps[e];
+  for (let e = 0; e < expandSteps.length; e++) {
+    const step = expandSteps[e];
     // Parse production string: "E → T E'" or "E' → ε"
-    var arrowIdx = step.production.indexOf(' → ');
+    const arrowIdx = step.production.indexOf(' → ');
     if (arrowIdx < 0) continue;
-    var lhs = step.production.substring(0, arrowIdx);
-    var rhsStr = step.production.substring(arrowIdx + 3);
-    var rhs = rhsStr === EPSILON ? ['ε'] : rhsStr.split(' ');
+    const rhsStr = step.production.substring(arrowIdx + 3);
+    const rhs = rhsStr === EPSILON ? ['ε'] : rhsStr.split(' ');
 
     // Find the leftmost unexpanded non-terminal
-    var target = _findLeftmostUnexpanded(root);
+    const target = _findLeftmostUnexpanded(root);
     if (target) {
-      for (var j = 0; j < rhs.length; j++) {
-        var sym = rhs[j];
+      for (let j = 0; j < rhs.length; j++) {
+        const sym = rhs[j];
         target.children.push({
           symbol: sym,
           children: [],
@@ -528,7 +527,7 @@ function buildParseTree(steps, grammar) {
   _markLastChild(root);
 
   // Flatten tree for WXML rendering
-  var flatNodes = _flattenTree(root);
+  const flatNodes = _flattenTree(root);
 
   return { root: root, flatNodes: flatNodes };
 }
@@ -542,8 +541,8 @@ function _findLeftmostUnexpanded(node) {
   if (node.children.length === 0) {
     return node;
   }
-  for (var i = 0; i < node.children.length; i++) {
-    var result = _findLeftmostUnexpanded(node.children[i]);
+  for (let i = 0; i < node.children.length; i++) {
+    const result = _findLeftmostUnexpanded(node.children[i]);
     if (result) return result;
   }
   return null;
@@ -554,7 +553,7 @@ function _findLeftmostUnexpanded(node) {
  * @param {Object} node
  */
 function _markLastChild(node) {
-  for (var i = 0; i < node.children.length; i++) {
+  for (let i = 0; i < node.children.length; i++) {
     node.children[i].isLastChild = (i === node.children.length - 1);
     _markLastChild(node.children[i]);
   }
@@ -566,8 +565,8 @@ function _markLastChild(node) {
  * @returns {Object[]}
  */
 function _flattenTree(node) {
-  var result = [];
-  var ancestorIsLast = [];
+  const result = [];
+  const ancestorIsLast = [];
   _flattenNode(node, result, ancestorIsLast);
   return result;
 }
@@ -580,8 +579,8 @@ function _flattenTree(node) {
  */
 function _flattenNode(node, result, ancestorIsLast) {
   // Build prefix string
-  var prefix = '';
-  for (var i = 0; i < ancestorIsLast.length; i++) {
+  let prefix = '';
+  for (let i = 0; i < ancestorIsLast.length; i++) {
     if (i === ancestorIsLast.length - 1) {
       prefix += node.isLastChild ? '└── ' : '├── ';
     } else {
@@ -598,9 +597,9 @@ function _flattenNode(node, result, ancestorIsLast) {
     prefix: prefix
   });
 
-  var newAncestorIsLast = ancestorIsLast.concat([node.isLastChild]);
+  const newAncestorIsLast = ancestorIsLast.concat([node.isLastChild]);
 
-  for (var i = 0; i < node.children.length; i++) {
+  for (let i = 0; i < node.children.length; i++) {
     _flattenNode(node.children[i], result, newAncestorIsLast);
   }
 }

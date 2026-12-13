@@ -17,7 +17,7 @@ function parseMarkdown(text) {
 }
 
 function splitIntoBlocks(text) {
-  const pattern = /(?=^\d+[\.\、\)]\s)|(?=^##\s*第?\d+题)/gm;
+  const pattern = /(?=^\d+[.、)]\s)|(?=^##\s*第?\d+题)/gm;
   const blocks = text.split(pattern).filter(b => b.trim());
   return blocks;
 }
@@ -28,7 +28,7 @@ function parseBlock(block) {
   if (lines.length === 0) return null;
 
   let stem = lines[0]
-    .replace(/^\d+[\.\、\)]\s*/, '')
+    .replace(/^\d+[.、)]\s*/, '')
     .replace(/^##\s*第?\d+题\s*/, '')
     .trim();
 
@@ -38,7 +38,7 @@ function parseBlock(block) {
 
   for (let i = 1; i < lines.length; i++) {
     const line = lines[i];
-    const optionMatch = line.match(/^([A-Z])[\.\、\)]\s*(.+)/);
+    const optionMatch = line.match(/^([A-Z])[.、)]\s*(.+)/);
     const answerMatch = line.match(/(?:答案|answer)[：:]\s*(.+)/i);
     const explanationMatch = line.match(/(?:解析|explanation|解释|说明)[：:]\s*(.+)/i);
 

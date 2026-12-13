@@ -10,66 +10,66 @@ beforeEach(function() {
 
 describe('astDepth', function() {
   test('single node has depth 1', function() {
-    var node = createNode('NUM', '42');
+    const node = createNode('NUM', '42');
     expect(astDepth(node)).toBe(1);
   });
 
   test('parent with one child has depth 2', function() {
-    var leaf = createNode('NUM', '1');
-    var parent = createNode('ADD', '+', [leaf]);
+    const leaf = createNode('NUM', '1');
+    const parent = createNode('ADD', '+', [leaf]);
     expect(astDepth(parent)).toBe(2);
   });
 
   test('calculates depth of nested tree', function() {
-    var l1 = createNode('NUM', '1');
-    var l2 = createNode('NUM', '2');
-    var l3 = createNode('NUM', '3');
-    var inner = createNode('ADD', '+', [l2, l3]);
-    var root = createNode('MUL', '*', [l1, inner]);
+    const l1 = createNode('NUM', '1');
+    const l2 = createNode('NUM', '2');
+    const l3 = createNode('NUM', '3');
+    const inner = createNode('ADD', '+', [l2, l3]);
+    const root = createNode('MUL', '*', [l1, inner]);
     expect(astDepth(root)).toBe(3);
   });
 });
 
 describe('astNodeCount', function() {
   test('single node count is 1', function() {
-    var node = createNode('NUM', '42');
+    const node = createNode('NUM', '42');
     expect(astNodeCount(node)).toBe(1);
   });
 
   test('counts all nodes in tree', function() {
-    var l1 = createNode('NUM', '1');
-    var l2 = createNode('NUM', '2');
-    var root = createNode('ADD', '+', [l1, l2]);
+    const l1 = createNode('NUM', '1');
+    const l2 = createNode('NUM', '2');
+    const root = createNode('ADD', '+', [l1, l2]);
     expect(astNodeCount(root)).toBe(3);
   });
 
   test('counts nodes in deeper tree', function() {
-    var l1 = createNode('NUM', '1');
-    var l2 = createNode('NUM', '2');
-    var l3 = createNode('NUM', '3');
-    var inner = createNode('ADD', '+', [l2, l3]);
-    var root = createNode('MUL', '*', [l1, inner]);
+    const l1 = createNode('NUM', '1');
+    const l2 = createNode('NUM', '2');
+    const l3 = createNode('NUM', '3');
+    const inner = createNode('ADD', '+', [l2, l3]);
+    const root = createNode('MUL', '*', [l1, inner]);
     expect(astNodeCount(root)).toBe(5);
   });
 });
 
 describe('walkAST', function() {
   test('visits all nodes in preorder', function() {
-    var l1 = createNode('NUM', '1');
-    var l2 = createNode('NUM', '2');
-    var root = createNode('ADD', '+', [l1, l2]);
-    var visited = [];
+    const l1 = createNode('NUM', '1');
+    const l2 = createNode('NUM', '2');
+    const root = createNode('ADD', '+', [l1, l2]);
+    const visited = [];
     walkAST(root, function(n) { visited.push(n.type); });
     expect(visited).toEqual(['ADD', 'NUM', 'NUM']);
   });
 
   test('passes correct depth', function() {
-    var l1 = createNode('NUM', '1');
-    var l2 = createNode('NUM', '2');
-    var l3 = createNode('NUM', '3');
-    var inner = createNode('ADD', '+', [l2, l3]);
-    var root = createNode('MUL', '*', [l1, inner]);
-    var depths = [];
+    const l1 = createNode('NUM', '1');
+    const l2 = createNode('NUM', '2');
+    const l3 = createNode('NUM', '3');
+    const inner = createNode('ADD', '+', [l2, l3]);
+    const root = createNode('MUL', '*', [l1, inner]);
+    const depths = [];
     walkAST(root, function(n, d) { depths.push(d); });
     expect(depths).toEqual([0, 1, 1, 2, 2]);
   });
@@ -116,17 +116,17 @@ describe('evaluateAST', function() {
   });
 
   test('detects division by zero', function() {
-    var result = evaluateAST(parseExpression('5/0').ast);
+    const result = evaluateAST(parseExpression('5/0').ast);
     expect(result).toBe('Error: division by zero');
   });
 });
 
 describe('annotateTypes', function() {
   test('annotates NUM as int', function() {
-    var parsed = parseExpression('42');
-    var annotated = annotateTypes(parsed.ast);
+    const parsed = parseExpression('42');
+    const annotated = annotateTypes(parsed.ast);
     // Find the NUM leaf node
-    var numNodes = [];
+    const numNodes = [];
     walkAST(annotated, function(n) {
       if (n.type === 'NUM') { numNodes.push(n); }
     });
@@ -135,9 +135,9 @@ describe('annotateTypes', function() {
   });
 
   test('annotates operator nodes', function() {
-    var parsed = parseExpression('3+4');
-    var annotated = annotateTypes(parsed.ast);
-    var addNodes = [];
+    const parsed = parseExpression('3+4');
+    const annotated = annotateTypes(parsed.ast);
+    const addNodes = [];
     walkAST(annotated, function(n) {
       if (n.type === 'ADD') { addNodes.push(n); }
     });
@@ -146,16 +146,15 @@ describe('annotateTypes', function() {
   });
 
   test('returns a new tree without mutating original', function() {
-    var parsed = parseExpression('3+4');
-    var originalType = parsed.ast.children[1].attributes.type;
-    var annotated = annotateTypes(parsed.ast);
+    const parsed = parseExpression('3+4');
+    const annotated = annotateTypes(parsed.ast);
     expect(annotated).not.toBe(parsed.ast);
   });
 });
 
 describe('getSdtRules', function() {
   test('returns array of SDT rules', function() {
-    var rules = getSdtRules();
+    const rules = getSdtRules();
     expect(Array.isArray(rules)).toBe(true);
     expect(rules.length).toBeGreaterThan(0);
     rules.forEach(function(r) {
@@ -168,17 +167,17 @@ describe('getSdtRules', function() {
 
 describe('applySdtStep', function() {
   test('applies step and returns description', function() {
-    var parsed = parseExpression('3+4');
-    var result = applySdtStep(parsed.ast, 0);
+    const parsed = parseExpression('3+4');
+    const result = applySdtStep(parsed.ast, 0);
     expect(result.node).toBeTruthy();
     expect(typeof result.description).toBe('string');
   });
 
   test('evaluates all nodes in steps when called sequentially', function() {
-    var parsed = parseExpression('1+2');
-    var current = parsed.ast;
-    for (var i = 0; i < 5; i++) { // enough steps to cover all nodes
-      var next = applySdtStep(current, i);
+    const parsed = parseExpression('1+2');
+    let current = parsed.ast;
+    for (let i = 0; i < 5; i++) { // enough steps to cover all nodes
+      const next = applySdtStep(current, i);
       if (next.node) { current = next.node; }
     }
   });

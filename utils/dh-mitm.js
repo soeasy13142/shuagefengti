@@ -9,7 +9,7 @@
  * - Eve 同时计算两个共享密钥
  */
 
-const { modPow, generateKeypair, computeSharedKey } = require('./dh-core');
+const { generateKeypair, computeSharedKey } = require('./dh-core');
 
 /**
  * 生成 MITM 攻击场景

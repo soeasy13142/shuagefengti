@@ -13,8 +13,6 @@ describe('randomId', () => {
 });
 
 describe('fragment', () => {
-  const HEADER = 20;
-
   test('single fragment when datagramSize <= MTU', () => {
     const result = fragment(1000, 1500);
     expect(result.totalFragments).toBe(1);

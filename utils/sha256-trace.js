@@ -7,7 +7,7 @@
  * the dataset bounded; the final hash still matches `sha256(message)`.
  */
 
-const { sha256, _K, _H_INIT } = require('./sha256');
+const { _K, _H_INIT } = require('./sha256');
 const { utf8Encode } = require('./encoding');
 
 /* ── Padding helper (uses shared utf8Encode) ── */

@@ -103,7 +103,7 @@ function pagingTransform(addresses, pageSize, initialPageTable, algorithm, frame
     const { hit, entry } = queryPageTable(pageTable, pageNumber);
 
     let frameNumber = null;
-    let physicalAddress = null;
+    let physicalAddress;
     let evictedPage = null;
 
     if (hit && entry) {
