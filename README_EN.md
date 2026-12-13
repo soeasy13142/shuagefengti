@@ -74,13 +74,13 @@ Uses a **Light Bento / Dark Editorial** dual-theme system following system dark 
 - WeChat Mini Program native (WXML + WXSS + JS)
 - Local storage only (`wx.setStorageSync`)
 - Markdown parsing: hand-written regex (no third-party library)
-- Quality gate: ESLint + MiniProgram static audit + Jest (69 suites / 1095 tests)
+- Quality gate: ESLint + Jest (unit tests + structural contracts + 25-tool smoke, 70 suites / 1104 tests)
 
 ## Quick Start
 
 ```bash
 npm install
-npm run check   # ESLint + static audit + full test suite
+npm run check   # ESLint + full test suite (unit + structural contracts + 25-tool smoke)
 ```
 
 Open the project root in WeChat DevTools. To import questions: tap "Start Quiz" → "Import" → choose a Markdown file (see `tests/fixtures/test-questions.md` for format).
@@ -94,9 +94,9 @@ Open the project root in WeChat DevTools. To import questions: tap "Start Quiz" 
 ├── components/                  5 shared components
 ├── styles/                      Global semantic tokens & shared tool styles
 ├── utils/                       70 pure JS modules (algorithms, registry, storage, theme)
-├── tests/                       Jest unit tests + 25-tool smoke suite (69 suites / 1095 tests)
-├── scripts/                     Static audit gate, review shard generator, DevTools MCP
-└── docs/                        Architecture, design, review, and DevTools docs
+├── tests/                       Jest unit + structural contracts + 25-tool smoke (70 suites / 1104 tests)
+├── scripts/                     Local dev scripts (DevTools MCP)
+└── docs/                        Architecture, design, and DevTools docs
 ```
 
 ## Documentation
@@ -106,7 +106,6 @@ Open the project root in WeChat DevTools. To import questions: tap "Start Quiz" 
 | [AGENTS.md](AGENTS.md) | Authoritative Coding Agent guidelines (`CLAUDE.md` imports this) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Package boundaries, data flows, storage keys, adding tools |
 | [docs/DESIGN.md](docs/DESIGN.md) | Dual-theme design system (Light Bento / Dark Editorial) |
-| [docs/REVIEW.md](docs/REVIEW.md) | 3-layer code review system for 25 tools |
 | [docs/DEVTOOLS.md](docs/DEVTOOLS.md) | WeChat DevTools debugging (MCP / `wechatide-skill` / CLI) |
 | [docs/plans/](docs/plans/) | Implementation plans |
 

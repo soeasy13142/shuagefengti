@@ -7,12 +7,10 @@
 ## 常用命令
 
 ```bash
-npm run check           # 完整门禁（lint + audit + test），提交与交付前必跑
-npm test                # Jest 单元测试 + 25 工具统一烟雾测试
+npm run check           # 完整门禁（ESLint + 全量单测 + 结构契约 + 25 工具烟雾），交付前必跑
+npm test                # Jest 单元测试 + 小程序契约测试 + 25 工具统一烟雾测试
 npm run test:coverage   # 输出 utils/ 覆盖率报告
 npm run lint            # ESLint 静态检查（npm run lint:fix 自动修复）
-npm run audit           # 小程序静态审计（路由/分包/体积/require/WXML事件/定时器）
-npm run review:shards   # 6 大分片审查清单（支持 --diff <ref> / --shard <id> / --json）
 ```
 
 ## 目录与边界
@@ -22,8 +20,8 @@ npm run review:shards   # 6 大分片审查清单（支持 --diff <ref> / --shar
 - `utils/` — 纯 JS 算法与业务引擎（CommonJS，不依赖微信 API，优先纯函数与不可变数据）；工具注册表单一真源为 `utils/tool-data.js`
 - `components/` — 跨页公共组件
 - `styles/` — 全局语义 Token（`styles/tokens.wxss`，JS 真源在 `utils/theme-tokens.js`）
-- `tests/` — `tests/utils/<module>.test.js`（纯逻辑单测）+ `tests/pages/all-tools-smoke.test.js`（自动覆盖全部注册工具）
-- `scripts/` — 本地门禁与调试脚本，不进入小程序运行时
+- `tests/` — `tests/utils/`（纯逻辑单测）+ `tests/miniapp-contracts.test.js`（路由/分包/体积/require/WXML事件/定时器静态契约）+ `tests/pages/all-tools-smoke.test.js`（25 工具生命周期烟雾测试）
+- `scripts/` — 本地辅助脚本（DevTools MCP），不进入小程序运行时
 
 ## 硬性工程规范
 
@@ -32,6 +30,12 @@ npm run review:shards   # 6 大分片审查清单（支持 --diff <ref> / --shar
 3. **生命周期与资源清理**：使用 `setTimeout`/`setInterval` 的页面须在 `onUnload`（组件在 `detached`）中清理句柄。
 4. **代码风格**：使用 `const`/`let`（禁用 `var`），CommonJS 导出，私有方法加 `_` 前缀，不残留 `console.log`（允许 `console.warn`/`console.error`），遵循 `.prettierrc.json` 与 `eslint.config.js`。
 5. **纯逻辑伴随测试**：新增或修改 `utils/` 逻辑须补齐对应 Jest 单元测试；改动完成以 `npm run check` 全绿为准。
+
+## 代码审查
+
+1. **机械项交给工具**：审查前先跑 `npm run check`，跳过 ESLint 与契约/烟雾测试已覆盖的问题。
+2. **日常增量审 Diff**：直接基于 `git diff master` 审查本次改动，聚焦逻辑正确性、边界输入、高频 `setData` 性能与双主题适配。
+3. **全量巡检按域并行**：需批量审查 25 个工具时，按 `utils/tool-data.js` 中的 5 个 `category`（`network` / `os` / `crypto` / `algo` / `compiler`）+ `pages/` 核心页拆为 6 组并行交给 SubAgent，专注算法数学正确性与交互体验。
 
 ## 协作与 Git 纪律
 
@@ -45,5 +49,4 @@ npm run review:shards   # 6 大分片审查清单（支持 --diff <ref> / --shar
 
 - **新增页面/工具、改动刷题数据流或本地存储键** → [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - **改动 UI 样式、颜色 Token 或深浅主题适配** → [`docs/DESIGN.md`](docs/DESIGN.md)
-- **执行代码审查、批量巡检 25 个工具或做增量 PR Review** → [`docs/REVIEW.md`](docs/REVIEW.md)
 - **连接微信开发者工具、截图验收或排查模拟器日志** → [`docs/DEVTOOLS.md`](docs/DEVTOOLS.md)

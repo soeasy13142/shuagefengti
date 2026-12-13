@@ -76,14 +76,14 @@
 - 微信小程序原生框架（WXML + WXSS + JS）
 - 纯本地存储（`wx.setStorageSync`）
 - Markdown 解析：纯正则手写（不引第三方库，控包大小）
-- 质量门禁：ESLint + 小程序静态审计 + Jest（当前 69 suites / 1095 tests）
+- 质量门禁：ESLint + Jest（单测 + 结构契约 + 25 工具烟雾，共 70 suites / 1104 tests）
 - 详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## 4. 快速开始
 
 ```bash
 npm install
-npm run check   # ESLint + 小程序静态审计 + 全量单测
+npm run check   # ESLint + 全量测试（单测 + 结构契约 + 25 工具烟雾）
 ```
 
 然后用微信开发者工具打开项目根目录即可。
@@ -97,7 +97,6 @@ npm run check   # ESLint + 小程序静态审计 + 全量单测
 | [AGENTS.md](AGENTS.md) | Coding Agent 权威规范（`CLAUDE.md` 直接引用此文件） |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 目录边界、刷题数据流、本地存储键与新增工具路径 |
 | [docs/DESIGN.md](docs/DESIGN.md) | 双主题设计系统规范（浅色 Bento / 深色 Editorial） |
-| [docs/REVIEW.md](docs/REVIEW.md) | 25 工具三层代码审查体系（静态门禁 / 烟雾测试 / 分片 Review） |
 | [docs/DEVTOOLS.md](docs/DEVTOOLS.md) | 微信开发者工具调试（MCP / `wechatide-skill` / CLI） |
 | [docs/plans/](docs/plans/) | 实施计划归档与新增计划目录 |
 
@@ -110,9 +109,9 @@ npm run check   # ESLint + 小程序静态审计 + 全量单测
 ├── components/                  5 个公共组件
 ├── styles/                      全局语义 Token 与工具共享样式
 ├── utils/                       70 个纯 JS 模块（算法、注册表、存储、主题）
-├── tests/                       Jest 单测 + 25 工具统一烟雾测试（69 suites / 1095 tests）
-├── scripts/                     静态审计门禁、Review 分片、DevTools MCP
-└── docs/                        架构 / 设计 / 审查 / 调试文档
+├── tests/                       Jest 单测 + 结构契约 + 25 工具烟雾测试（70 suites / 1104 tests）
+├── scripts/                     本地辅助脚本（DevTools MCP）
+└── docs/                        架构 / 设计 / 调试文档与计划
 ```
 
 ## 7. 仓库说明

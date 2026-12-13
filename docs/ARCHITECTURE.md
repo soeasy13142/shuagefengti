@@ -11,8 +11,8 @@
 | `components/` | 5 个公共组件（`intro-modal` / `tool-help-panel` / `inline-collapse` / `quick-tip-bubble` / `loading-skeleton`） | 跨页复用 |
 | `utils/` | 纯 JS 业务逻辑、算法引擎、注册表与存储封装 | 纯函数 + 不可变优先；主包共享 |
 | `styles/` | 全局设计 Token（`tokens.wxss`）与工具共享样式（`tools-shared.wxss`） | 由 `app.wxss` 引入 |
-| `tests/` | Jest 单测（`tests/utils/`）与页面契约/集成测试（`tests/pages/`） | 含 `tests/__mocks__/wx.js` 微信 API mock |
-| `scripts/` | 静态审计门禁（`audit-miniapp.js`）、Review 分片（`review-shards.mjs`）、DevTools MCP（`devtools-mcp.mjs`） | 仅本地工具，不参与小程序运行时 |
+| `tests/` | Jest 单测（`tests/utils/`）、结构契约测试（`tests/miniapp-contracts.test.js`）与页面烟雾测试（`tests/pages/`） | 含 `tests/__mocks__/wx.js` 微信 API mock |
+| `scripts/` | 本地辅助脚本（`devtools-mcp.mjs`） | 仅本地工具，不参与小程序运行时 |
 
 **单一数据源**：
 - 路由清单：`app.json`
