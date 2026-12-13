@@ -1,5 +1,12 @@
 const { BPlusTree } = require('../../utils/bplus-tree');
-const { buildLayout, leafCount } = require('../../utils/bplus-node');
+const { buildLayout, isLeaf, leafCount } = require('../../utils/bplus-node');
+
+const BPLUS_HELP_ITEMS = [
+  '阶数 m 决定每个节点最多容纳 m-1 个键，超出即触发分裂',
+  '叶子分裂会保留提升键在右叶中，内部节点分裂则直接上推',
+  '查询会高亮从根节点到目标叶子的完整检索路径',
+  '范围查询 [lo, hi] 先定位起点叶子，再沿叶子双向链表顺序扫描'
+];
 
 Page({
   behaviors: [require('../../utils/nav-theme').navThemeBehavior],
@@ -13,20 +20,20 @@ Page({
     edges: [],
     leaves: [],
     canvasWidth: 600,
-    canvasHeight: 400,
+    canvasHeight: 300,
     nodeCount: 0,
     leafCount: 0,
     errorMessage: '',
     log: [],
+    bplusHelpItems: BPLUS_HELP_ITEMS,
     // ℹ︎ 介绍
     toolId: 'bplus-viz',
     showIntro: false
   },
 
-  _tree: null,
-
   onLoad: function() {
     this._tree = new BPlusTree(4);
+    this._logSeq = 0;
     this._refreshRender();
   },
 
@@ -96,20 +103,30 @@ Page({
   },
 
   _doSearch: function(key) {
+    if (this._isEmptyTree()) {
+      this.setData({ errorMessage: '当前为空树，请先插入数据' });
+      return;
+    }
     const result = this._tree.search(key);
-    this._refreshRender({ highlightKey: key, highlightType: 'search' });
+    this._refreshRender({ highlightKey: key, pathNodes: result.pathNodes || [] });
     const foundText = result.found === null ? '未找到' : '找到 key=' + result.found;
-    this._appendLog('查询 key=' + key + '：' + foundText + '。' + this._summarizeSteps(result.steps));
+    this._appendLog('查询 key=' + key + '：' + foundText);
     this.setData({ keyInput: '', errorMessage: '' });
   },
 
   _doRange: function(lo, hi) {
+    if (this._isEmptyTree()) {
+      this.setData({ errorMessage: '当前为空树，请先插入数据' });
+      return;
+    }
     const result = this._tree.rangeQuery(lo, hi);
     if (result.error) {
       this.setData({ errorMessage: result.error });
       return;
     }
-    this._refreshRender({ rangeQuery: { lo: lo, hi: hi, leaves: result.leaves } });
+    this._refreshRender({
+      rangeQuery: { lo: lo, hi: hi, leaves: result.leaves || [], pathNodes: result.pathNodes || [] }
+    });
     this._appendLog('范围查询 [' + lo + ', ' + hi + ']：' +
                     (result.result.length === 0 ? '无匹配' : '结果 ' + JSON.stringify(result.result)));
     this.setData({ loInput: '', hiInput: '', errorMessage: '' });
@@ -148,8 +165,26 @@ Page({
     return Math.floor(Math.random() * 99) + 1;
   },
 
+  _isEmptyTree: function() {
+    const root = this._tree && this._tree.root;
+    return !root || (isLeaf(root) && root.keys.length === 0);
+  },
+
   _refreshRender: function(opts) {
     opts = opts || {};
+    if (this._isEmptyTree()) {
+      this.setData({
+        levels: [],
+        edges: [],
+        leaves: [],
+        canvasWidth: 600,
+        canvasHeight: 240,
+        nodeCount: 0,
+        leafCount: 0
+      });
+      return;
+    }
+
     const layout = buildLayout(this._tree.root);
     const levels = layout.levels.map(function(level) {
       return {
@@ -165,7 +200,9 @@ Page({
         }, this)
       };
     }, this);
-    const edges = layout.edges.map(function(e) { return this._computeEdgeStyle(e); }, this);
+    const edges = layout.edges.map(function(e, idx) {
+      return this._computeEdgeStyle(e, idx);
+    }, this);
     const leaves = layout.leaves.map(function(leaf, idx) {
       return {
         id: 'lf' + idx,
@@ -173,8 +210,8 @@ Page({
         state: this._leafState(leaf, opts)
       };
     }, this);
-    const canvasWidth = Math.max(600, layout.width + 100);
-    const canvasHeight = Math.max(300, layout.height + 60);
+    const canvasWidth = Math.max(600, layout.width);
+    const canvasHeight = Math.max(260, layout.height);
     this.setData({
       levels: levels,
       edges: edges,
@@ -188,10 +225,14 @@ Page({
 
   _nodeState: function(node, opts) {
     if (opts.rangeQuery) {
-      return opts.rangeQuery.leaves.indexOf(node) >= 0 ? 'range' : '';
+      if (opts.rangeQuery.leaves.indexOf(node) >= 0) return 'range';
+      if (opts.rangeQuery.pathNodes && opts.rangeQuery.pathNodes.indexOf(node) >= 0) return 'highlight';
+      return '';
     }
-    if (opts.highlightKey !== undefined) {
-      if (!node.keys) return '';
+    if (opts.pathNodes && opts.pathNodes.indexOf(node) >= 0) {
+      return 'highlight';
+    }
+    if (opts.highlightKey !== undefined && node.keys) {
       return node.keys.indexOf(opts.highlightKey) >= 0 ? 'highlight' : '';
     }
     return '';
@@ -200,20 +241,23 @@ Page({
   _leafState: function(leaf, opts) {
     if (!opts.rangeQuery) return '';
     const leaves = opts.rangeQuery.leaves;
-    if (leaves.length === 0) return '';
-    if (leaves.length === 1) return 'start';
+    if (!leaves || leaves.length === 0) return '';
     const idx = leaves.indexOf(leaf);
+    if (idx === -1) return '';
+    if (leaves.length === 1) return 'start';
     if (idx === 0) return 'start';
     if (idx === leaves.length - 1) return 'end';
     return 'middle';
   },
 
-  _computeEdgeStyle: function(e) {
+  _computeEdgeStyle: function(e, idx) {
     const dx = e.x2 - e.x1;
     const dy = e.y2 - e.y1;
+    const length = Math.round(Math.sqrt(dx * dx + dy * dy));
     const angle = Math.atan2(dy, dx) * 180 / Math.PI;
     return {
-      lenX: Math.abs(dx),
+      id: 'e' + idx,
+      lenX: length,
       lenY: 2,
       angle: angle,
       x1: e.x1,
@@ -237,7 +281,8 @@ Page({
                now.getMinutes().toString().padStart(2, '0') + ':' +
                now.getSeconds().toString().padStart(2, '0');
     const log = this.data.log.slice();
-    log.unshift({ time: time, text: text });
+    this._logSeq = (this._logSeq || 0) + 1;
+    log.unshift({ id: 'log-' + this._logSeq, time: time, text: text });
     if (log.length > 50) log.pop();
     this.setData({ log: log });
   },
@@ -256,5 +301,5 @@ Page({
   },
   onIntroEnter: function() {
     this.setData({ showIntro: false });
-  },
+  }
 });

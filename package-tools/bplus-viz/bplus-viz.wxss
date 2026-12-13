@@ -74,7 +74,8 @@
   text-align: center;
   padding: 16rpx 0;
   border-radius: 16rpx;
-  background: #f5f0e8;
+  background: var(--surface-2);
+  border: 1rpx solid var(--hairline);
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 24rpx;
   color: var(--ink-mute);
@@ -122,7 +123,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 24rpx;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--on-accent);
   white-space: nowrap;
 }
 
@@ -135,22 +136,23 @@
 
 .quick-btn {
   padding: 12rpx 24rpx;
-  background: #f5f0e8;
+  background: var(--surface-2);
+  border: 1rpx solid var(--hairline);
   border-radius: 999rpx;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 24rpx;
-  color: #3d3d3a;
+  color: var(--ink);
 }
 
 .quick-btn:active {
-  background: var(--surface-2);
+  background: var(--hairline);
   color: var(--accent);
 }
 
 .error-text {
   display: block;
   margin-top: 12rpx;
-  color: #c64545;
+  color: var(--wrong);
   font-size: 22rpx;
 }
 
@@ -191,52 +193,56 @@
 
 .node {
   position: absolute;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 4rpx;
   padding: 12rpx;
   border-radius: 16rpx;
-  background: #faf9f5;
-  border: 2rpx solid #8a8580;
+  background: var(--surface-2);
+  border: 2rpx solid var(--hairline);
   transform: translateX(-50%);
   transition: all 0.3s ease;
 }
 
 .node.internal {
-  background: #f5ede2;
+  background: var(--cat-soft-2);
+  border-color: var(--accent);
 }
 
 .node.leaf {
-  background: #faf9f5;
+  background: var(--surface-2);
+  border-color: var(--ink-subtle);
 }
 
 .node.highlight {
-  background: #cc785c;
-  border-color: #cc785c;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .node.highlight .key-cell {
-  background: #ffffff;
-  color: #cc785c;
+  background: var(--surface);
+}
+
+.node.highlight .key-text {
+  color: var(--accent);
 }
 
 .node.range {
-  background: #5db8a6;
-  border-color: #5db8a6;
+  background: #3f9687;
+  border-color: #3f9687;
 }
 
 .node.range .key-cell {
-  background: #ffffff;
-  color: #5db8a6;
+  background: var(--surface);
 }
 
-.node.splitting {
-  background: #7bb8d4;
-  border-color: #7bb8d4;
+.node.range .key-text {
+  color: #3f9687;
 }
 
 .key-cell {
-  background: #ffffff;
+  background: var(--surface);
   border-radius: 8rpx;
   padding: 6rpx 12rpx;
   min-width: 50rpx;
@@ -247,12 +253,13 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 22rpx;
   font-weight: 500;
-  color: #141413;
+  color: var(--ink);
 }
 
 .edge {
   position: absolute;
-  background: #8a8580;
+  z-index: 1;
+  background: var(--ink-subtle);
   transform-origin: 0 50%;
   pointer-events: none;
 }
@@ -289,56 +296,56 @@
   display: flex;
   align-items: center;
   gap: 6rpx;
-  background: #faf9f5;
-  border: 2rpx solid #8a8580;
+  background: var(--surface-2);
+  border: 2rpx solid var(--ink-subtle);
   border-radius: 16rpx;
   padding: 12rpx;
   transition: all 0.3s ease;
 }
 
 .leaf.start {
-  background: #5db872;
-  border-color: #5db872;
+  background: #3f9687;
+  border-color: #3f9687;
 }
 
 .leaf.start .leaf-key {
-  background: #ffffff;
-  color: #5db872;
+  background: var(--surface);
+  color: #3f9687;
 }
 
 .leaf.end {
-  background: #e6a030;
-  border-color: #e6a030;
+  background: #c88720;
+  border-color: #c88720;
 }
 
 .leaf.end .leaf-key {
-  background: #ffffff;
-  color: #e6a030;
+  background: var(--surface);
+  color: #c88720;
 }
 
 .leaf.middle {
-  background: #7bb8d4;
-  border-color: #7bb8d4;
+  background: #4e8fb2;
+  border-color: #4e8fb2;
 }
 
 .leaf.middle .leaf-key {
-  background: #ffffff;
-  color: #7bb8d4;
+  background: var(--surface);
+  color: #4e8fb2;
 }
 
 .leaf-key {
-  background: #ffffff;
+  background: var(--surface);
   border-radius: 8rpx;
   padding: 6rpx 12rpx;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 22rpx;
   font-weight: 500;
-  color: #141413;
+  color: var(--ink);
 }
 
 .leaf-arrow {
   font-size: 28rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 /* Operation log */

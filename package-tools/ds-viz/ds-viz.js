@@ -1,11 +1,12 @@
+const navTheme = require('../../utils/nav-theme');
 
 const NODE_R = 20;
-const CANVAS_W = 600;
-const CANVAS_H = 500;
-const PAD = 50;
+const CANVAS_RPX_W = 600;
+const CANVAS_RPX_H = 500;
+const MAX_SQ_ITEMS = 12;
 
 Page({
-  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
+  behaviors: [navTheme.navThemeBehavior],
   data: {
     modes: [
       { key: 'bst', name: 'BST 树' },
@@ -16,9 +17,6 @@ Page({
     currentMode: 'bst',
 
     // BST
-    bstRoot: null,
-    bstNodes: [],
-    bstEdges: [],
     bstInput: '',
 
     // Stack & Queue
@@ -27,26 +25,19 @@ Page({
     sqInput: '',
 
     // Hash Table
-    hashTable: null,
     hashBuckets: [],
+    activeHashBucket: -1,
+    activeHashKey: '',
     hashInput: '',
     hashTableSize: 7,
 
     // Graph
-    graphData: null,
-    graphNodes: [],
-    graphEdges: [],
     graphType: 'simple',
-
-    // Drag
-    dragX: 0,
-    dragY: 0,
 
     // Control
     ready: false,
     playing: false,
     paused: false,
-    steps: [],
     stepIndex: -1,
     totalSteps: 0,
     stepDesc: '',
@@ -56,17 +47,39 @@ Page({
     showIntro: false
   },
 
-  _canvasReady: false,
-  _ctx: null,
-
   onLoad: function() {
-    if (!this._bst) { this._bst = require('../../utils/bst'); }
-    if (!this._graph) { this._graph = require('../../utils/graph'); }
-    if (!this._hashTable) { this._hashTable = require('../../utils/hash-table'); }
+    this._bst = require('../../utils/bst');
+    this._graph = require('../../utils/graph');
+    this._hashTable = require('../../utils/hash-table');
+    this._canvasReady = false;
+    this._bstRoot = null;
+    this._bstPrevRoot = null;
+    this._bstNodes = [];
+    this._bstEdges = [];
+    this._hashTableData = null;
+    this._graphData = null;
+    this._graphNodes = [];
+    this._graphEdges = [];
+    this._steps = [];
+    this._sqSeq = 0;
+    this._dragX = 0;
+    this._dragY = 0;
+
+    let winW = 375;
+    try {
+      const info = wx.getSystemInfoSync();
+      if (info && info.windowWidth) winW = info.windowWidth;
+    } catch (_e) {
+      // fallback 375px
+    }
+    const rpxToPx = winW / 750;
+    this._canvasW = Math.round(CANVAS_RPX_W * rpxToPx);
+    this._canvasH = Math.round(CANVAS_RPX_H * rpxToPx);
     this._ctx = wx.createCanvasContext('vizCanvas', this);
     this._canvasReadyTimer = setTimeout(() => {
       this._canvasReadyTimer = null;
       this._canvasReady = true;
+      this._drawCanvas();
     }, 200);
   },
 
@@ -84,15 +97,46 @@ Page({
     if (this.data.playing) return;
     const mode = e.currentTarget.dataset.mode;
     this._stopTimer();
-    this.setData({ currentMode: mode, ready: false, playing: false, paused: false, steps: [], stepIndex: -1, stepDesc: '', dragX: 0, dragY: 0 });
-    if (mode === 'hash' && !this.data.hashTable) {
-      this.setData({ hashTable: this._hashTable.createHashTable(this.data.hashTableSize) });
-    }
-    if (mode === 'graph' && !this.data.graphData) {
-      this._initGraph();
-    }
-  },
+    this._steps = [];
+    this._dragX = 0;
+    this._dragY = 0;
 
+    const patch = {
+      currentMode: mode,
+      ready: false,
+      playing: false,
+      paused: false,
+      stepIndex: -1,
+      totalSteps: 0,
+      stepDesc: '',
+      activeHashBucket: -1,
+      activeHashKey: ''
+    };
+
+    if (mode === 'hash') {
+      if (!this._hashTableData) {
+        this._hashTableData = this._hashTable.createHashTable(this.data.hashTableSize);
+      }
+      patch.hashBuckets = this._hashTableData.buckets;
+    } else if (mode === 'bst') {
+      patch.ready = this._bstNodes.length > 0;
+    } else if (mode === 'stack-queue') {
+      patch.ready = this.data.sqElements.length > 0;
+    }
+
+    this.setData(patch, () => {
+      if (mode === 'graph') {
+        if (!this._graphData) {
+          this._initGraph();
+        } else {
+          this.setData({ ready: true });
+          this._drawCanvas();
+        }
+      } else if (mode === 'bst') {
+        this._drawCanvas();
+      }
+    });
+  },
 
   /* ========== Canvas Drag ========== */
 
@@ -100,8 +144,8 @@ Page({
     const t = e.touches[0];
     this._dragStartX = t.clientX;
     this._dragStartY = t.clientY;
-    this._dragOriginX = this.data.dragX;
-    this._dragOriginY = this.data.dragY;
+    this._dragOriginX = this._dragX;
+    this._dragOriginY = this._dragY;
     this._isDragging = false;
   },
 
@@ -113,10 +157,8 @@ Page({
       this._isDragging = true;
     }
     if (this._isDragging) {
-      this.setData({
-        dragX: this._dragOriginX + dx * 2,
-        dragY: this._dragOriginY + dy * 2
-      });
+      this._dragX = this._dragOriginX + dx;
+      this._dragY = this._dragOriginY + dy;
       this._drawCanvas();
     }
   },
@@ -127,10 +169,17 @@ Page({
 
   /* ========== Canvas Drawing ========== */
 
+  _getCanvasPalette: function() {
+    const dark = navTheme.currentTheme() === 'dark';
+    return dark
+      ? { nodeBg: '#262626', nodeStroke: '#666666', nodeText: '#faf9f5', edge: '#666666' }
+      : { nodeBg: '#efe9de', nodeStroke: '#8a8580', nodeText: '#141413', edge: '#8a8580' };
+  },
+
   _drawCanvas: function() {
     if (!this._canvasReady || !this._ctx) return;
     const ctx = this._ctx;
-    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.clearRect(0, 0, this._canvasW, this._canvasH);
 
     if (this.data.currentMode === 'bst') {
       this._drawTree(ctx);
@@ -142,7 +191,7 @@ Page({
   },
 
   _computeScale: function(nodes) {
-    if (nodes.length === 0) return { scale: 1, ox: 0, oy: 0 };
+    if (!nodes || nodes.length === 0) return { scale: 1, ox: 0, oy: 0, radius: NODE_R };
     let minX = Infinity;
     let maxX = -Infinity;
     let minY = Infinity;
@@ -153,45 +202,57 @@ Page({
       if (nodes[i].y < minY) minY = nodes[i].y;
       if (nodes[i].y > maxY) maxY = nodes[i].y;
     }
-    const treeW = maxX - minX + 80;
-    const treeH = maxY - minY + 80;
-    const scale = Math.min((CANVAS_W - 2 * PAD) / treeW, (CANVAS_H - 2 * PAD) / treeH);
-    const ox = PAD + ((CANVAS_W - 2 * PAD) - treeW * scale) / 2 - minX * scale;
-    const oy = PAD + ((CANVAS_H - 2 * PAD) - treeH * scale) / 2 - minY * scale;
-    return { scale: scale, ox: ox, oy: oy };
+    const pad = Math.min(34, Math.floor(Math.min(this._canvasW, this._canvasH) * 0.14));
+    const availW = Math.max(40, this._canvasW - 2 * pad);
+    const availH = Math.max(40, this._canvasH - 2 * pad);
+    const spanX = maxX - minX;
+    const spanY = maxY - minY;
+    const scaleX = spanX > 0 ? availW / spanX : 1;
+    const scaleY = spanY > 0 ? availH / spanY : 1;
+    const scale = Math.min(1, scaleX, scaleY);
+    const ox = pad + (availW - spanX * scale) / 2 - minX * scale;
+    const oy = pad + (availH - spanY * scale) / 2 - minY * scale;
+    const radius = Math.max(12, Math.min(NODE_R, Math.round(NODE_R * Math.max(0.65, scale))));
+    return { scale: scale, ox: ox, oy: oy, radius: radius };
   },
 
   /* ========== BST Visualization ========== */
 
-  _syncBstRender: function(root) {
+  _syncBstRender: function(root, keepReady) {
     if (!root) {
-      this.setData({ bstNodes: [], bstEdges: [], ready: false });
+      this._bstNodes = [];
+      this._bstEdges = [];
+      if (!keepReady) {
+        this.setData({ ready: false });
+      }
       this._drawCanvas();
       return;
     }
     const layout = this._bst.layoutTree(root);
-    this.setData({
-      bstNodes: layout.nodes,
-      bstEdges: layout.edges,
-      ready: layout.nodes.length > 0
-    });
+    this._bstNodes = layout.nodes;
+    this._bstEdges = layout.edges;
+    this.setData({ ready: keepReady || layout.nodes.length > 0 });
     this._drawCanvas();
   },
 
   _drawTree: function(ctx) {
-    const nodes = this.data.bstNodes;
-    const edges = this.data.bstEdges;
+    const nodes = this._bstNodes;
+    const edges = this._bstEdges;
     if (nodes.length === 0) return;
 
+    const palette = this._getCanvasPalette();
     const t = this._computeScale(nodes);
-    const s = t.scale, ox = t.ox + (this.data.dragX || 0), oy = t.oy + (this.data.dragY || 0);
+    const s = t.scale;
+    const ox = t.ox + (this._dragX || 0);
+    const oy = t.oy + (this._dragY || 0);
+    const r = t.radius;
 
     for (let i = 0; i < edges.length; i++) {
       const e = edges[i];
       ctx.beginPath();
       ctx.moveTo(e.x1 * s + ox, e.y1 * s + oy);
       ctx.lineTo(e.x2 * s + ox, e.y2 * s + oy);
-      ctx.setStrokeStyle(e.state === 'highlight' ? '#cc785c' : '#8a8580');
+      ctx.setStrokeStyle(e.state === 'highlight' ? '#cc785c' : palette.edge);
       ctx.setLineWidth(e.state === 'highlight' ? 3 : 2);
       ctx.stroke();
     }
@@ -203,7 +264,7 @@ Page({
       const st = n.state || 'normal';
 
       ctx.beginPath();
-      ctx.arc(cx, cy, NODE_R, 0, 2 * Math.PI);
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
       if (st === 'comparing') {
         ctx.setFillStyle('#5db8a6');
       } else if (st === 'inserting') {
@@ -215,34 +276,34 @@ Page({
       } else if (st === 'found') {
         ctx.setFillStyle('#5db872');
       } else {
-        ctx.setFillStyle('#efe9de');
+        ctx.setFillStyle(palette.nodeBg);
       }
       ctx.fill();
-      ctx.setStrokeStyle(st === 'normal' ? '#8a8580' : 'transparent');
+      ctx.setStrokeStyle(st === 'normal' ? palette.nodeStroke : 'transparent');
       ctx.setLineWidth(2);
       ctx.stroke();
 
-      ctx.setFillStyle(st === 'normal' ? '#141413' : '#ffffff');
-      ctx.setFontSize(14);
+      ctx.setFillStyle(st === 'normal' ? palette.nodeText : '#ffffff');
+      ctx.setFontSize(Math.max(10, Math.round(r * 0.7)));
       ctx.setTextAlign('center');
       ctx.setTextBaseline('middle');
       ctx.fillText(String(n.value), cx, cy);
     }
   },
 
-  _highlightPath: function(path, state) {
-    const nodes = this.data.bstNodes.map(function(n) {
+  _highlightPathInMemory: function(path, state) {
+    const nodes = this._bstNodes.map(function(n) {
       let newState;
       if (path.indexOf(n.value) !== -1) {
         newState = state;
-      } else if (n.state !== 'visited') {
-        newState = 'normal';
+      } else if (state === 'visited' && n.state === 'visited') {
+        newState = 'visited';
       } else {
-        newState = n.state;
+        newState = 'normal';
       }
       return Object.assign({}, n, { state: newState });
     });
-    const edges = this.data.bstEdges.map(function(e) {
+    const edges = this._bstEdges.map(function(e) {
       let n1 = null;
       let n2 = null;
       for (let k = 0; k < nodes.length; k++) {
@@ -254,43 +315,49 @@ Page({
         : 'normal';
       return Object.assign({}, e, { state: newState });
     });
-    this.setData({ bstNodes: nodes, bstEdges: edges });
-    this._drawCanvas();
+    this._bstNodes = nodes;
+    this._bstEdges = edges;
   },
 
   _resetHighlights: function() {
-    const nodes = this.data.bstNodes.map(function(n) {
-      const newState = n.state !== 'visited' ? 'normal' : n.state;
-      return Object.assign({}, n, { state: newState });
+    this._bstNodes = this._bstNodes.map(function(n) {
+      return Object.assign({}, n, { state: 'normal' });
     });
-    const edges = this.data.bstEdges.map(function(e) {
+    this._bstEdges = this._bstEdges.map(function(e) {
       return Object.assign({}, e, { state: 'normal' });
     });
-    this.setData({ bstNodes: nodes, bstEdges: edges });
+    this._drawCanvas();
   },
 
-  _applyBstStep: function(step) {
-    if (step.type === 'compare' || step.type === 'found' || step.type === 'not-found') {
-      this._highlightPath(step.path || [], 'comparing');
+  _applyBstStep: function(step, skipDraw) {
+    if (step.type === 'compare' || step.type === 'not-found') {
+      this._highlightPathInMemory(step.path || [], 'comparing');
+    } else if (step.type === 'found') {
+      this._highlightPathInMemory(step.path || [], 'found');
     } else if (step.type === 'insert') {
-      if (step.treeSnapshot) {
-        this._syncBstRender(step.treeSnapshot);
+      const targetRoot = step.treeSnapshot || this._bstRoot;
+      if (targetRoot) {
+        const layout = this._bst.layoutTree(targetRoot);
+        this._bstNodes = layout.nodes;
+        this._bstEdges = layout.edges;
       }
-      this._highlightPath(step.path || [], 'inserting');
+      this._highlightPathInMemory(step.path || [], 'inserting');
     } else if (step.type === 'delete' || step.type === 'replace') {
-      this._highlightPath(step.path || [], 'deleting');
+      this._highlightPathInMemory(step.path || [], 'deleting');
     } else if (step.type === 'visit') {
-      this._highlightPath(step.path || [], 'visited');
+      this._highlightPathInMemory(step.path || [], 'visited');
     } else if (step.type === 'done') {
-      const nodes = this.data.bstNodes.map(function(n) {
-        return Object.assign({}, n, { state: 'normal' });
-      });
-      const edges = this.data.bstEdges.map(function(e) {
-        return Object.assign({}, e, { state: 'normal' });
-      });
-      this.setData({ bstNodes: nodes, bstEdges: edges });
-      this._drawCanvas();
+      const finalRoot = step.treeSnapshot !== undefined ? step.treeSnapshot : this._bstRoot;
+      if (finalRoot) {
+        const layout = this._bst.layoutTree(finalRoot);
+        this._bstNodes = layout.nodes;
+        this._bstEdges = layout.edges;
+      } else {
+        this._bstNodes = [];
+        this._bstEdges = [];
+      }
     }
+    if (!skipDraw) this._drawCanvas();
   },
 
   onBstInput: function(e) { this.setData({ bstInput: e.detail.value }); },
@@ -302,52 +369,91 @@ Page({
       return;
     }
     this._stopTimer();
-    const result = this._bst.insertNode(this.data.bstRoot, num);
-    this.setData({ bstRoot: result.root, bstInput: '' });
-    this._syncBstRender(result.root);
-    this.setData({ steps: result.steps, totalSteps: result.steps.length, stepIndex: -1, stepDesc: '插入 ' + num + '，点击 ▶ 播放', playing: false, paused: false });
+    this._bstPrevRoot = this._bstRoot;
+    const result = this._bst.insertNode(this._bstRoot, num);
+    this._bstRoot = result.root;
+    this._steps = result.steps;
+    // 先展示插入前树态（空树时展示插入后结构占位），播放时推进
+    this._syncBstRender(this._bstPrevRoot || result.root, true);
+    this.setData({
+      bstInput: '',
+      totalSteps: result.steps.length,
+      stepIndex: -1,
+      stepDesc: '插入 ' + num + '，点击 ▶ 播放',
+      playing: false,
+      paused: false,
+      ready: true
+    });
   },
 
   onBstSearch: function() {
     const num = parseInt(this.data.bstInput, 10);
     if (isNaN(num)) { wx.showToast({ title: '请输入数字', icon: 'none' }); return; }
-    if (!this.data.bstRoot) { wx.showToast({ title: '树为空', icon: 'none' }); return; }
+    if (!this._bstRoot) { wx.showToast({ title: '树为空', icon: 'none' }); return; }
     this._stopTimer();
-    const steps = this._bst.searchNode(this.data.bstRoot, num);
-    this._resetHighlights();
-    this.setData({ steps: steps, totalSteps: steps.length, stepIndex: -1, stepDesc: '查找 ' + num + '，点击 ▶ 播放', playing: false, paused: false });
+    this._bstPrevRoot = this._bstRoot;
+    const steps = this._bst.searchNode(this._bstRoot, num);
+    this._steps = steps;
+    this._syncBstRender(this._bstRoot, true);
+    this.setData({
+      totalSteps: steps.length,
+      stepIndex: -1,
+      stepDesc: '查找 ' + num + '，点击 ▶ 播放',
+      playing: false,
+      paused: false,
+      ready: true
+    });
   },
 
   onBstDelete: function() {
     const num = parseInt(this.data.bstInput, 10);
     if (isNaN(num)) { wx.showToast({ title: '请输入数字', icon: 'none' }); return; }
-    if (!this.data.bstRoot) { wx.showToast({ title: '树为空', icon: 'none' }); return; }
+    if (!this._bstRoot) { wx.showToast({ title: '树为空', icon: 'none' }); return; }
     this._stopTimer();
-    const result = this._bst.deleteNode(this.data.bstRoot, num);
-    this.setData({ bstRoot: result.root, bstInput: '' });
-    this._syncBstRender(result.root);
-    this.setData({ steps: result.steps, totalSteps: result.steps.length, stepIndex: -1, stepDesc: '删除 ' + num + '，点击 ▶ 播放', playing: false, paused: false });
+    this._bstPrevRoot = this._bstRoot;
+    const result = this._bst.deleteNode(this._bstRoot, num);
+    this._bstRoot = result.root;
+    this._steps = result.steps;
+    // 保留删除前画面，播放至 done 步切换到删除后终态
+    this._syncBstRender(this._bstPrevRoot, true);
+    this.setData({
+      bstInput: '',
+      totalSteps: result.steps.length,
+      stepIndex: -1,
+      stepDesc: '删除 ' + num + '，点击 ▶ 播放',
+      playing: false,
+      paused: false,
+      ready: result.steps.length > 0
+    });
   },
 
   onBstTraverse: function(e) {
-    if (!this.data.bstRoot) { wx.showToast({ title: '树为空', icon: 'none' }); return; }
+    if (!this._bstRoot) { wx.showToast({ title: '树为空', icon: 'none' }); return; }
     this._stopTimer();
+    this._bstPrevRoot = this._bstRoot;
     const order = e.currentTarget.dataset.order;
-    const steps = this._bst.traverseTree(this.data.bstRoot, order);
-    this._resetHighlights();
+    const steps = this._bst.traverseTree(this._bstRoot, order);
+    this._steps = steps;
+    this._syncBstRender(this._bstRoot, true);
     const names = { pre: '前序', in: '中序', post: '后序', level: '层序' };
-    this.setData({ steps: steps, totalSteps: steps.length, stepIndex: -1, stepDesc: names[order] + '遍历，点击 ▶ 播放', playing: false, paused: false });
+    this.setData({
+      totalSteps: steps.length,
+      stepIndex: -1,
+      stepDesc: names[order] + '遍历，点击 ▶ 播放',
+      playing: false,
+      paused: false,
+      ready: true
+    });
   },
 
-
-  _bstRandomNum: function() {
+  _bstRandomNum: function(root) {
     const existing = {};
     (function collect(n) {
       if (!n) return;
       existing[n.value] = true;
       collect(n.left);
       collect(n.right);
-    })(this.data.bstRoot);
+    })(root);
     let tries = 0;
     let num;
     do {
@@ -358,25 +464,28 @@ Page({
   },
 
   onBstRandom: function() {
-    const num = this._bstRandomNum();
+    const num = this._bstRandomNum(this._bstRoot);
     this.setData({ bstInput: String(num) });
     this.onBstInsert();
   },
 
   onBstRandomBatch: function() {
+    this._stopTimer();
     const count = 5;
+    let root = this._bstRoot;
     const inserted = [];
     for (let i = 0; i < count; i++) {
-      const num = this._bstRandomNum();
-      const result = this._bst.insertNode(this.data.bstRoot, num);
-      this.setData({ bstRoot: result.root });
+      const num = this._bstRandomNum(root);
+      const result = this._bst.insertNode(root, num);
+      root = result.root;
       inserted.push(num);
     }
-    this._syncBstRender(this.data.bstRoot);
-    this._stopTimer();
+    this._bstRoot = root;
+    this._bstPrevRoot = root;
+    this._steps = [];
+    this._syncBstRender(root, true);
     this.setData({
       bstInput: '',
-      steps: [],
       totalSteps: 0,
       stepIndex: -1,
       stepDesc: '批量插入 ' + inserted.join(', ') + '，共 ' + inserted.length + ' 个',
@@ -386,6 +495,18 @@ Page({
     });
   },
 
+  /* ========== Stack & Queue ========== */
+
+  _nextSqId: function() {
+    this._sqSeq = (this._sqSeq || 0) + 1;
+    return 'sq-' + this._sqSeq;
+  },
+
+  _cloneSq: function(arr) {
+    return arr.map(function(el) {
+      return { id: el.id, value: el.value, state: el.state };
+    });
+  },
 
   onSqRandom: function() {
     const num = Math.floor(Math.random() * 99) + 1;
@@ -398,20 +519,27 @@ Page({
   },
 
   onSqRandomBatch: function() {
-    const count = 5;
-    const elems = this.data.sqElements.slice();
+    const current = this._cloneSq(this.data.sqElements).map(function(el) {
+      return Object.assign({}, el, { state: 'normal' });
+    });
+    const remaining = MAX_SQ_ITEMS - current.length;
+    if (remaining <= 0) {
+      wx.showToast({ title: '最多容纳 ' + MAX_SQ_ITEMS + ' 个元素', icon: 'none' });
+      return;
+    }
+    const count = Math.min(5, remaining);
     const inserted = [];
     for (let i = 0; i < count; i++) {
       const num = Math.floor(Math.random() * 99) + 1;
-      elems.push({ value: num, state: 'normal' });
+      current.push({ id: this._nextSqId(), value: num, state: 'normal' });
       inserted.push(num);
     }
     this._stopTimer();
+    this._steps = [];
     const label = this.data.sqType === 'stack' ? 'Push' : 'Enqueue';
     this.setData({
-      sqElements: elems,
+      sqElements: current,
       sqInput: '',
-      steps: [],
       totalSteps: 0,
       stepIndex: -1,
       stepDesc: label + ' ' + inserted.join(', ') + '，共 ' + inserted.length + ' 个',
@@ -421,12 +549,20 @@ Page({
     });
   },
 
-  /* ========== Stack & Queue ========== */
-
   onSqTypeChange: function(e) {
     if (this.data.playing) return;
     this._stopTimer();
-    this.setData({ sqType: e.currentTarget.dataset.type, sqElements: [], steps: [], stepIndex: -1, stepDesc: '', ready: false, playing: false, paused: false });
+    this._steps = [];
+    this.setData({
+      sqType: e.currentTarget.dataset.type,
+      sqElements: [],
+      stepIndex: -1,
+      totalSteps: 0,
+      stepDesc: '',
+      ready: false,
+      playing: false,
+      paused: false
+    });
   },
 
   onSqInput: function(e) { this.setData({ sqInput: e.detail.value }); },
@@ -434,55 +570,122 @@ Page({
   onSqPush: function() {
     const num = parseInt(this.data.sqInput, 10);
     if (isNaN(num) || num < 1 || num > 99) { wx.showToast({ title: '请输入 1-99', icon: 'none' }); return; }
+    if (this.data.sqElements.length >= MAX_SQ_ITEMS) {
+      wx.showToast({ title: '栈已满（上限 ' + MAX_SQ_ITEMS + '）', icon: 'none' });
+      return;
+    }
     this._stopTimer();
-    const elems = this.data.sqElements.slice();
-    const steps = [];
-    elems.push({ value: num, state: 'normal' });
-    steps.push({ type: 'push', value: num, elements: JSON.parse(JSON.stringify(elems)), description: 'Push ' + num + ' 到栈顶' });
-    steps.push({ type: 'done', description: '操作完成' });
-    elems[elems.length - 1].state = 'highlight';
-    this.setData({ sqElements: elems, sqInput: '', steps: steps, totalSteps: steps.length, stepIndex: -1, stepDesc: 'Push ' + num + '，点击 ▶ 播放', ready: true, playing: false, paused: false });
+    const baseElems = this._cloneSq(this.data.sqElements).map(function(el) {
+      return Object.assign({}, el, { state: 'normal' });
+    });
+    const newEl = { id: this._nextSqId(), value: num, state: 'highlight' };
+    const afterPush = baseElems.concat([newEl]);
+    const settled = afterPush.map(function(el) { return Object.assign({}, el, { state: 'normal' }); });
+    const steps = [
+      { type: 'push', value: num, elements: afterPush, description: 'Push ' + num + ' 到栈顶' },
+      { type: 'done', elements: settled, description: '操作完成' }
+    ];
+    this._steps = steps;
+    this._sqPrevElements = baseElems;
+    this.setData({
+      sqElements: afterPush,
+      sqInput: '',
+      totalSteps: steps.length,
+      stepIndex: -1,
+      stepDesc: 'Push ' + num + '，点击 ▶ 播放',
+      ready: true,
+      playing: false,
+      paused: false
+    });
   },
 
   onSqPop: function() {
     if (this.data.sqElements.length === 0) { wx.showToast({ title: '栈为空', icon: 'none' }); return; }
     this._stopTimer();
-    const elems = this.data.sqElements.slice();
-    const steps = [];
-    const val = elems[elems.length - 1].value;
-    elems[elems.length - 1].state = 'removing';
-    steps.push({ type: 'pop', value: val, elements: JSON.parse(JSON.stringify(elems)), description: 'Pop ' + val + ' 从栈顶' });
-    elems.pop();
-    steps.push({ type: 'done', elements: JSON.parse(JSON.stringify(elems)), description: '操作完成' });
-    this.setData({ sqElements: elems, steps: steps, totalSteps: steps.length, stepIndex: -1, stepDesc: 'Pop ' + val + '，点击 ▶ 播放', ready: elems.length > 0, playing: false, paused: false });
+    const baseElems = this._cloneSq(this.data.sqElements).map(function(el) {
+      return Object.assign({}, el, { state: 'normal' });
+    });
+    const removing = this._cloneSq(baseElems);
+    const val = removing[removing.length - 1].value;
+    removing[removing.length - 1].state = 'removing';
+    const afterPop = baseElems.slice(0, -1);
+    const steps = [
+      { type: 'pop', value: val, elements: removing, description: 'Pop ' + val + ' 从栈顶' },
+      { type: 'done', elements: afterPop, description: '操作完成' }
+    ];
+    this._steps = steps;
+    this._sqPrevElements = baseElems;
+    this.setData({
+      sqElements: afterPop,
+      totalSteps: steps.length,
+      stepIndex: -1,
+      stepDesc: 'Pop ' + val + '，点击 ▶ 播放',
+      ready: true,
+      playing: false,
+      paused: false
+    });
   },
 
   onSqEnqueue: function() {
     const num = parseInt(this.data.sqInput, 10);
     if (isNaN(num) || num < 1 || num > 99) { wx.showToast({ title: '请输入 1-99', icon: 'none' }); return; }
+    if (this.data.sqElements.length >= MAX_SQ_ITEMS) {
+      wx.showToast({ title: '队列已满（上限 ' + MAX_SQ_ITEMS + '）', icon: 'none' });
+      return;
+    }
     this._stopTimer();
-    const elems = this.data.sqElements.slice();
-    const steps = [];
-    elems.push({ value: num, state: 'normal' });
-    steps.push({ type: 'enqueue', value: num, elements: JSON.parse(JSON.stringify(elems)), description: 'Enqueue ' + num + ' 到队尾' });
-    steps.push({ type: 'done', description: '操作完成' });
-    elems[elems.length - 1].state = 'highlight';
-    this.setData({ sqElements: elems, sqInput: '', steps: steps, totalSteps: steps.length, stepIndex: -1, stepDesc: 'Enqueue ' + num + '，点击 ▶ 播放', ready: true, playing: false, paused: false });
+    const baseElems = this._cloneSq(this.data.sqElements).map(function(el) {
+      return Object.assign({}, el, { state: 'normal' });
+    });
+    const newEl = { id: this._nextSqId(), value: num, state: 'highlight' };
+    const afterEnq = baseElems.concat([newEl]);
+    const settled = afterEnq.map(function(el) { return Object.assign({}, el, { state: 'normal' }); });
+    const steps = [
+      { type: 'enqueue', value: num, elements: afterEnq, description: 'Enqueue ' + num + ' 到队尾' },
+      { type: 'done', elements: settled, description: '操作完成' }
+    ];
+    this._steps = steps;
+    this._sqPrevElements = baseElems;
+    this.setData({
+      sqElements: afterEnq,
+      sqInput: '',
+      totalSteps: steps.length,
+      stepIndex: -1,
+      stepDesc: 'Enqueue ' + num + '，点击 ▶ 播放',
+      ready: true,
+      playing: false,
+      paused: false
+    });
   },
 
   onSqDequeue: function() {
     if (this.data.sqElements.length === 0) { wx.showToast({ title: '队列为空', icon: 'none' }); return; }
     this._stopTimer();
-    const elems = this.data.sqElements.slice();
-    const steps = [];
-    const val = elems[0].value;
-    elems[0].state = 'removing';
-    steps.push({ type: 'dequeue', value: val, elements: JSON.parse(JSON.stringify(elems)), description: 'Dequeue ' + val + ' 从队首' });
-    elems.shift();
-    steps.push({ type: 'done', elements: JSON.parse(JSON.stringify(elems)), description: '操作完成' });
-    this.setData({ sqElements: elems, steps: steps, totalSteps: steps.length, stepIndex: -1, stepDesc: 'Dequeue ' + val + '，点击 ▶ 播放', ready: elems.length > 0, playing: false, paused: false });
+    const baseElems = this._cloneSq(this.data.sqElements).map(function(el) {
+      return Object.assign({}, el, { state: 'normal' });
+    });
+    const removing = this._cloneSq(baseElems);
+    const val = removing[0].value;
+    removing[0].state = 'removing';
+    const afterDeq = baseElems.slice(1);
+    const steps = [
+      { type: 'dequeue', value: val, elements: removing, description: 'Dequeue ' + val + ' 从队首' },
+      { type: 'done', elements: afterDeq, description: '操作完成' }
+    ];
+    this._steps = steps;
+    this._sqPrevElements = baseElems;
+    this.setData({
+      sqElements: afterDeq,
+      totalSteps: steps.length,
+      stepIndex: -1,
+      stepDesc: 'Dequeue ' + val + '，点击 ▶ 播放',
+      ready: true,
+      playing: false,
+      paused: false
+    });
   },
 
+  /* ========== Hash Table ========== */
 
   _hashRandomKey: function() {
     const chars = 'abcdefghijklmnopqrstuvwxyz';
@@ -502,7 +705,7 @@ Page({
 
   onHashRandomBatch: function() {
     const count = 5;
-    let table = this.data.hashTable || this._hashTable.createHashTable(this.data.hashTableSize);
+    let table = this._hashTableData || this._hashTable.createHashTable(this.data.hashTableSize);
     const inserted = [];
     for (let i = 0; i < count; i++) {
       const key = this._hashRandomKey();
@@ -511,11 +714,13 @@ Page({
       inserted.push(key);
     }
     this._stopTimer();
+    this._hashTableData = table;
+    this._steps = [];
     this.setData({
-      hashTable: table,
       hashBuckets: table.buckets,
+      activeHashBucket: -1,
+      activeHashKey: '',
       hashInput: '',
-      steps: [],
       totalSteps: 0,
       stepIndex: -1,
       stepDesc: '批量插入 ' + inserted.join(', ') + '，共 ' + inserted.length + ' 个',
@@ -525,33 +730,64 @@ Page({
     });
   },
 
-  /* ========== Hash Table ========== */
-
   onHashInput: function(e) { this.setData({ hashInput: e.detail.value }); },
 
   onHashInsert: function() {
     const key = this.data.hashInput.trim();
     if (!key) { wx.showToast({ title: '请输入 key', icon: 'none' }); return; }
     this._stopTimer();
-    const table = this.data.hashTable || this._hashTable.createHashTable(this.data.hashTableSize);
+    const table = this._hashTableData || this._hashTable.createHashTable(this.data.hashTableSize);
     const result = this._hashTable.htInsert(table, key, key);
-    this.setData({ hashTable: result.table, hashBuckets: result.table.buckets, hashInput: '', steps: result.steps, totalSteps: result.steps.length, stepIndex: -1, stepDesc: '插入 "' + key + '"，点击 ▶ 播放', ready: true, playing: false, paused: false });
+    this._hashTableData = result.table;
+    this._steps = result.steps;
+    this.setData({
+      hashBuckets: result.table.buckets,
+      activeHashBucket: -1,
+      activeHashKey: '',
+      hashInput: '',
+      totalSteps: result.steps.length,
+      stepIndex: -1,
+      stepDesc: '插入 "' + key + '"，点击 ▶ 播放',
+      ready: true,
+      playing: false,
+      paused: false
+    });
   },
 
   onHashSearch: function() {
     const key = this.data.hashInput.trim();
     if (!key) { wx.showToast({ title: '请输入 key', icon: 'none' }); return; }
-    const table = this.data.hashTable;
+    const table = this._hashTableData;
     if (!table || table.count === 0) { wx.showToast({ title: '表为空', icon: 'none' }); return; }
     this._stopTimer();
     const result = this._hashTable.htSearch(table, key);
-    this.setData({ hashInput: '', steps: result.steps, totalSteps: result.steps.length, stepIndex: -1, stepDesc: '查找 "' + key + '"，点击 ▶ 播放', playing: false, paused: false });
+    this._steps = result.steps;
+    this.setData({
+      hashInput: '',
+      activeHashBucket: -1,
+      activeHashKey: '',
+      totalSteps: result.steps.length,
+      stepIndex: -1,
+      stepDesc: '查找 "' + key + '"，点击 ▶ 播放',
+      ready: true,
+      playing: false,
+      paused: false
+    });
   },
 
-  _applyHashStep: function(step) {
+  _buildHashPatch: function(step) {
+    const patch = {};
     if (step.tableSnapshot) {
-      this.setData({ hashBuckets: step.tableSnapshot.buckets });
+      patch.hashBuckets = step.tableSnapshot.buckets;
     }
+    if (step.type === 'done') {
+      patch.activeHashBucket = -1;
+      patch.activeHashKey = '';
+    } else {
+      patch.activeHashBucket = typeof step.bucketIndex === 'number' ? step.bucketIndex : -1;
+      patch.activeHashKey = step.key || '';
+    }
+    return patch;
   },
 
   /* ========== Graph ========== */
@@ -559,38 +795,70 @@ Page({
   _initGraph: function(type) {
     const t = type || this.data.graphType;
     const g = this._graph.createSampleGraph(t);
-    this.setData({ graphData: g, graphType: t, graphNodes: g.nodes, graphEdges: g.edges, ready: true });
+    this._graphData = g;
+    this._graphNodes = g.nodes;
+    this._graphEdges = g.edges;
+    this.setData({ graphType: t, ready: true });
     this._drawCanvas();
   },
 
   onGraphTypeChange: function(e) {
     if (this.data.playing) return;
     this._stopTimer();
+    this._steps = [];
     this._initGraph(e.currentTarget.dataset.type);
-    this.setData({ steps: [], stepIndex: -1, stepDesc: '', playing: false, paused: false });
+    this.setData({ stepIndex: -1, totalSteps: 0, stepDesc: '', playing: false, paused: false });
   },
 
   onGraphBfs: function() {
-    if (!this.data.graphData) return;
+    if (!this._graphData) return;
     this._stopTimer();
-    const steps = this._graph.bfs(this.data.graphData, this.data.graphData.nodes[0].id);
-    this.setData({ steps: steps, totalSteps: steps.length, stepIndex: -1, stepDesc: 'BFS 从 ' + this.data.graphData.nodes[0].id + ' 开始，点击 ▶ 播放', playing: false, paused: false });
+    const clean = this._graph.cloneGraph(this._graphData);
+    this._graphNodes = clean.nodes;
+    this._graphEdges = clean.edges;
+    this._drawCanvas();
+    const steps = this._graph.bfs(this._graphData, this._graphData.nodes[0].id);
+    this._steps = steps;
+    this.setData({
+      totalSteps: steps.length,
+      stepIndex: -1,
+      stepDesc: 'BFS 从 ' + this._graphData.nodes[0].id + ' 开始，点击 ▶ 播放',
+      ready: true,
+      playing: false,
+      paused: false
+    });
   },
 
   onGraphDfs: function() {
-    if (!this.data.graphData) return;
+    if (!this._graphData) return;
     this._stopTimer();
-    const steps = this._graph.dfs(this.data.graphData, this.data.graphData.nodes[0].id);
-    this.setData({ steps: steps, totalSteps: steps.length, stepIndex: -1, stepDesc: 'DFS 从 ' + this.data.graphData.nodes[0].id + ' 开始，点击 ▶ 播放', playing: false, paused: false });
+    const clean = this._graph.cloneGraph(this._graphData);
+    this._graphNodes = clean.nodes;
+    this._graphEdges = clean.edges;
+    this._drawCanvas();
+    const steps = this._graph.dfs(this._graphData, this._graphData.nodes[0].id);
+    this._steps = steps;
+    this.setData({
+      totalSteps: steps.length,
+      stepIndex: -1,
+      stepDesc: 'DFS 从 ' + this._graphData.nodes[0].id + ' 开始，点击 ▶ 播放',
+      ready: true,
+      playing: false,
+      paused: false
+    });
   },
 
   _drawGraphOnCanvas: function(ctx) {
-    const nodes = this.data.graphNodes;
-    const edges = this.data.graphEdges;
+    const nodes = this._graphNodes;
+    const edges = this._graphEdges;
     if (nodes.length === 0) return;
 
+    const palette = this._getCanvasPalette();
     const t = this._computeScale(nodes);
-    const s = t.scale, ox = t.ox + (this.data.dragX || 0), oy = t.oy + (this.data.dragY || 0);
+    const s = t.scale;
+    const ox = t.ox + (this._dragX || 0);
+    const oy = t.oy + (this._dragY || 0);
+    const r = t.radius;
 
     for (let i = 0; i < edges.length; i++) {
       const e = edges[i];
@@ -604,7 +872,7 @@ Page({
         ctx.beginPath();
         ctx.moveTo(n1.x * s + ox, n1.y * s + oy);
         ctx.lineTo(n2.x * s + ox, n2.y * s + oy);
-        ctx.setStrokeStyle(e.state === 'visited' ? '#7bb8d4' : '#8a8580');
+        ctx.setStrokeStyle(e.state === 'visited' ? '#7bb8d4' : palette.edge);
         ctx.setLineWidth(e.state === 'visited' ? 3 : 2);
         ctx.stroke();
       }
@@ -617,21 +885,21 @@ Page({
       const st = n.state || 'normal';
 
       ctx.beginPath();
-      ctx.arc(cx, cy, NODE_R, 0, 2 * Math.PI);
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
       if (st === 'current') {
         ctx.setFillStyle('#cc785c');
       } else if (st === 'visited') {
         ctx.setFillStyle('#7bb8d4');
       } else {
-        ctx.setFillStyle('#efe9de');
+        ctx.setFillStyle(palette.nodeBg);
       }
       ctx.fill();
-      ctx.setStrokeStyle(st === 'normal' ? '#8a8580' : 'transparent');
+      ctx.setStrokeStyle(st === 'normal' ? palette.nodeStroke : 'transparent');
       ctx.setLineWidth(2);
       ctx.stroke();
 
-      ctx.setFillStyle(st === 'normal' ? '#141413' : '#ffffff');
-      ctx.setFontSize(14);
+      ctx.setFillStyle(st === 'normal' ? palette.nodeText : '#ffffff');
+      ctx.setFontSize(Math.max(10, Math.round(r * 0.7)));
       ctx.setTextAlign('center');
       ctx.setTextBaseline('middle');
       ctx.fillText(n.id, cx, cy);
@@ -639,18 +907,8 @@ Page({
       if (n.visitOrder > 0) {
         ctx.setFillStyle('#cc785c');
         ctx.setFontSize(10);
-        ctx.fillText(String(n.visitOrder), cx, cy - NODE_R - 8);
+        ctx.fillText(String(n.visitOrder), cx, cy - r - 8);
       }
-    }
-  },
-
-  _applyGraphStep: function(step) {
-    if (step.graphSnapshot) {
-      const snap = step.graphSnapshot;
-      const nodes = snap.nodes;
-      this._computeScale(nodes);
-      this.setData({ graphNodes: snap.nodes, graphEdges: snap.edges });
-      this._drawCanvas();
     }
   },
 
@@ -663,99 +921,163 @@ Page({
   },
 
   onPlay: function() {
-    if (!this.data.ready || !this.data.steps || this.data.steps.length === 0) return;
-    if (this.data.stepIndex >= this.data.totalSteps - 1) this._resetPlayback();
+    if (!this.data.ready || !this._steps || this._steps.length === 0) return;
+    this._stopTimer();
+    if (this.data.stepIndex >= this.data.totalSteps - 1) {
+      this._resetPlaybackState();
+      this.setData({ stepIndex: -1 });
+    }
     this.setData({ playing: true, paused: false });
     this._playNext();
   },
 
   _playNext: function() {
+    this._stopTimer();
     if (!this.data.playing || this.data.paused) return;
+    const steps = this._steps || [];
     const idx = this.data.stepIndex + 1;
-    if (idx >= this.data.totalSteps) { this.setData({ playing: false }); return; }
-    const step = this.data.steps[idx];
-    this.setData({ stepIndex: idx, stepDesc: step.description || step.desc || '' });
-    this._applyStep(step);
-    if (step.type !== 'done') {
+    if (idx >= steps.length) { this.setData({ playing: false }); return; }
+    const step = steps[idx];
+    const isDone = step.type === 'done';
+    const patch = {
+      stepIndex: idx,
+      stepDesc: step.description || step.desc || '',
+      playing: !isDone
+    };
+    const mode = this.data.currentMode;
+    if (mode === 'bst') {
+      this._applyBstStep(step);
+    } else if (mode === 'stack-queue') {
+      if (step.elements) patch.sqElements = step.elements;
+    } else if (mode === 'hash') {
+      Object.assign(patch, this._buildHashPatch(step));
+    } else if (mode === 'graph') {
+      if (step.graphSnapshot) {
+        this._graphNodes = step.graphSnapshot.nodes;
+        this._graphEdges = step.graphSnapshot.edges;
+        this._drawCanvas();
+      }
+    }
+    this.setData(patch);
+    if (!isDone) {
       const delay = Math.max(50, 800 - this.data.speed * 80);
-      this._timer = setTimeout(() => { this._playNext(); }, delay);
-    } else {
-      this.setData({ playing: false });
+      this._timer = setTimeout(() => {
+        this._timer = null;
+        this._playNext();
+      }, delay);
     }
   },
 
-  _applyStep: function(step) {
-    const mode = this.data.currentMode;
-    if (mode === 'bst') this._applyBstStep(step);
-    else if (mode === 'stack-queue') this._applySqStep(step);
-    else if (mode === 'hash') this._applyHashStep(step);
-    else if (mode === 'graph') this._applyGraphStep(step);
-  },
-
-  _applySqStep: function(step) {
-    if (step.elements) this.setData({ sqElements: step.elements });
-  },
-
   onPause: function() {
-    this.setData({ paused: true, playing: false });
     this._stopTimer();
+    this.setData({ paused: true, playing: false });
   },
 
   onStepPrev: function() {
-    if (!this.data.steps || this.data.stepIndex < 0) return;
+    if (!this._steps || this.data.stepIndex <= 0) return;
     this.onPause();
     this._replayToIndex(this.data.stepIndex - 1);
   },
 
   onStepNext: function() {
-    if (!this.data.steps) return;
+    if (!this._steps || this._steps.length === 0) return;
     this.onPause();
     const idx = this.data.stepIndex + 1;
     if (idx >= this.data.totalSteps) return;
     this._replayToIndex(idx);
   },
 
-  _replayToIndex: function(targetIdx) {
-    if (targetIdx < 0 || targetIdx >= this.data.totalSteps) return;
-    this._resetPlayback();
-    for (let i = 0; i <= targetIdx; i++) {
-      this.setData({ stepIndex: i, stepDesc: this.data.steps[i].description || this.data.steps[i].desc || '' });
-      this._applyStep(this.data.steps[i]);
+  _resetPlaybackState: function() {
+    const mode = this.data.currentMode;
+    if (mode === 'bst') {
+      const baseRoot = this._bstPrevRoot !== undefined ? this._bstPrevRoot : this._bstRoot;
+      if (baseRoot) {
+        const layout = this._bst.layoutTree(baseRoot);
+        this._bstNodes = layout.nodes;
+        this._bstEdges = layout.edges;
+      } else {
+        this._bstNodes = [];
+        this._bstEdges = [];
+      }
+    } else if (mode === 'graph' && this._graphData) {
+      const clean = this._graph.cloneGraph(this._graphData);
+      this._graphNodes = clean.nodes;
+      this._graphEdges = clean.edges;
     }
   },
 
-  _resetPlayback: function() {
+  _replayToIndex: function(targetIdx) {
+    const steps = this._steps || [];
+    if (targetIdx < 0 || targetIdx >= steps.length) return;
     const mode = this.data.currentMode;
+    this._resetPlaybackState();
+
+    const patch = {
+      stepIndex: targetIdx,
+      stepDesc: steps[targetIdx].description || steps[targetIdx].desc || ''
+    };
+
     if (mode === 'bst') {
-      this._syncBstRender(this.data.bstRoot);
-    } else if (mode === 'stack-queue') {
-      this.setData({ sqElements: [] });
-    } else if (mode === 'hash') {
-      this.setData({ hashBuckets: this.data.hashTable ? this.data.hashTable.buckets : [] });
-    } else if (mode === 'graph') {
-      if (this.data.graphData) {
-        this.setData({ graphNodes: this.data.graphData.nodes, graphEdges: this.data.graphData.edges });
-        this._drawCanvas();
+      for (let i = 0; i <= targetIdx; i++) {
+        this._applyBstStep(steps[i], true);
       }
+      this._drawCanvas();
+    } else if (mode === 'stack-queue') {
+      const targetStep = steps[targetIdx];
+      if (targetStep.elements) {
+        patch.sqElements = targetStep.elements;
+      } else if (this._sqPrevElements) {
+        patch.sqElements = this._sqPrevElements;
+      }
+    } else if (mode === 'hash') {
+      Object.assign(patch, this._buildHashPatch(steps[targetIdx]));
+    } else if (mode === 'graph') {
+      const snap = steps[targetIdx].graphSnapshot;
+      if (snap) {
+        this._graphNodes = snap.nodes;
+        this._graphEdges = snap.edges;
+      }
+      this._drawCanvas();
     }
-    this.setData({ stepIndex: -1 });
+
+    this.setData(patch);
   },
 
   onReset: function() {
     this._stopTimer();
+    this._steps = [];
+    this._dragX = 0;
+    this._dragY = 0;
     const mode = this.data.currentMode;
+    const patch = {
+      stepIndex: -1,
+      totalSteps: 0,
+      stepDesc: '',
+      playing: false,
+      paused: false,
+      activeHashBucket: -1,
+      activeHashKey: ''
+    };
     if (mode === 'bst') {
-      this.setData({ bstRoot: null, bstNodes: [], bstEdges: [], ready: false });
+      this._bstRoot = null;
+      this._bstPrevRoot = null;
+      this._bstNodes = [];
+      this._bstEdges = [];
+      patch.ready = false;
       this._drawCanvas();
     } else if (mode === 'stack-queue') {
-      this.setData({ sqElements: [], ready: false });
+      this._sqPrevElements = null;
+      patch.sqElements = [];
+      patch.ready = false;
     } else if (mode === 'hash') {
       const table = this._hashTable.createHashTable(this.data.hashTableSize);
-      this.setData({ hashTable: table, hashBuckets: table.buckets, ready: false });
+      this._hashTableData = table;
+      patch.hashBuckets = table.buckets;
+      patch.ready = false;
     } else if (mode === 'graph') {
       this._initGraph();
     }
-    this.setData({ steps: [], stepIndex: -1, totalSteps: 0, stepDesc: '', playing: false, paused: false, dragX: 0, dragY: 0 });
+    this.setData(patch);
   },
 
   // ℹ︎ 介绍入口

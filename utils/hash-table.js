@@ -22,6 +22,14 @@ function createHashTable(size) {
 
 // ======================== 哈希函数 ========================
 
+function charCodeSum(key) {
+  let sum = 0;
+  for (let i = 0; i < key.length; i++) {
+    sum += key.charCodeAt(i);
+  }
+  return sum;
+}
+
 /**
  * 计算字符串 key 的哈希值
  * 使用字符编码求和取模法
@@ -30,11 +38,7 @@ function createHashTable(size) {
  * @returns {number}
  */
 function hash(key, tableSize) {
-  let sum = 0;
-  for (let i = 0; i < key.length; i++) {
-    sum += key.charCodeAt(i);
-  }
-  return sum % tableSize;
+  return charCodeSum(key) % tableSize;
 }
 
 // ======================== 辅助函数 ========================
@@ -67,7 +71,8 @@ function cloneTable(table) {
 function htInsert(table, key, value) {
   const steps = [];
   const newTable = cloneTable(table);
-  const bucketIndex = hash(key, newTable.size);
+  const sum = charCodeSum(key);
+  const bucketIndex = sum % newTable.size;
 
   // 步骤 1：计算哈希值
   steps.push({
@@ -75,7 +80,7 @@ function htInsert(table, key, value) {
     key: key,
     hashValue: bucketIndex,
     bucketIndex: bucketIndex,
-    description: 'hash("' + key + '") = ' + key.length + ' % ' + newTable.size + ' = ' + bucketIndex,
+    description: 'hash("' + key + '") = ' + sum + ' % ' + newTable.size + ' = ' + bucketIndex,
     tableSnapshot: cloneTable(newTable)
   });
 
@@ -138,7 +143,8 @@ function htInsert(table, key, value) {
  */
 function htSearch(table, key) {
   const steps = [];
-  const bucketIndex = hash(key, table.size);
+  const sum = charCodeSum(key);
+  const bucketIndex = sum % table.size;
 
   // 步骤 1：计算哈希值
   steps.push({
@@ -146,7 +152,7 @@ function htSearch(table, key) {
     key: key,
     hashValue: bucketIndex,
     bucketIndex: bucketIndex,
-    description: 'hash("' + key + '") = ' + key.length + ' % ' + table.size + ' = ' + bucketIndex,
+    description: 'hash("' + key + '") = ' + sum + ' % ' + table.size + ' = ' + bucketIndex,
     tableSnapshot: cloneTable(table)
   });
 

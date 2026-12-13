@@ -128,4 +128,18 @@ describe('buildLayout', () => {
     expect(layout.width).toBeGreaterThan(0);
     expect(layout.height).toBeGreaterThan(0);
   });
+
+  test('buildLayout dynamically spaces multi-key leaves without mutating tree nodes', () => {
+    const l1 = createLeafNode([1, 2, 3]);
+    const l2 = createLeafNode([4, 5, 6]);
+    const root = createInternalNode([4], [l1, l2]);
+    const layout = buildLayout(root);
+    const leafNodes = layout.levels[1].nodes;
+    // Both nodes have 3 keys (~254rpx wide), so centers must be >= 250rpx apart and left margin > 100
+    expect(leafNodes[0].x).toBeGreaterThan(100);
+    expect(leafNodes[1].x - leafNodes[0].x).toBeGreaterThan(250);
+    // Live tree nodes are not mutated with _layoutX/_layoutY
+    expect(l1._layoutX).toBeUndefined();
+    expect(root._layoutX).toBeUndefined();
+  });
 });

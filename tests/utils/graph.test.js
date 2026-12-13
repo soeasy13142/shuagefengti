@@ -76,6 +76,21 @@ describe('bfs', () => {
     expect(visited.length).toBe(1);
     expect(visited[0].node).toBe('A');
   });
+
+  test('BFS 每个节点仅入队一次且快照保留各自的 visitOrder', () => {
+    const g = createSampleGraph('simple');
+    const steps = bfs(g, 'A');
+    // 队列中不应出现重复节点
+    steps.forEach(function(s) {
+      if (s.queue) {
+        const unique = new Set(s.queue);
+        expect(unique.size).toBe(s.queue.length);
+      }
+    });
+    const doneStep = steps[steps.length - 1];
+    const orders = doneStep.graphSnapshot.nodes.map(function(n) { return n.visitOrder; }).sort((a, b) => a - b);
+    expect(orders).toEqual([1, 2, 3, 4, 5]);
+  });
 });
 
 describe('dfs', () => {

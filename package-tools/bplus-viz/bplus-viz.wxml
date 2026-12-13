@@ -23,7 +23,7 @@
       <view class="slider-row">
         <text class="slider-label">阶数 m</text>
         <slider class="m-slider" min="4" max="32" step="1" value="{{m}}"
-                activeColor="#cc785c" backgroundColor="#e6dfd8" block-size="20"
+                activeColor="#cc785c" backgroundColor="rgba(128,128,128,0.25)" block-size="20"
                 bindchange="onMChange" />
         <text class="slider-value">{{m}}</text>
       </view>
@@ -88,6 +88,8 @@
       <view class="tree-scroll">
         <view class="tree-canvas" style="width: {{canvasWidth}}rpx; height: {{canvasHeight}}rpx;">
           <view wx:if="{{levels.length > 0}}">
+            <view wx:for="{{edges}}" wx:key="id" wx:for-item="e" class="edge"
+                  style="left: {{e.x1}}rpx; top: {{e.y1}}rpx; width: {{e.lenX}}rpx; height: {{e.lenY}}rpx; transform: rotate({{e.angle}}deg);"></view>
             <view wx:for="{{levels}}" wx:key="y" wx:for-item="level" class="level-row" style="top: {{level.y}}rpx;">
               <view wx:for="{{level.nodes}}" wx:key="id" wx:for-item="n"
                     class="node {{n.type}} {{n.state}}"
@@ -97,8 +99,6 @@
                 </view>
               </view>
             </view>
-            <view wx:for="{{edges}}" wx:key="*this" wx:for-item="e" class="edge"
-                  style="left: {{e.x1}}rpx; top: {{e.y1}}rpx; width: {{e.lenX}}rpx; height: {{e.lenY}}rpx; transform: rotate({{e.angle}}deg);"></view>
           </view>
           <view wx:if="{{levels.length === 0}}" class="empty-text">
             <text>空树 — 输入 key 后点击「插入」</text>
@@ -128,7 +128,7 @@
     <view class="log-band" wx:if="{{log.length > 0}}">
       <text class="band-label">操作日志</text>
       <view class="log-list">
-        <view wx:for="{{log}}" wx:key="time" wx:for-item="entry" class="log-entry">
+        <view wx:for="{{log}}" wx:key="id" wx:for-item="entry" class="log-entry">
           <text class="log-time">{{entry.time}}</text>
           <text class="log-text">{{entry.text}}</text>
         </view>

@@ -114,5 +114,26 @@ describe('排序步骤生成器', () => {
         expect(step.indices.length).toBe(2);
       });
     });
+
+    test('选择排序比较次数严格等于 n(n-1)/2，且轮次提示使用 info 类型', () => {
+      const steps = selectionSort([5, 3, 8, 1, 9]);
+      const compares = steps.filter(s => s.type === 'compare');
+      const infos = steps.filter(s => s.type === 'info');
+      expect(compares.length).toBe(10);
+      expect(infos.length).toBe(4);
+    });
+
+    test('冒泡排序对已排序数组只比较 n-1 次且不重复标记索引 0', () => {
+      const steps = bubbleSort([1, 2, 3, 4, 5]);
+      expect(steps.filter(s => s.type === 'compare').length).toBe(4);
+      const zeroSorted = steps.filter(s => s.type === 'sorted' && s.indices.includes(0));
+      expect(zeroSorted.length).toBe(1);
+    });
+
+    test('空数组安全返回 done 不含无效索引', () => {
+      expect(selectionSort([])).toEqual([{ type: 'done', indices: [], desc: '选择排序完成！共 0 步' }]);
+      expect(bubbleSort([])).toEqual([{ type: 'done', indices: [], desc: '冒泡排序完成！共 0 步' }]);
+      expect(quickSort([])[0].type).toBe('done');
+    });
   });
 });

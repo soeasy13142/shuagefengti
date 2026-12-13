@@ -7,7 +7,12 @@
  */
 
 const NODE_H_GAP = 90;
-const NODE_V_GAP = 100;
+const NODE_V_GAP = 120;
+const NODE_HEIGHT = 64;
+const KEY_CELL_W = 74;
+const NODE_PAD_W = 32;
+const SIBLING_GAP = 32;
+const CANVAS_PAD_X = 40;
 
 function createLeafNode(keys, next, prev) {
   keys = keys || [];
@@ -52,9 +57,13 @@ function leafCount(root) {
   return count;
 }
 
+function _estimateNodeWidth(node) {
+  const count = Math.max(1, (node && node.keys) ? node.keys.length : 1);
+  return Math.max(NODE_H_GAP, count * KEY_CELL_W + NODE_PAD_W);
+}
+
 /**
- * Compute positions of all nodes for WXML rendering.
- * Algorithm: assign x to leaves (in next-pointer order), then internal x = mean of children x.
+ * Compute positions of all nodes for WXML rendering without mutating live tree nodes.
  * @param {object|null} root
  * @returns {{ levels, edges, leaves, width, height }}
  */
@@ -64,8 +73,9 @@ function buildLayout(root) {
   const levels = [];
   const edges = [];
   const leaves = [];
+  const coords = new Map();
 
-  // Pass 1: collect leaves in left-to-right order via in-order tree traversal
+  // Pass 1: collect leaves left-to-right via in-order traversal
   function collectLeavesInOrder(node) {
     if (isLeaf(node)) {
       leaves.push(node);
@@ -79,13 +89,17 @@ function buildLayout(root) {
   }
   collectLeavesInOrder(root);
 
-  // assign x to leaves
-  leaves.forEach(function(leaf, idx) {
-    leaf._layoutX = idx * NODE_H_GAP;
-    leaf._layoutY = (depthOf(root, leaf)) * NODE_V_GAP;
+  // Assign non-overlapping x centers to leaves using actual estimated widths
+  let cursorX = CANVAS_PAD_X;
+  leaves.forEach(function(leaf) {
+    const w = _estimateNodeWidth(leaf);
+    const centerX = cursorX + w / 2;
+    const y = depthOf(root, leaf) * NODE_V_GAP;
+    coords.set(leaf, { x: centerX, y: y, w: w });
+    cursorX += w + SIBLING_GAP;
   });
 
-  // assign x to internals: mean of children x, y = children y - NODE_V_GAP
+  // Assign x to internal nodes: center over children, y = child y - NODE_V_GAP
   function assignInternalX(node) {
     if (isLeaf(node)) return;
     for (let i = 0; i < node.children.length; i++) {
@@ -93,19 +107,25 @@ function buildLayout(root) {
     }
     let sum = 0;
     for (let i = 0; i < node.children.length; i++) {
-      sum += node.children[i]._layoutX;
+      sum += coords.get(node.children[i]).x;
     }
-    node._layoutX = sum / node.children.length;
-    node._layoutY = node.children[0]._layoutY - NODE_V_GAP;
+    const firstChildCoord = coords.get(node.children[0]);
+    const w = _estimateNodeWidth(node);
+    coords.set(node, {
+      x: sum / node.children.length,
+      y: firstChildCoord.y - NODE_V_GAP,
+      w: w
+    });
   }
   assignInternalX(root);
 
-  // Pass 2: cluster by y coordinate into levels
+  // Pass 2: cluster by y into levels and prevent internal-node overlap on same level
   const byY = new Map();
   function collect(node) {
     if (!node) return;
-    if (!byY.has(node._layoutY)) byY.set(node._layoutY, []);
-    byY.get(node._layoutY).push(node);
+    const c = coords.get(node);
+    if (!byY.has(c.y)) byY.set(c.y, []);
+    byY.get(c.y).push(node);
     if (isInternal(node)) {
       for (let i = 0; i < node.children.length; i++) collect(node.children[i]);
     }
@@ -114,52 +134,59 @@ function buildLayout(root) {
 
   const sortedYs = Array.from(byY.keys()).sort(function(a, b) { return a - b; });
   let nodeIdCounter = 0;
+  let maxRight = 0;
+  let maxY = 0;
+
   sortedYs.forEach(function(y) {
-    const nodes = byY.get(y).slice().sort(function(a, b) { return a._layoutX - b._layoutX; });
-    const level = { y: y, nodes: nodes.map(function(n) {
+    const nodesAtLevel = byY.get(y).slice().sort(function(a, b) {
+      return coords.get(a).x - coords.get(b).x;
+    });
+    // Ensure sibling nodes on the same level do not overlap
+    for (let i = 1; i < nodesAtLevel.length; i++) {
+      const prev = coords.get(nodesAtLevel[i - 1]);
+      const curr = coords.get(nodesAtLevel[i]);
+      const minCenter = prev.x + prev.w / 2 + SIBLING_GAP + curr.w / 2;
+      if (curr.x < minCenter) {
+        curr.x = minCenter;
+      }
+    }
+    const levelNodes = nodesAtLevel.map(function(n) {
+      const c = coords.get(n);
+      if (c.x + c.w / 2 > maxRight) maxRight = c.x + c.w / 2;
+      if (c.y > maxY) maxY = c.y;
       return {
         id: 'n' + (nodeIdCounter++),
         keys: n.keys.slice(),
-        x: n._layoutX,
+        x: Math.round(c.x),
         type: n.type,
         ref: n
       };
-    }) };
-    levels.push(level);
+    });
+    levels.push({ y: y, nodes: levelNodes });
   });
 
-  // compute edges: one per internal->child connection
+  // Pass 3: compute edges from parent bottom center to child top center
   function buildEdges(node) {
     if (!isInternal(node)) return;
-    const parentLevel = levels.find(function(lvl) { return lvl.nodes.some(function(n) { return n.ref === node; }); });
-    if (!parentLevel) return;
-    const parentNode = parentLevel.nodes.find(function(n) { return n.ref === node; });
+    const pCoord = coords.get(node);
     for (let i = 0; i < node.children.length; i++) {
       const child = node.children[i];
-      const childLevel = levels.find(function(lvl) { return lvl.nodes.some(function(n) { return n.ref === child; }); });
-      if (!childLevel) continue;
-      const childNode = childLevel.nodes.find(function(n) { return n.ref === child; });
-      edges.push({
-        x1: parentNode.x, y1: parentNode.ref._layoutY,
-        x2: childNode.x, y2: childNode.ref._layoutY
-      });
+      const cCoord = coords.get(child);
+      if (pCoord && cCoord) {
+        edges.push({
+          x1: Math.round(pCoord.x),
+          y1: Math.round(pCoord.y + NODE_HEIGHT),
+          x2: Math.round(cCoord.x),
+          y2: Math.round(cCoord.y)
+        });
+      }
       buildEdges(child);
     }
   }
   buildEdges(root);
 
-  // compute width/height
-  let minX = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (let i = 0; i < levels.length; i++) {
-    for (let j = 0; j < levels[i].nodes.length; j++) {
-      const n = levels[i].nodes[j];
-      if (n.x < minX) minX = n.x;
-      if (n.x > maxX) maxX = n.x;
-    }
-    if (levels[i].y > maxY) maxY = levels[i].y;
-  }
-  const width = levels.length > 0 ? maxX - minX + NODE_H_GAP : 0;
-  const height = levels.length > 0 ? maxY + NODE_V_GAP : 0;
+  const width = levels.length > 0 ? Math.round(maxRight + CANVAS_PAD_X) : 0;
+  const height = levels.length > 0 ? Math.round(maxY + NODE_HEIGHT + 40) : 0;
 
   return { levels: levels, edges: edges, leaves: leaves, width: width, height: height };
 }
