@@ -1,11 +1,11 @@
 const { resolveSteps, validateDomain } = require('../../utils/dns-resolver');
-const { LRUCache, DEFAULT_TTL } = require('../../utils/dns-cache');
+const { LRUCache } = require('../../utils/dns-cache');
 const { DNS_AUTHORITATIVE_SERVERS } = require('../../utils/dns-data');
 
 const SCENARIOS = ['首次查询', '再次查询命中缓存', 'CNAME 链'];
 
 Page({
-  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     domain: 'example.com',
     scenarios: SCENARIOS,
@@ -104,7 +104,7 @@ Page({
   },
 
   onPrevStep() {
-    const { currentStep, steps } = this.data;
+    const { currentStep } = this.data;
     if (currentStep > 0) {
       this._renderStep(currentStep - 1);
     }

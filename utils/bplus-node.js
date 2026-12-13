@@ -114,7 +114,7 @@ function buildLayout(root) {
 
   const sortedYs = Array.from(byY.keys()).sort(function(a, b) { return a - b; });
   let nodeIdCounter = 0;
-  sortedYs.forEach(function(y, levelIdx) {
+  sortedYs.forEach(function(y) {
     const nodes = byY.get(y).slice().sort(function(a, b) { return a._layoutX - b._layoutX; });
     const level = { y: y, nodes: nodes.map(function(n) {
       return {

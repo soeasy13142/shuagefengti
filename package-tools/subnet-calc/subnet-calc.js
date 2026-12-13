@@ -6,7 +6,7 @@ const IP_BIT_COUNT = 32;
 const BITS_PER_OCTET = 8;
 
 Page({
-  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     // IP 四段输入
     ip0: '192',
@@ -46,6 +46,13 @@ Page({
 
   onLoad() {
     this.calculate();
+  },
+
+  onUnload() {
+    if (this._andTimer) {
+      clearTimeout(this._andTimer);
+      this._andTimer = null;
+    }
   },
 
   // IP 段输入

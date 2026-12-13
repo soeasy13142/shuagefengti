@@ -1,4 +1,3 @@
-const { sha256 } = require('../../utils/sha256');
 const { trace } = require('../../utils/sha256-trace');
 const { flipFirstBit, avalancheReport } = require('../../utils/sha256-avalanche');
 
@@ -7,7 +6,7 @@ const SPEED_DELAY_MS = [1600, 800, 400];
 const MAX_INPUT_BYTES = 100 * 1024;  // 100 KB hard cap
 
 Page({
-  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     message: 'The quick brown fox jumps over the lazy dog',
     byteLength: 0,
@@ -76,7 +75,7 @@ Page({
     this._rounds = result.rounds;
 
     // Avalanche comparison: flip 1 bit of input
-    let avalanche = {};
+    let avalanche;
     try {
       const flipped = flipFirstBit(message, 'utf-8');
       const report = avalancheReport(message, flipped.flippedStr, 'utf-8');

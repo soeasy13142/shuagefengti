@@ -21,14 +21,14 @@ describe('tool-registry', () => {
     });
 
     test('TOOLS 中所有 id 唯一', () => {
-      let ids = TOOLS.map(function(t) { return t.id; });
-      let unique = ids.filter(function(v, i, a) { return a.indexOf(v) === i; });
+      const ids = TOOLS.map(function(t) { return t.id; });
+      const unique = ids.filter(function(v, i, a) { return a.indexOf(v) === i; });
       expect(ids.length).toBe(unique.length);
     });
 
     test('TOOL_CATEGORIES 按 order 排序无重复', () => {
-      let orders = TOOL_CATEGORIES.map(function(c) { return c.order; });
-      let unique = orders.filter(function(v, i, a) { return a.indexOf(v) === i; });
+      const orders = TOOL_CATEGORIES.map(function(c) { return c.order; });
+      const unique = orders.filter(function(v, i, a) { return a.indexOf(v) === i; });
       expect(orders.length).toBe(unique.length);
     });
   });
@@ -49,16 +49,16 @@ describe('tool-registry', () => {
 
   describe('getAvailableTools', () => {
     test('只返回 available: true 的工具', () => {
-      let result = getAvailableTools();
+      const result = getAvailableTools();
       result.forEach(function(tool) {
         expect(tool.available).toBe(true);
       });
     });
 
     test('返回当前已实现的 25 个工具', () => {
-      let result = getAvailableTools();
+      const result = getAvailableTools();
       expect(result.length).toBe(25);
-      let ids = result.map(function(t) { return t.id; });
+      const ids = result.map(function(t) { return t.id; });
       expect(ids).toContain('subnet-calc');
       expect(ids).toContain('tcp-viz');
       expect(ids).toContain('tls-viz');
@@ -88,7 +88,7 @@ describe('tool-registry', () => {
 
   describe('getToolsByCategory', () => {
     test('返回指定分类下的所有工具，按 order 排序', () => {
-      let result = getToolsByCategory('network');
+      const result = getToolsByCategory('network');
       expect(result.length).toBeGreaterThan(0);
       result.forEach(function(tool) {
         expect(tool.category).toBe('network');
@@ -99,20 +99,20 @@ describe('tool-registry', () => {
     });
 
     test('返回不存在的分类时返回空数组', () => {
-      let result = getToolsByCategory('nonexistent');
+      const result = getToolsByCategory('nonexistent');
       expect(result).toEqual([]);
     });
 
     test('network 分类包含子网计算器和 TCP 动画机', () => {
-      let result = getToolsByCategory('network');
-      let ids = result.map(function(t) { return t.id; });
+      const result = getToolsByCategory('network');
+      const ids = result.map(function(t) { return t.id; });
       expect(ids).toContain('subnet-calc');
       expect(ids).toContain('tcp-viz');
     });
 
     test('algo 分类包含排序可视化和数据结构可视化', () => {
-      let result = getToolsByCategory('algo');
-      let ids = result.map(function(t) { return t.id; });
+      const result = getToolsByCategory('algo');
+      const ids = result.map(function(t) { return t.id; });
       expect(ids).toContain('sort-viz');
       expect(ids).toContain('ds-viz');
     });
@@ -120,9 +120,9 @@ describe('tool-registry', () => {
 
   describe('getActiveCategories', () => {
     test('只返回有已实现工具的分类', () => {
-      let result = getActiveCategories();
+      const result = getActiveCategories();
       result.forEach(function(cat) {
-        let hasAvailable = TOOLS.some(function(t) {
+        const hasAvailable = TOOLS.some(function(t) {
           return t.category === cat.id && t.available;
         });
         expect(hasAvailable).toBe(true);
@@ -130,8 +130,8 @@ describe('tool-registry', () => {
     });
 
     test('当前包含 network、os、crypto、algo、compiler 五个分类', () => {
-      let result = getActiveCategories();
-      let ids = result.map(function(c) { return c.id; });
+      const result = getActiveCategories();
+      const ids = result.map(function(c) { return c.id; });
       expect(ids).toContain('network');
       expect(ids).toContain('os');
       expect(ids).toContain('crypto');
@@ -140,14 +140,14 @@ describe('tool-registry', () => {
     });
 
     test('不包含没有已实现工具的分类', () => {
-      let result = getActiveCategories();
-      let ids = result.map(function(c) { return c.id; });
+      const result = getActiveCategories();
+      const ids = result.map(function(c) { return c.id; });
       // all categories have at least one available tool now
       expect(ids.length).toBe(5);
     });
 
     test('结果按 order 排序', () => {
-      let result = getActiveCategories();
+      const result = getActiveCategories();
       for (let i = 1; i < result.length; i++) {
         expect(result[i].order).toBeGreaterThanOrEqual(result[i - 1].order);
       }
@@ -156,7 +156,7 @@ describe('tool-registry', () => {
 
   describe('getFeaturedToolsByCategory', () => {
     test('返回指定分类的 featured + available 工具', () => {
-      let result = getFeaturedToolsByCategory('network', 10);
+      const result = getFeaturedToolsByCategory('network', 10);
       result.forEach(function(tool) {
         expect(tool.category).toBe('network');
         expect(tool.available).toBe(true);
@@ -165,17 +165,17 @@ describe('tool-registry', () => {
     });
 
     test('返回数量不超过 maxCount', () => {
-      let result = getFeaturedToolsByCategory('network', 1);
+      const result = getFeaturedToolsByCategory('network', 1);
       expect(result.length).toBeLessThanOrEqual(1);
     });
 
     test('maxCount 为 0 时返回空数组', () => {
-      let result = getFeaturedToolsByCategory('network', 0);
+      const result = getFeaturedToolsByCategory('network', 0);
       expect(result).toEqual([]);
     });
 
     test('不存在的分类返回空数组', () => {
-      let result = getFeaturedToolsByCategory('nonexistent', 10);
+      const result = getFeaturedToolsByCategory('nonexistent', 10);
       expect(result).toEqual([]);
     });
   });
@@ -250,7 +250,7 @@ describe('tool-registry', () => {
 
   describe('「单词记忆」已移除', () => {
     test('TOOLS 中不包含单词记忆', () => {
-      let ids = TOOLS.map(function(t) { return t.id; });
+      const ids = TOOLS.map(function(t) { return t.id; });
       expect(ids).not.toContain('vocab');
       expect(ids).not.toContain('word-memory');
     });

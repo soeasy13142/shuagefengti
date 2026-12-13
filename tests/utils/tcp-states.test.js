@@ -4,7 +4,6 @@
 
 const {
   TCP_STATES,
-  TCP_FLAGS,
   getHandshakeSteps,
   getTeardownSteps,
   getFullConnectionSteps,

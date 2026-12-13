@@ -34,9 +34,16 @@ Page({
   },
 
   onReady() {
-    setTimeout(() => {
+    this._readyTimer = setTimeout(() => {
+      this._readyTimer = null;
       this.setData({ show: true });
     }, 100);
+  },
+
+  onUnload() {
+    if (this._readyTimer) { clearTimeout(this._readyTimer); this._readyTimer = null; }
+    if (this._loadingTimer) { clearTimeout(this._loadingTimer); this._loadingTimer = null; }
+    if (this._heroTimer) { clearTimeout(this._heroTimer); this._heroTimer = null; }
   },
 
   loadTools() {
@@ -136,10 +143,11 @@ Page({
   _navigateWithLoading: function(url, showLoading) {
     if (this._navigating) return;
     this._navigating = true;
-    var that = this;
-    var loadingTimer = null;
+    const that = this;
+    if (this._loadingTimer) { clearTimeout(this._loadingTimer); this._loadingTimer = null; }
     if (showLoading) {
-      loadingTimer = setTimeout(function() {
+      this._loadingTimer = setTimeout(function() {
+        that._loadingTimer = null;
         wx.showLoading({ title: '加载中...', mask: true });
         that.setData({ showLoading: true });
       }, 300);
@@ -148,7 +156,7 @@ Page({
     wx.navigateTo({
       url: url,
       complete: function() {
-        if (loadingTimer) clearTimeout(loadingTimer);
+        if (that._loadingTimer) { clearTimeout(that._loadingTimer); that._loadingTimer = null; }
         wx.hideLoading();
         that._navigating = false;
       }
@@ -206,7 +214,9 @@ Page({
   },
 
   onHeroTap() {
-    setTimeout(() => {
+    if (this._heroTimer) clearTimeout(this._heroTimer);
+    this._heroTimer = setTimeout(() => {
+      this._heroTimer = null;
       wx.navigateTo({ url: '/pages/quiz-list/quiz-list' });
     }, 350);
   },

@@ -1,7 +1,6 @@
 const {
   generateConfig,
-  validateInputs,
-  CIPHER_PROFILES
+  validateInputs
 } = require('../../utils/nginx-generator');
 
 describe('generateConfig', () => {

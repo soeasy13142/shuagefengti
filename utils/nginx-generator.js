@@ -234,7 +234,7 @@ function _redirectBlock(inputs) {
  * @param {object} inputs
  * @returns {string}
  */
-function _catchAllBlock(inputs) {
+function _catchAllBlock(_inputs) {
   const lines = [];
   // HTTP catch-all
   lines.push('server {');
@@ -281,7 +281,7 @@ function _validateServerName(inputs) {
     return [{ field: 'serverName', message: '请输入域名' }];
   }
   const cleaned = _cleanServerName(inputs.serverName);
-  if (!cleaned || /[\/:?#]/.test(cleaned)) {
+  if (!cleaned || /[/:?#]/.test(cleaned)) {
     return [{ field: 'serverName', message: '域名格式无效' }];
   }
   const labels = cleaned.split('.');

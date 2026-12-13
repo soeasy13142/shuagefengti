@@ -38,7 +38,7 @@ Page({
   onLoad(options) {
     if (!options || !options.recordId) {
       wx.showToast({ title: '记录参数缺失', icon: 'none' });
-      setTimeout(() => wx.navigateBack(), 1500);
+      this._navBackTimer = setTimeout(() => wx.navigateBack(), 1500);
       return;
     }
 
@@ -67,6 +67,13 @@ Page({
       console.error('[record-detail] load failed', e);
       this.setData({ loading: false });
     });
+  },
+
+  onUnload() {
+    if (this._navBackTimer) {
+      clearTimeout(this._navBackTimer);
+      this._navBackTimer = null;
+    }
   },
 
   goNext() {

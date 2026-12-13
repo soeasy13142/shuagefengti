@@ -5,7 +5,7 @@
  * All operations are pure functions returning new state copies.
  */
 
-const { sBox, xtime, gfMul } = require('./aes-core');
+const { sBox, gfMul } = require('./aes-core');
 const { getRoundKey } = require('./aes-key-expansion');
 
 const AES_ROWS = 4;

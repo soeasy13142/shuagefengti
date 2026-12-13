@@ -24,9 +24,7 @@
 
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
-import { readFileSync, existsSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 
 const _require = createRequire(import.meta.url);
@@ -60,10 +58,6 @@ function jsonRpcError(id, code, message) {
 
 function jsonRpcResult(id, result) {
   return JSON.stringify({ jsonrpc: '2.0', id, result });
-}
-
-function jsonRpcNotification(method, params) {
-  return JSON.stringify({ jsonrpc: '2.0', method, params });
 }
 
 // ──────────────────────────────────────────────

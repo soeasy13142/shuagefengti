@@ -6,14 +6,14 @@ beforeEach(function() {
 
 describe('tokenize', function() {
   test('tokenizes simple number', function() {
-    var tokens = tokenize('42');
+    const tokens = tokenize('42');
     expect(tokens).toHaveLength(1);
     expect(tokens[0].type).toBe('NUM');
     expect(tokens[0].lexeme).toBe('42');
   });
 
   test('tokenizes addition and subtraction', function() {
-    var tokens = tokenize('1+2-3');
+    const tokens = tokenize('1+2-3');
     expect(tokens).toHaveLength(5);
     expect(tokens[0].type).toBe('NUM'); expect(tokens[0].lexeme).toBe('1');
     expect(tokens[1].type).toBe('ADD'); expect(tokens[1].lexeme).toBe('+');
@@ -23,28 +23,28 @@ describe('tokenize', function() {
   });
 
   test('tokenizes multiplication and division', function() {
-    var tokens = tokenize('3*4/2');
+    const tokens = tokenize('3*4/2');
     expect(tokens).toHaveLength(5);
     expect(tokens[1].type).toBe('MUL');
     expect(tokens[3].type).toBe('DIV');
   });
 
   test('tokenizes parentheses', function() {
-    var tokens = tokenize('(1+2)*3');
+    const tokens = tokenize('(1+2)*3');
     expect(tokens).toHaveLength(7);
     expect(tokens[0].type).toBe('LPAREN');
     expect(tokens[4].type).toBe('RPAREN');
   });
 
   test('tokenizes identifiers', function() {
-    var tokens = tokenize('x + y');
+    const tokens = tokenize('x + y');
     expect(tokens).toHaveLength(3);
     expect(tokens[0].type).toBe('ID'); expect(tokens[0].lexeme).toBe('x');
     expect(tokens[2].type).toBe('ID'); expect(tokens[2].lexeme).toBe('y');
   });
 
   test('skips whitespace', function() {
-    var tokens = tokenize('  3  +  4  ');
+    const tokens = tokenize('  3  +  4  ');
     expect(tokens).toHaveLength(3);
     expect(tokens[0].lexeme).toBe('3');
   });
@@ -56,14 +56,14 @@ describe('tokenize', function() {
 
 describe('parseExpression', function() {
   test('parses simple number', function() {
-    var result = parseExpression('42');
+    const result = parseExpression('42');
     expect(result.tokens).toHaveLength(1);
     expect(result.ast).toBeTruthy();
     expect(result.steps.length).toBeGreaterThan(0);
   });
 
   test('parses addition: 1+2 produces ADD node', function() {
-    var result = parseExpression('1+2');
+    const result = parseExpression('1+2');
     expect(result.ast.type).toBe('ADD');
     expect(result.ast.lexeme).toBe('+');
     expect(result.ast.children).toHaveLength(2);
@@ -74,7 +74,7 @@ describe('parseExpression', function() {
   });
 
   test('multiplication has higher precedence: 3+4*2', function() {
-    var result = parseExpression('3+4*2');
+    const result = parseExpression('3+4*2');
     // AST: ADD(NUM(3), MUL(NUM(4), NUM(2)))
     expect(result.ast.type).toBe('ADD');
     expect(result.ast.children[0].type).toBe('NUM');
@@ -85,7 +85,7 @@ describe('parseExpression', function() {
   });
 
   test('parentheses override precedence: (1+2)*3', function() {
-    var result = parseExpression('(1+2)*3');
+    const result = parseExpression('(1+2)*3');
     // AST: MUL(PAREN(ADD(NUM(1), NUM(2))), NUM(3))
     expect(result.ast.type).toBe('MUL');
     expect(result.ast.children[0].type).toBe('PAREN');
@@ -95,7 +95,7 @@ describe('parseExpression', function() {
   });
 
   test('parses nested parentheses', function() {
-    var result = parseExpression('((3))');
+    const result = parseExpression('((3))');
     expect(result.ast.type).toBe('PAREN');
     expect(result.ast.children[0].type).toBe('PAREN');
     expect(result.ast.children[0].children[0].type).toBe('NUM');
@@ -115,12 +115,12 @@ describe('parseExpression', function() {
   });
 
   test('rejects too many tokens (>50)', function() {
-    var longExpr = Array(30).fill('1+2').join('+');
+    const longExpr = Array(30).fill('1+2').join('+');
     expect(function() { parseExpression(longExpr); }).toThrow('表达式过长');
   });
 
   test('preserves correct token count for 3+4*2', function() {
-    var result = parseExpression('3+4*2');
+    const result = parseExpression('3+4*2');
     expect(result.tokens).toHaveLength(5);
     expect(result.tokens[0].type).toBe('NUM'); expect(result.tokens[0].lexeme).toBe('3');
     expect(result.tokens[1].type).toBe('ADD'); expect(result.tokens[1].lexeme).toBe('+');
@@ -130,14 +130,14 @@ describe('parseExpression', function() {
   });
 
   test('parses expression with identifier', function() {
-    var result = parseExpression('x + 1');
+    const result = parseExpression('x + 1');
     expect(result.tokens).toHaveLength(3);
     expect(result.tokens[0].type).toBe('ID');
     expect(result.tokens[0].lexeme).toBe('x');
   });
 
   test('parses division: 7/2', function() {
-    var result = parseExpression('7/2');
+    const result = parseExpression('7/2');
     expect(result.tokens).toHaveLength(3);
     expect(result.ast.type).toBe('DIV');
     expect(result.ast.children[0].lexeme).toBe('7');
@@ -145,7 +145,7 @@ describe('parseExpression', function() {
   });
 
   test('handles left associativity: 1-2-3', function() {
-    var result = parseExpression('1-2-3');
+    const result = parseExpression('1-2-3');
     // AST: SUB(SUB(NUM(1), NUM(2)), NUM(3))
     expect(result.ast.type).toBe('SUB');
     expect(result.ast.children[0].type).toBe('SUB');
@@ -157,7 +157,7 @@ describe('parseExpression', function() {
 
 describe('createNode', function() {
   test('creates a node with default values', function() {
-    var node = createNode('NUM', '42');
+    const node = createNode('NUM', '42');
     expect(node.type).toBe('NUM');
     expect(node.lexeme).toBe('42');
     expect(node.children).toEqual([]);
@@ -166,9 +166,9 @@ describe('createNode', function() {
   });
 
   test('creates a node with children', function() {
-    var left = createNode('NUM', '1');
-    var right = createNode('NUM', '2');
-    var node = createNode('ADD', '+', [left, right]);
+    const left = createNode('NUM', '1');
+    const right = createNode('NUM', '2');
+    const node = createNode('ADD', '+', [left, right]);
     expect(node.children).toHaveLength(2);
     expect(node.children[0].lexeme).toBe('1');
     expect(node.children[1].lexeme).toBe('2');

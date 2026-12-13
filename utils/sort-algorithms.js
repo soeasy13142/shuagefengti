@@ -26,7 +26,7 @@ function selectionSort(arr) {
     }
     if (minIdx !== i) {
       steps.push({ type: 'swap', indices: [i, minIdx], desc: '交换 a[' + i + ']=' + a[i] + ' 和 a[' + minIdx + ']=' + a[minIdx] });
-      let temp = a[i];
+      const temp = a[i];
       a[i] = a[minIdx];
       a[minIdx] = temp;
     }
@@ -46,7 +46,6 @@ function bubbleSort(arr) {
   const steps = [];
   const a = arr.slice();
   const n = a.length;
-  let sortedCount = 0;
   for (let i = 0; i < n - 1; i++) {
     let swapped = false;
     steps.push({ type: 'compare', indices: [], desc: '第 ' + (i + 1) + ' 轮冒泡开始' });
@@ -54,7 +53,7 @@ function bubbleSort(arr) {
       steps.push({ type: 'compare', indices: [j, j + 1], desc: '比较相邻元素 a[' + j + ']=' + a[j] + ' 和 a[' + (j + 1) + ']=' + a[j + 1] });
       if (a[j] > a[j + 1]) {
         steps.push({ type: 'swap', indices: [j, j + 1], desc: '交换 a[' + j + ']=' + a[j] + ' 和 a[' + (j + 1) + ']=' + a[j + 1] });
-        let temp = a[j];
+        const temp = a[j];
         a[j] = a[j + 1];
         a[j + 1] = temp;
         swapped = true;
@@ -83,7 +82,7 @@ function quickSort(arr) {
   const a = arr.slice();
 
   function partition(low, high) {
-    let pivot = a[high];
+    const pivot = a[high];
     steps.push({ type: 'pivot', indices: [high], desc: '选择基准 a[' + high + ']=' + pivot });
     let i = low - 1;
     for (let j = low; j < high; j++) {
@@ -92,7 +91,7 @@ function quickSort(arr) {
         i++;
         if (i !== j) {
           steps.push({ type: 'swap', indices: [i, j], desc: '交换 a[' + i + ']=' + a[i] + ' 和 a[' + j + ']=' + a[j] });
-          let temp = a[i];
+          const temp = a[i];
           a[i] = a[j];
           a[j] = temp;
         }
@@ -100,7 +99,7 @@ function quickSort(arr) {
     }
     if (i + 1 !== high) {
       steps.push({ type: 'swap', indices: [i + 1, high], desc: '将基准放到正确位置 a[' + (i + 1) + ']=' + a[i + 1] + ' 和 a[' + high + ']=' + a[high] });
-      let temp2 = a[i + 1];
+      const temp2 = a[i + 1];
       a[i + 1] = a[high];
       a[high] = temp2;
     }

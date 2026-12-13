@@ -103,7 +103,7 @@ const BANKER_PRESETS = [
 ];
 
 Page({
-  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     mode: 'rag',
     helpVisible: false,
@@ -167,6 +167,13 @@ Page({
     this._updateVisualEdges();
     this._computeNeed();
     this._checkFirstVisit();
+  },
+
+  onUnload: function() {
+    if (this._helpCloseTimer) {
+      clearTimeout(this._helpCloseTimer);
+      this._helpCloseTimer = null;
+    }
   },
 
   // ── Tab Switching ──

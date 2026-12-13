@@ -1,4 +1,4 @@
-const { decomposeAddress, queryPageTable, pagingTransform } = require('../../utils/paging');
+const { pagingTransform } = require('../../utils/paging');
 const { lruReplacement, fifoReplacement } = require('../../utils/page-replacement');
 
 const PAGE_SIZES = [64, 128, 256, 512, 1024, 2048, 4096];
@@ -6,7 +6,7 @@ const FRAME_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 const MAX_ADDRESSES = 20;
 
 Page({
-  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     // 配置
     pageSize: 256,
@@ -72,6 +72,10 @@ Page({
 
   onUnload() {
     this._stopAnim();
+    if (this._helpCloseTimer) {
+      clearTimeout(this._helpCloseTimer);
+      this._helpCloseTimer = null;
+    }
   },
 
   _seedAddresses() {
@@ -225,7 +229,8 @@ Page({
     try { seen = wx.getStorageSync('help_seen_mem_paging'); } catch(e) { console.warn('[mem-paging] failed to read storage', e); }
     if (!seen) {
       this.setData({ helpVisible: true });
-      setTimeout(() => {
+      this._helpCloseTimer = setTimeout(() => {
+        this._helpCloseTimer = null;
         if (!this.data.helpVisible) return;
         this.setData({ helpVisible: false });
         try { wx.setStorageSync('help_seen_mem_paging', true); } catch(e) { console.warn('[mem-paging] failed to write storage', e); }

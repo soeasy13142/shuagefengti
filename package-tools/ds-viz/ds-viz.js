@@ -5,7 +5,7 @@ const CANVAS_H = 500;
 const PAD = 50;
 
 Page({
-  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     modes: [
       { key: 'bst', name: 'BST 树' },
@@ -64,7 +64,18 @@ Page({
     if (!this._graph) { this._graph = require('../../utils/graph'); }
     if (!this._hashTable) { this._hashTable = require('../../utils/hash-table'); }
     this._ctx = wx.createCanvasContext('vizCanvas', this);
-    setTimeout(() => { this._canvasReady = true; }, 200);
+    this._canvasReadyTimer = setTimeout(() => {
+      this._canvasReadyTimer = null;
+      this._canvasReady = true;
+    }, 200);
+  },
+
+  onUnload: function() {
+    this._stopTimer();
+    if (this._canvasReadyTimer) {
+      clearTimeout(this._canvasReadyTimer);
+      this._canvasReadyTimer = null;
+    }
   },
 
   /* ========== Mode Switching ========== */
@@ -637,7 +648,7 @@ Page({
     if (step.graphSnapshot) {
       const snap = step.graphSnapshot;
       const nodes = snap.nodes;
-      const t = this._computeScale(nodes);
+      this._computeScale(nodes);
       this.setData({ graphNodes: snap.nodes, graphEdges: snap.edges });
       this._drawCanvas();
     }

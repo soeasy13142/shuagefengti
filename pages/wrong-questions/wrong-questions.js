@@ -28,7 +28,7 @@ Page({
 
   updateDisplayList() {
     const { wrongQuestions, sortBy } = this.data;
-    let displayList = [...wrongQuestions];
+    const displayList = [...wrongQuestions];
 
     if (sortBy === 'time') {
       displayList.sort((a, b) => {

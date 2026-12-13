@@ -5,10 +5,18 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "test": "jest --verbose"
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format:check": "prettier --check \"**/*.{js,mjs,json}\"",
+    "check": "npm run lint && npm test"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
     "jest": "^29.7.0",
-    "miniprogram-automator": "^0.12.1"
+    "miniprogram-automator": "^0.12.1",
+    "prettier": "3.10.2"
   }
 }

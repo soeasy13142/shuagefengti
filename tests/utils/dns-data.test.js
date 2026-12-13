@@ -34,7 +34,7 @@ describe('DNS_AUTHORITATIVE_SERVERS', () => {
   });
 
   test('each entry has a name and IPv4', () => {
-    for (const [domain, info] of Object.entries(data.DNS_AUTHORITATIVE_SERVERS)) {
+    for (const info of Object.values(data.DNS_AUTHORITATIVE_SERVERS)) {
       expect(info.name).toBeTruthy();
       expect(info.ipv4).toMatch(/^\d{1,3}(\.\d{1,3}){3}$/);
     }

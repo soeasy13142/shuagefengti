@@ -12,8 +12,7 @@
 const {
   createLeafNode,
   createInternalNode,
-  isLeaf,
-  isInternal
+  isLeaf
 } = require('./bplus-node');
 const { splitLeaf, splitInternal, MAX_KEYS } = require('./bplus-split');
 
@@ -90,7 +89,7 @@ BPlusTree.prototype._insertIntoLeaf = function(node, key, steps, parent, childIn
   return null;
 };
 
-BPlusTree.prototype._insertIntoGivenLeaf = function(leaf, key, steps, parent, childIndex) {
+BPlusTree.prototype._insertIntoGivenLeaf = function(leaf, key, steps, _parent, _childIndex) {
   // Duplicate key: overwrite
   const existingIdx = leaf.keys.indexOf(key);
   if (existingIdx >= 0) {

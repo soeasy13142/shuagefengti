@@ -38,10 +38,15 @@ Component({
     },
 
     _onShowChange(show) {
+      if (this._animTimer) {
+        clearTimeout(this._animTimer);
+        this._animTimer = null;
+      }
       if (show) {
         // 触发入场动画
         this.setData({ animClass: '' });
-        setTimeout(() => {
+        this._animTimer = setTimeout(() => {
+          this._animTimer = null;
           this.setData({ animClass: 'modal-visible' });
         }, 30);
       } else {
@@ -63,6 +68,15 @@ Component({
 
     _noop() {
       // 阻止遮罩层点击穿透到内容区
+    }
+  },
+
+  lifetimes: {
+    detached() {
+      if (this._animTimer) {
+        clearTimeout(this._animTimer);
+        this._animTimer = null;
+      }
     }
   }
 });
