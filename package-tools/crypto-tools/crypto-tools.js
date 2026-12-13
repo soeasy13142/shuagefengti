@@ -1,7 +1,7 @@
 /**
  * 密码工具箱页面
  * 集成凯撒密码、维吉尼亚密码、栅栏密码三种古典密码
- * @module pages/crypto-tools/crypto-tools
+ * @module package-tools/crypto-tools/crypto-tools
  */
 
 const {
