@@ -1,6 +1,7 @@
 const storage = require('../../utils/storage');
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     loading: true,
     record: null,

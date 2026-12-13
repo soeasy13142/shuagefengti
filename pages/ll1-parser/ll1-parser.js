@@ -36,6 +36,7 @@ const PRESETS = [
 ];
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     // Input
     grammarText: PRESETS[0].text,

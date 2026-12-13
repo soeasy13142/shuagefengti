@@ -44,11 +44,14 @@
     }
   ],
   "window": {
-    "navigationBarBackgroundColor": "#faf9f5",
-    "navigationBarTitleText": "刷个冯题",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#faf9f5"
+    "navigationBarBackgroundColor": "@navBg",
+    "navigationBarTextStyle": "@navText",
+    "backgroundTextStyle": "@bgText",
+    "backgroundColor": "@bg",
+    "navigationBarTitleText": "刷个冯题"
   },
+  "darkmode": true,
+  "themeLocation": "theme.json",
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",

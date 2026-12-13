@@ -7,6 +7,7 @@ const SPEED_DELAY_MS = [1600, 800, 400];
 const MAX_INPUT_BYTES = 100 * 1024;  // 100 KB hard cap
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     message: 'The quick brown fox jumps over the lazy dog',
     byteLength: 0,

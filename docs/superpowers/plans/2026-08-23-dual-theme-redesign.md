@@ -410,7 +410,7 @@ git commit -m "refactor: 全局按钮与标签样式改用语义 token"
   }
   .featured-card-top .featured-card-name { letter-spacing: -2rpx; }
 
-  /* 顶彩条：用伪元素 im，简单区分分类（tint 已退化为统一个色） */
+  /* 顶彩条由 Task 5 添加真实 <view class="topbar"> 元素 + 对应规则 */
 }
 ```
 

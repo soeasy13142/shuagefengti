@@ -1,6 +1,6 @@
 /* pages/deadlock/deadlock.wxss */
 .page {
-  background-color: #faf9f5;
+  background-color: var(--bg);
   min-height: 100vh;
   padding-bottom: 88rpx;
 }
@@ -8,7 +8,7 @@
 /* ── Tab Bar ── */
 .tab-bar {
   display: flex;
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   margin: 24rpx;
   padding: 8rpx;
@@ -19,14 +19,14 @@
   text-align: center;
   padding: 20rpx 0;
   font-size: 28rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   border-radius: 20rpx;
   transition: all 0.2s;
 }
 
 .tab-item.active {
-  background: #cc785c;
-  color: #faf9f5;
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
@@ -48,17 +48,17 @@
 }
 
 .btn-primary {
-  background: #cc785c;
-  color: #faf9f5;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .btn-primary:active {
-  background: #a9583e;
+  background: var(--accent-press);
 }
 
 .btn-secondary {
-  background: #efe9de;
-  color: #141413;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .btn-secondary:active {
@@ -67,7 +67,7 @@
 
 .btn-danger {
   background: #e74c3c;
-  color: #faf9f5;
+  color: var(--on-accent);
 }
 
 .btn-small {
@@ -87,7 +87,7 @@
 
 .canvas-empty {
   text-align: center;
-  color: #6c6a64;
+  color: var(--ink-mute);
   font-size: 28rpx;
   padding: 60rpx 0;
 }
@@ -95,7 +95,7 @@
 .empty-step {
   display: block;
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   line-height: 1.8;
 }
 
@@ -187,7 +187,7 @@
 
 /* ── Result Panel ── */
 .result-panel {
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   margin: 0 24rpx 24rpx;
   padding: 24rpx;
@@ -198,7 +198,7 @@
   font-weight: 400;
   letter-spacing: -3rpx;
   font-size: 32rpx;
-  color: #141413;
+  color: var(--ink);
   margin-bottom: 16rpx;
 }
 
@@ -216,13 +216,13 @@
 
 .result-detail {
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   margin-top: 12rpx;
 }
 
 /* ── Bankers Table ── */
 .matrix-section {
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   margin: 0 24rpx 24rpx;
   padding: 24rpx;
@@ -231,7 +231,7 @@
 .matrix-label {
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 28rpx;
-  color: #141413;
+  color: var(--ink);
   margin-bottom: 12rpx;
 }
 
@@ -243,14 +243,14 @@
 
 .matrix-count-group {
   flex: 1;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 16rpx;
   padding: 16rpx;
 }
 
 .matrix-count-label {
   font-size: 24rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   margin-bottom: 8rpx;
 }
 
@@ -268,21 +268,21 @@
 .matrix-cell {
   width: 80rpx;
   height: 60rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 8rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 26rpx;
-  color: #141413;
+  color: var(--ink);
 }
 
 .matrix-cell.input {
-  border: 2rpx solid #ddd7cc;
+  border: 2rpx solid var(--hairline);
 }
 
 .matrix-cell.input:focus {
-  border-color: #cc785c;
+  border-color: var(--accent);
 }
 
 .matrix-cell.error {
@@ -296,12 +296,12 @@
 }
 
 .step-item {
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 16rpx;
   padding: 16rpx;
   margin-bottom: 8rpx;
   font-size: 24rpx;
-  color: #141413;
+  color: var(--ink);
 }
 
 .step-pass {
@@ -318,7 +318,7 @@
 }
 
 .step-detail {
-  color: #6c6a64;
+  color: var(--ink-mute);
   font-size: 22rpx;
 }
 
@@ -333,16 +333,16 @@
 
 .preset-btn {
   padding: 12rpx 24rpx;
-  background: #faf9f5;
-  border: 2rpx solid #efe9de;
+  background: var(--surface-2);
+  border: 2rpx solid var(--surface);
   border-radius: 16rpx;
   font-size: 24rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .preset-btn:active {
-  border-color: #cc785c;
-  color: #cc785c;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .preset-wrapper {
@@ -354,7 +354,7 @@
 
 .preset-hint {
   font-size: 20rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   opacity: 0.7;
 }
 

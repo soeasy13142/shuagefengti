@@ -3,6 +3,7 @@ const { parseMarkdown } = require('../../utils/markdown-parser');
 const { sampleMarkdown } = require('../../utils/sample-questions');
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     papers: []
   },

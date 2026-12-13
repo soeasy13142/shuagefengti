@@ -11,6 +11,7 @@ const STATUS_CATEGORIES = [
 ];
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     rawInput: '',
     sampleLabels: [],

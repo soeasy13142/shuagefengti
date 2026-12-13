@@ -11,6 +11,7 @@ const CYLINDER_MAX = 199;
 const HEAD_COLORS = ['#cc785c', '#a0b4c8', '#8ab88a', '#d4a574'];
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     startPos: 50,
     direction: 'up',

@@ -2,6 +2,7 @@ const { getScenarioById } = require('../../utils/nat-data');
 const { snat, dnat } = require('../../utils/nat-engine');
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     // 场景
     scenarios: [],

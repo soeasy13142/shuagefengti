@@ -15,6 +15,7 @@ const PRESETS = [
 ];
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     regex: 'a*',
     presetLabels: PRESETS.map(function(p) { return p.label; }),

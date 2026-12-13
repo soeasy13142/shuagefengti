@@ -29,6 +29,7 @@ const KNOWLEDGE_ITEMS = [
 ];
 
 Page({
+  behaviors: [require('../../../utils/nav-theme').navThemeBehavior],
   data: {
     mode: 'handshake',
     steps: [],

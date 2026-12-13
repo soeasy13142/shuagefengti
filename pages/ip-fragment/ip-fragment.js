@@ -6,6 +6,7 @@ const SLIDER_DEBOUNCE_MS = 300;
 const ANIM_DELAY_MS = 800;
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     datagramSize: 1500,
     mtu: 1500,

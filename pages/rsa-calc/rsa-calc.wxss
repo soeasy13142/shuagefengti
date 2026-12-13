@@ -1,13 +1,13 @@
 /* ── 页面基础 ── */
 .page {
   min-height: 100vh;
-  background-color: #faf9f5;
+  background-color: var(--bg);
   padding: 32rpx 24rpx 48rpx;
 }
 
 /* ── 卡片 ── */
 .card {
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   padding: 32rpx;
   margin-bottom: 24rpx;
@@ -19,14 +19,14 @@
   font-size: 32rpx;
   font-weight: 400;
   letter-spacing: -1rpx;
-  color: #141413;
+  color: var(--ink);
   margin-bottom: 8rpx;
 }
 
 .card-desc {
   display: block;
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   margin-bottom: 24rpx;
 }
 
@@ -45,7 +45,7 @@
 .field-label {
   display: block;
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   margin-bottom: 8rpx;
 }
 
@@ -59,11 +59,11 @@
 .input {
   flex: 1;
   height: 72rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
   padding: 0 16rpx;
   font-size: 28rpx;
-  color: #141413;
+  color: var(--ink);
 }
 
 .input-error {
@@ -75,18 +75,18 @@
 }
 
 .picker-btn {
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
   padding: 12rpx 20rpx;
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .btn-random {
   flex-shrink: 0;
   width: 72rpx;
   height: 72rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
   padding: 0;
   font-size: 32rpx;
@@ -106,8 +106,8 @@
 
 /* ── 按钮 ── */
 .btn-primary {
-  background: #cc785c;
-  color: #faf9f5;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 28rpx;
   border-radius: 16rpx;
   padding: 20rpx 32rpx;
@@ -117,7 +117,7 @@
 }
 
 .btn-primary:active {
-  background: #a9583e;
+  background: var(--accent-press);
 }
 
 .btn-small {
@@ -129,8 +129,8 @@
 }
 
 .btn-secondary {
-  background: #d9d3c8;
-  color: #141413;
+  background: var(--surface-2);
+  color: var(--ink);
   font-size: 26rpx;
   border-radius: 12rpx;
   padding: 16rpx 24rpx;
@@ -144,7 +144,7 @@
 .key-display {
   margin-top: 24rpx;
   padding-top: 24rpx;
-  border-top: 2rpx solid #d9d3c8;
+  border-top: 2rpx solid var(--hairline);
 }
 
 .key-grid {
@@ -157,7 +157,7 @@
 .key-item {
   flex: 1;
   min-width: 120rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
   padding: 16rpx;
 }
@@ -165,7 +165,7 @@
 .key-label {
   display: block;
   font-size: 24rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   margin-bottom: 4rpx;
 }
 
@@ -173,12 +173,12 @@
   display: block;
   font-size: 36rpx;
   font-weight: 600;
-  color: #141413;
+  color: var(--ink);
   font-family: 'Courier New', 'Noto Sans Mono', monospace;
 }
 
 .highlight-e {
-  color: #cc785c;
+  color: var(--accent);
 }
 
 .highlight-d {
@@ -221,7 +221,7 @@
 
 .crypto-section {
   flex: 1;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 16rpx;
   padding: 20rpx;
 }
@@ -229,13 +229,13 @@
 .result-text {
   display: block;
   font-size: 28rpx;
-  color: #141413;
+  color: var(--ink);
   margin-top: 12rpx;
   font-family: 'Courier New', 'Noto Sans Mono', monospace;
 }
 
 .result-value {
-  color: #cc785c;
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -251,12 +251,12 @@
   gap: 8rpx;
   padding: 16rpx 0;
   font-size: 28rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .detail-toggle {
   font-size: 24rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   transition: transform 0.2s;
 }
 
@@ -265,7 +265,7 @@
 }
 
 .detail-body {
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 16rpx;
   padding: 20rpx;
   margin-top: 8rpx;
@@ -274,21 +274,21 @@
 .step-title {
   display: block;
   font-size: 28rpx;
-  color: #141413;
+  color: var(--ink);
   margin-bottom: 8rpx;
 }
 
 .step-subtitle {
   display: block;
   font-size: 24rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   margin-bottom: 16rpx;
 }
 
 .step-table {
   display: flex;
   flex-direction: column;
-  border: 2rpx solid #d9d3c8;
+  border: 2rpx solid var(--hairline);
   border-radius: 12rpx;
   overflow: hidden;
 }
@@ -296,7 +296,7 @@
 .step-row {
   display: flex;
   flex-direction: row;
-  border-bottom: 2rpx solid #d9d3c8;
+  border-bottom: 2rpx solid var(--hairline);
 }
 
 .step-row:last-child {
@@ -304,7 +304,7 @@
 }
 
 .step-header {
-  background: #d9d3c8;
+  background: var(--surface-2);
   font-weight: 600;
 }
 
@@ -312,7 +312,7 @@
   flex: 1;
   padding: 12rpx 16rpx;
   font-size: 24rpx;
-  color: #141413;
+  color: var(--ink);
   font-family: 'Courier New', 'Noto Sans Mono', monospace;
   text-align: center;
 }
@@ -324,7 +324,7 @@
 .final-result {
   display: block;
   font-size: 28rpx;
-  color: #cc785c;
+  color: var(--accent);
   font-weight: 600;
   margin-top: 16rpx;
   font-family: 'Courier New', 'Noto Sans Mono', monospace;
@@ -334,13 +334,13 @@
 .formula-line {
   display: block;
   font-size: 28rpx;
-  color: #141413;
+  color: var(--ink);
   margin-bottom: 8rpx;
   font-family: 'Courier New', 'Noto Sans Mono', monospace;
 }
 
 .formula-result {
-  color: #cc785c;
+  color: var(--accent);
   font-weight: 600;
   font-size: 32rpx;
 }
@@ -348,10 +348,10 @@
 .verify-line {
   display: block;
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   margin-top: 16rpx;
   padding-top: 16rpx;
-  border-top: 2rpx solid #d9d3c8;
+  border-top: 2rpx solid var(--hairline);
   font-family: 'Courier New', 'Noto Sans Mono', monospace;
 }
 
@@ -359,7 +359,7 @@
 .text-mode-section {
   margin-top: 24rpx;
   padding-top: 24rpx;
-  border-top: 2rpx solid #d9d3c8;
+  border-top: 2rpx solid var(--hairline);
 }
 
 .text-mode-row {
@@ -377,7 +377,7 @@
 }
 
 .text-mode-result {
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 16rpx;
   padding: 16rpx;
 }
@@ -385,7 +385,7 @@
 .text-mode-result-row {
   display: flex;
   flex-direction: row;
-  border-bottom: 2rpx solid #d9d3c8;
+  border-bottom: 2rpx solid var(--hairline);
   padding: 8rpx 0;
 }
 
@@ -395,13 +395,13 @@
 
 .text-mode-result-header {
   font-weight: 600;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .tm-cell {
   flex: 1;
   font-size: 26rpx;
-  color: #141413;
+  color: var(--ink);
   text-align: center;
   font-family: 'Courier New', 'Noto Sans Mono', monospace;
 }

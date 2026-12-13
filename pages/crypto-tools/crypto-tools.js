@@ -56,6 +56,7 @@ const PRESETS = {
 };
 
 Page({
+  behaviors: [require('../../utils/nav-theme').navThemeBehavior],
   data: {
     // Tab
     activeTab: 'caesar',

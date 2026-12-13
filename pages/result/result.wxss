@@ -1,5 +1,5 @@
 .result-card {
-  background: #fff;
+  background: var(--surface);
   border-radius: 32rpx;
   padding: 64rpx 40rpx;
   text-align: center;
@@ -17,14 +17,14 @@
 .score-num {
   font-size: 108rpx;
   font-weight: 800;
-  background: linear-gradient(135deg, #07c160, #06d6a0);
+  background: linear-gradient(135deg, var(--correct), #06d6a0);
   -webkit-background-clip: text;
   color: transparent;
 }
 
 .score-unit {
   font-size: 44rpx;
-  color: #07c160;
+  color: var(--correct);
   margin-left: 4rpx;
   font-weight: 700;
 }
@@ -32,14 +32,14 @@
 .score-label {
   display: block;
   font-size: 26rpx;
-  color: #8e8e93;
+  color: var(--ink-mute);
   margin-bottom: 48rpx;
 }
 
 .stats-grid {
   display: flex;
   justify-content: space-around;
-  border-top: 1rpx solid #f0f2f5;
+  border-top: 1rpx solid var(--hairline);
   padding-top: 36rpx;
 }
 
@@ -52,13 +52,13 @@
 .stat-value {
   font-size: 32rpx;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--ink);
   margin-bottom: 8rpx;
 }
 
 .stat-label {
   font-size: 22rpx;
-  color: #8e8e93;
+  color: var(--ink-mute);
 }
 
 .actions {

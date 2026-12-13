@@ -1,7 +1,7 @@
 /* ======================== 页面基础 ======================== */
 .tcp-page {
   min-height: 100vh;
-  background: #faf9f5;
+  background: var(--bg);
   padding: 20rpx 24rpx 40rpx;
 }
 
@@ -18,8 +18,8 @@
   display: inline-block;
   padding: 14rpx 28rpx;
   border-radius: 999rpx;
-  background: #efe9de;
-  color: #6c6a64;
+  background: var(--surface);
+  color: var(--ink-mute);
   font-size: 26rpx;
   font-weight: 500;
   transition: all 0.25s ease;
@@ -27,27 +27,27 @@
 }
 
 .mode-active {
-  background: #cc785c;
+  background: var(--accent);
   color: #fff;
 }
 
 /* ======================== 场景说明 ======================== */
 .scenario-hint {
   padding: 16rpx 24rpx;
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 16rpx;
   margin-bottom: 20rpx;
 }
 
 .scenario-hint-text {
   font-size: 24rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   line-height: 1.5;
 }
 
 /* ======================== 序列图 ======================== */
 .diagram-card {
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   padding: 24rpx 20rpx;
   margin-bottom: 20rpx;
@@ -80,7 +80,7 @@
 .endpoint-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #141413;
+  color: var(--ink);
   font-family: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
 }
 
@@ -200,7 +200,7 @@
 
 .arrows-empty-text {
   font-size: 28rpx;
-  color: #8e8b82;
+  color: var(--ink-mute);
 }
 
 /* ======================== 状态标签 ======================== */
@@ -209,7 +209,7 @@
   justify-content: space-around;
   margin-top: 20rpx;
   padding-top: 16rpx;
-  border-top: 2rpx solid #e6dfd8;
+  border-top: 2rpx solid var(--hairline);
 }
 
 .state-badge {
@@ -227,7 +227,7 @@
 
 /* ======================== 步骤详情 ======================== */
 .detail-card {
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
@@ -242,16 +242,16 @@
 
 .detail-step-num {
   font-size: 22rpx;
-  color: #8e8b82;
+  color: var(--ink-mute);
   padding: 6rpx 16rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 999rpx;
 }
 
 .detail-title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #141413;
+  color: var(--ink);
   font-family: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
 }
 
@@ -269,16 +269,16 @@
   font-size: 24rpx;
   font-weight: 600;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
-  background: #faf9f5;
+  background: var(--surface-2);
   color: #b8b4ac;
-  border: 2rpx solid #e6dfd8;
+  border: 2rpx solid var(--hairline);
   transition: all 0.25s ease;
 }
 
 .flag-active {
-  background: #cc785c;
+  background: var(--accent);
   color: #fff;
-  border-color: #cc785c;
+  border-color: var(--accent);
 }
 
 /* seq/ack */
@@ -297,7 +297,7 @@
 
 .seq-label {
   font-size: 22rpx;
-  color: #8e8b82;
+  color: var(--ink-mute);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   text-transform: uppercase;
 }
@@ -305,7 +305,7 @@
 .seq-value {
   font-size: 32rpx;
   font-weight: 700;
-  color: #141413;
+  color: var(--ink);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
@@ -326,22 +326,22 @@
 .sc-label {
   font-size: 24rpx;
   font-weight: 600;
-  color: #6c6a64;
+  color: var(--ink-mute);
   width: 100rpx;
 }
 
 .sc-from {
   font-size: 24rpx;
-  color: #8e8b82;
+  color: var(--ink-mute);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   padding: 4rpx 12rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 8rpx;
 }
 
 .sc-arrow {
   font-size: 24rpx;
-  color: #cc785c;
+  color: var(--accent);
 }
 
 .sc-to {
@@ -349,7 +349,7 @@
   font-weight: 600;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   padding: 4rpx 12rpx;
-  background: #cc785c;
+  background: var(--accent);
   color: #fff;
   border-radius: 8rpx;
 }
@@ -368,9 +368,9 @@
   display: flex;
   gap: 12rpx;
   padding: 20rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 16rpx;
-  border-left: 6rpx solid #cc785c;
+  border-left: 6rpx solid var(--accent);
 }
 
 .exam-tip-icon {
@@ -381,7 +381,7 @@
 .exam-tip-text {
   font-size: 24rpx;
   line-height: 1.6;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 /* ======================== 控制栏 ======================== */
@@ -389,7 +389,7 @@
   display: flex;
   align-items: center;
   gap: 16rpx;
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   padding: 20rpx 24rpx;
   margin-bottom: 20rpx;
@@ -399,7 +399,7 @@
   min-width: 72rpx;
   height: 60rpx;
   border-radius: 999rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -408,18 +408,18 @@
 }
 
 .ctrl-btn:active {
-  background: #e8e0d2;
+  background: var(--surface-2);
 }
 
 .ctrl-play {
-  background: #cc785c;
+  background: var(--accent);
   min-width: 88rpx;
   height: 68rpx;
   padding: 0 28rpx;
 }
 
 .ctrl-play:active {
-  background: #a9583e;
+  background: var(--accent-press);
 }
 
 .ctrl-play .ctrl-icon,
@@ -449,7 +449,7 @@
 
 .speed-label {
   font-size: 22rpx;
-  color: #8e8b82;
+  color: var(--ink-mute);
   flex-shrink: 0;
 }
 
@@ -460,7 +460,7 @@
 
 /* ======================== 知识点 ======================== */
 .knowledge-section {
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 24rpx;
   overflow: hidden;
   margin-bottom: 40rpx;
@@ -481,12 +481,12 @@
   flex: 1;
   font-size: 28rpx;
   font-weight: 600;
-  color: #141413;
+  color: var(--ink);
 }
 
 .kt-arrow {
   font-size: 22rpx;
-  color: #8e8b82;
+  color: var(--ink-mute);
 }
 
 .knowledge-list {
@@ -495,7 +495,7 @@
 
 .knowledge-card {
   padding: 20rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 16rpx;
   margin-bottom: 16rpx;
 }
@@ -508,7 +508,7 @@
   display: block;
   font-size: 26rpx;
   font-weight: 700;
-  color: #141413;
+  color: var(--ink);
   margin-bottom: 12rpx;
 }
 
@@ -516,7 +516,7 @@
   display: block;
   font-size: 24rpx;
   line-height: 1.7;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 /* ── ℹ︎ 介绍按钮 ── */
@@ -526,7 +526,7 @@
   right: 16rpx;
   width: 56rpx;
   height: 56rpx;
-  background: #efe9de;
+  background: var(--surface);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -539,5 +539,5 @@
 }
 .info-btn-icon {
   font-size: 28rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }

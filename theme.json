@@ -1,0 +1,14 @@
+{
+  "light": {
+    "navBg": "#faf9f5",
+    "navText": "black",
+    "bg": "#faf9f5",
+    "bgText": "dark"
+  },
+  "dark": {
+    "navBg": "#131313",
+    "navText": "white",
+    "bg": "#131313",
+    "bgText": "light"
+  }
+}
