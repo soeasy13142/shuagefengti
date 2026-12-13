@@ -1,12 +1,13 @@
 <view class="page">
   <intro-modal
+    toolId="regex-dfa"
     show="{{showRegexIntro}}"
-    introContent="{{regexIntroContent}}"
     bind:close="onRegexIntroClose"
+    bind:enter="onRegexIntroClose"
   />
   <!-- ── 输入区 ── -->
   <view class="input-band">
-    <text class="band-label">Regex  DFA</text>
+    <text class="band-label">Regex → DFA</text>
     <text class="band-subtitle">输入正则表达式，逐步展示 Thompson 构造法生成 NFA、子集构造法转换为 DFA 以及状态转移表</text>
 
     <!-- 预置示例 -->
@@ -15,7 +16,7 @@
       <picker mode="selector" range="{{presetLabels}}" value="{{presetIndex}}" bindchange="onPresetChange">
         <view class="sample-picker">
           <text class="sample-picker-text">{{presetLabels[presetIndex] || '选择示例...'}}</text>
-          <text class="picker-arrow"></text>
+          <text class="picker-arrow">▾</text>
         </view>
       </picker>
     </view>
@@ -54,23 +55,26 @@
     <view wx:if="{{activeStep === 1}}" class="step-content">
       <!-- 状态图 -->
       <text class="section-label">NFA 状态图</text>
-      <view class="diagram-canvas">
-        <view wx:for="{{nfaArrows}}" wx:key="key" class="arrow-group">
-          <view class="arrow-line {{item.isEpsilon ? 'eps-arrow' : ''}} {{item.isHighlight ? 'arrow-highlight' : ''}}"
-                style="left: {{item.x}}rpx; top: {{item.y}}rpx; width: {{item.len}}rpx; transform: rotate({{item.deg}}deg);">
+      <scroll-view class="diagram-scroll" scroll-x>
+        <view class="diagram-canvas" style="width: {{nfaCanvasW}}rpx;">
+          <view wx:for="{{nfaArrows}}" wx:key="key" class="arrow-group">
+            <view class="arrow-line {{item.isEpsilon ? 'eps-arrow' : ''}} {{item.isHighlight ? 'arrow-highlight' : ''}}"
+                  style="left: {{item.x}}rpx; top: {{item.y}}rpx; width: {{item.len}}rpx; transform: rotate({{item.deg}}deg);">
+            </view>
+            <view class="arrow-head {{item.isEpsilon ? 'eps-arrow' : ''}} {{item.isHighlight ? 'arrow-highlight' : ''}}"
+                  style="left: {{item.headX}}rpx; top: {{item.headY}}rpx; transform: rotate({{item.deg}}deg);">
+            </view>
+            <text class="arrow-label {{item.isEpsilon ? 'eps-label' : ''}}"
+                  style="left: {{item.labelX}}rpx; top: {{item.labelY}}rpx;">{{item.input}}</text>
           </view>
-          <view class="arrow-head {{item.isEpsilon ? 'eps-arrow' : ''}} {{item.isHighlight ? 'arrow-highlight' : ''}}"
-                style="left: {{item.headX}}rpx; top: {{item.headY}}rpx; transform: rotate({{item.deg}}deg);">
+          <view wx:for="{{nfaDiagramStates}}" wx:key="id"
+                class="diagram-state {{item.isAccept ? 'state-accept' : ''}} {{item.isStart ? 'state-start' : ''}} {{item.isHighlighted ? 'state-highlighted' : ''}}"
+                style="left: {{item.x}}rpx; top: {{item.y}}rpx;">
+            <text wx:if="{{item.selfLoopLabel}}" class="self-loop-badge">{{item.selfLoopLabel}}</text>
+            <text class="state-label">{{item.id}}</text>
           </view>
-          <text class="arrow-label {{item.isEpsilon ? 'eps-label' : ''}}"
-                style="left: {{item.labelX}}rpx; top: {{item.labelY}}rpx;">{{item.input}}</text>
         </view>
-        <view wx:for="{{nfaDiagramStates}}" wx:key="id"
-              class="diagram-state {{item.isAccept ? 'state-accept' : ''}} {{item.isStart ? 'state-start' : ''}} {{item.isHighlighted ? 'state-highlighted' : ''}}"
-              style="left: {{item.x}}rpx; top: {{item.y}}rpx;">
-          <text class="state-label">{{item.id}}</text>
-        </view>
-      </view>
+      </scroll-view>
 
       <!-- 步进导航 -->
       <view class="step-nav" wx:if="{{nfaTotalSteps > 0}}">
@@ -86,7 +90,7 @@
             <text class="state-label">{{item.id}}</text>
           </view>
           <text wx:if="{{item.isStart}}" class="state-tag">开始</text>
-          <text wx:elif="{{item.isAccept}}" class="state-tag">接受</text>
+          <text wx:if="{{item.isAccept}}" class="state-tag state-tag-accept">接受</text>
         </view>
       </view>
 
@@ -166,23 +170,26 @@
 
       <!-- DFA 状态图 -->
       <text class="section-label">DFA 状态图</text>
-      <view class="diagram-canvas">
-        <view wx:for="{{dfaArrows}}" wx:key="key" class="arrow-group">
-          <view class="arrow-line {{item.isEpsilon ? 'eps-arrow' : ''}} {{item.isHighlight ? 'arrow-highlight' : ''}}"
-                style="left: {{item.x}}rpx; top: {{item.y}}rpx; width: {{item.len}}rpx; transform: rotate({{item.deg}}deg);">
+      <scroll-view class="diagram-scroll" scroll-x>
+        <view class="diagram-canvas" style="width: {{dfaCanvasW}}rpx;">
+          <view wx:for="{{dfaArrows}}" wx:key="key" class="arrow-group">
+            <view class="arrow-line {{item.isEpsilon ? 'eps-arrow' : ''}} {{item.isHighlight ? 'arrow-highlight' : ''}}"
+                  style="left: {{item.x}}rpx; top: {{item.y}}rpx; width: {{item.len}}rpx; transform: rotate({{item.deg}}deg);">
+            </view>
+            <view class="arrow-head {{item.isEpsilon ? 'eps-arrow' : ''}} {{item.isHighlight ? 'arrow-highlight' : ''}}"
+                  style="left: {{item.headX}}rpx; top: {{item.headY}}rpx; transform: rotate({{item.deg}}deg);">
+            </view>
+            <text class="arrow-label"
+                  style="left: {{item.labelX}}rpx; top: {{item.labelY}}rpx;">{{item.input}}</text>
           </view>
-          <view class="arrow-head {{item.isEpsilon ? 'eps-arrow' : ''}} {{item.isHighlight ? 'arrow-highlight' : ''}}"
-                style="left: {{item.headX}}rpx; top: {{item.headY}}rpx; transform: rotate({{item.deg}}deg);">
+          <view wx:for="{{dfaDiagramStates}}" wx:key="id"
+                class="diagram-state {{item.isAccept ? 'state-accept' : ''}} {{item.isStart ? 'state-start' : ''}} {{item.isHighlighted ? 'state-highlighted' : ''}}"
+                style="left: {{item.x}}rpx; top: {{item.y}}rpx;">
+            <text wx:if="{{item.selfLoopLabel}}" class="self-loop-badge">{{item.selfLoopLabel}}</text>
+            <text class="state-label">{{item.id}}</text>
           </view>
-          <text class="arrow-label"
-                style="left: {{item.labelX}}rpx; top: {{item.labelY}}rpx;">{{item.input}}</text>
         </view>
-        <view wx:for="{{dfaDiagramStates}}" wx:key="id"
-              class="diagram-state {{item.isAccept ? 'state-accept' : ''}} {{item.isStart ? 'state-start' : ''}} {{item.isHighlighted ? 'state-highlighted' : ''}}"
-              style="left: {{item.x}}rpx; top: {{item.y}}rpx;">
-          <text class="state-label">{{item.id}}</text>
-        </view>
-      </view>
+      </scroll-view>
 
       <!-- 步进导航 -->
       <view class="step-nav" wx:if="{{dfaTotalSteps > 0}}">
@@ -193,12 +200,12 @@
 
       <text class="section-label">DFA 状态列表</text>
       <view class="states-row">
-        <view wx:for="{{dfaStatesList}}" wx:key="id" class="state-node-wrapper">
+        <view wx:for="{{dfaStatesList}}" wx:for-item="ds" wx:key="id" class="state-node-wrapper">
           <view class="state-circle {{ds.isAccept ? 'state-accept' : ''}} {{ds.isStart ? 'state-start' : ''}}">
             <text class="state-label">{{ds.id}}</text>
           </view>
           <text wx:if="{{ds.isStart}}" class="state-tag">开始</text>
-          <text wx:elif="{{ds.isAccept}}" class="state-tag">接受</text>
+          <text wx:if="{{ds.isAccept}}" class="state-tag state-tag-accept">接受</text>
         </view>
       </view>
 
@@ -226,9 +233,10 @@
   <view wx:if="{{dfa}}" class="simulation-band">
     <text class="section-label">DFA 模拟运行</text>
     <view class="sim-input-row">
-      <input class="sim-input" placeholder="输入测试串，如 aaa" value="{{testInput}}" bindinput="onTestInput" maxlength="50" />
+      <input class="sim-input" placeholder="输入测试串（留空测 ε）" value="{{testInput}}" bindinput="onTestInput" maxlength="50" />
       <button class="btn-primary btn-sm" bindtap="onSimulate" hover-class="btn-hover">模拟</button>
     </view>
+    <text wx:if="{{simError}}" class="error-text">{{simError}}</text>
 
     <!-- 模拟结果 -->
     <view wx:if="{{simResult}}" class="sim-result">

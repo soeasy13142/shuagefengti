@@ -38,14 +38,14 @@
 .error-text {
   display: block;
   margin-top: 12rpx;
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 24rpx;
 }
 
 .warn-text {
   display: block;
   margin-top: 12rpx;
-  color: #e67e22;
+  color: var(--cat-accent-4);
   font-size: 24rpx;
   line-height: 1.5;
 }
@@ -242,7 +242,8 @@
 
 .t-badge {
   display: inline-block;
-  background: #d4cfc2;
+  background: var(--surface-2);
+  border: 1rpx solid var(--hairline);
   color: var(--ink);
   padding: 6rpx 16rpx;
   border-radius: 12rpx;
@@ -310,7 +311,8 @@
 }
 
 .ff-header {
-  background: #d4cfc2;
+  background: var(--surface-2);
+  border-bottom: 2rpx solid var(--hairline);
   font-weight: 600;
 }
 
@@ -374,7 +376,7 @@
 }
 
 .pt-cell-header {
-  background: #d4cfc2;
+  background: var(--surface-2);
   font-weight: 600;
   color: var(--ink);
 }
@@ -401,8 +403,8 @@
 }
 
 .cell-conflict {
-  background: #f5d6d6;
-  color: #c0392b;
+  background: rgba(230, 67, 64, 0.16);
+  color: var(--wrong);
   font-weight: 600;
 }
 
@@ -444,7 +446,7 @@
 
 .parse-error-text {
   display: block;
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 24rpx;
   margin-bottom: 12rpx;
 }
@@ -471,10 +473,10 @@
   letter-spacing: 1rpx;
 }
 
-/* Stack */
+/* Stack: column-reverse puts top of stack (last item) on top, $ at bottom */
 .stack-render {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   gap: 6rpx;
   max-height: 300rpx;
   overflow-y: auto;
@@ -566,23 +568,23 @@
 }
 
 .action-accept {
-  color: #27ae60;
-  background: #e8f8f0;
+  color: var(--correct);
+  background: var(--cat-soft-1);
 }
 
 .action-match {
   color: var(--accent);
-  background: var(--surface-2);
+  background: var(--cat-soft-2);
 }
 
 .action-expand {
-  color: #2980b9;
-  background: #eaf2f8;
+  color: var(--cat-accent-3);
+  background: var(--cat-soft-3);
 }
 
 .action-error {
-  color: #c0392b;
-  background: #fce4e4;
+  color: var(--wrong);
+  background: rgba(230, 67, 64, 0.16);
 }
 
 /* ======================== Result Band ======================== */
@@ -594,13 +596,15 @@
 }
 
 .result-accept {
-  background: #e8f8f0;
-  border: 2rpx solid #27ae60;
+  background: var(--cat-soft-1);
+  border: 2rpx solid var(--correct);
+  color: var(--correct);
 }
 
 .result-reject {
-  background: #fce4e4;
-  border: 2rpx solid #c0392b;
+  background: rgba(230, 67, 64, 0.16);
+  border: 2rpx solid var(--wrong);
+  color: var(--wrong);
 }
 
 .result-text {
@@ -622,24 +626,24 @@
 .tree-node {
   display: flex;
   align-items: center;
-  white-space: nowrap;
+  white-space: pre;
   min-height: 48rpx;
 }
 
 .tree-prefix {
-  color: #6c6a64;
+  color: var(--ink-mute);
   font-size: 22rpx;
   margin-right: 4rpx;
   flex-shrink: 0;
 }
 
 .tree-nt {
-  color: #cc785c;
+  color: var(--accent);
   font-weight: 600;
 }
 
 .tree-t {
-  color: #141413;
+  color: var(--ink);
 }
 
 /* ======================== Empty State ======================== */

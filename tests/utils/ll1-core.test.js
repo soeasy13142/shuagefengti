@@ -353,4 +353,43 @@ describe('buildParseTree', function() {
     expect(tree.root.children[0].symbol).toBe('ε');
     expect(tree.root.children[0].isNonTerminal).toBe(false);
   });
+
+  test('parse tree never attaches expansions under terminal leaves', function() {
+    const g = makeExprGrammar();
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['id', '+', 'id', '*', 'id']);
+    const tree = buildParseTree(parseResult.steps, g);
+
+    function assertTerminalsHaveNoChildren(node) {
+      if (!node.isNonTerminal) {
+        expect(node.children.length).toBe(0);
+      }
+      node.children.forEach(assertTerminalsHaveNoChildren);
+    }
+    assertTerminalsHaveNoChildren(tree.root);
+  });
+
+  test('parseInput terminates with error on left-recursive grammar instead of infinite loop', function() {
+    const g = parseGrammar('E → E + T | T\nT → id');
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+    const parseResult = parseInput(g, tableResult.table, ['id']);
+
+    expect(parseResult.accepted).toBe(false);
+    const last = parseResult.steps[parseResult.steps.length - 1];
+    expect(last.action).toBe('error');
+    expect(last.error).toContain('上限');
+  });
+
+  test('single nullable production does not create false self-conflict', function() {
+    const g = parseGrammar('S → A a\nA → B\nB → a | ε');
+    const firstResult = computeFIRST(g);
+    const followResult = computeFOLLOW(g, firstResult);
+    const tableResult = buildParseTable(g, firstResult, followResult);
+
+    expect(tableResult.conflicts['A']['a']).toEqual([]);
+  });
 });

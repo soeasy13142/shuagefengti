@@ -28,6 +28,7 @@ Page({
     nfaTransitions: [],
     nfaDiagramStates: [],
     nfaArrows: [],
+    nfaCanvasW: 640,
 
     dfa: null,
     dfaStatesList: [],
@@ -36,6 +37,7 @@ Page({
     dfaTransitions: [],
     dfaDiagramStates: [],
     dfaArrows: [],
+    dfaCanvasW: 640,
 
     subsetSteps: [],
 
@@ -48,39 +50,21 @@ Page({
 
     testInput: '',
     simResult: null,
+    simError: '',
 
     // 引导弹窗
-    showRegexIntro: false,
-    regexIntroContent: [
-      {
-        icon: '📝',
-        title: '输入正则',
-        body: '在输入框中输入正则表达式。\n支持语法：*（克林闭包）、|（选择）、.（连接）、()（分组）、?（可选）、+（一次或多次）\n\n例如：a(b|c)* 或 (01)*1'
-      },
-      {
-        icon: '🔄',
-        title: 'Thompson 构造法',
-        body: '工具会自动将正则表达式转化为 NFA（非确定性有限自动机）。\n展示每个子表达式的 NFA 片段如何组合。\n\n你可以看到 ε-转移、状态编号和转移标签。'
-      },
-      {
-        icon: '📊',
-        title: '子集构造 → DFA',
-        body: 'NFA 通过子集构造法转化为 DFA（确定性有限自动机）。\n逐步骤展示：ε-闭包 → move 转移 → 新 DFA 状态。\n\n完成后可以看到 DFA 状态图和转移表。'
-      },
-      {
-        icon: '▶️',
-        title: '模拟运行',
-        body: '在「测试输入」框中输入字符串，点击运行。\n工具会逐字符追踪 DFA 的转移路径。\n\n绿色路径 = 接受（匹配），红色路径 = 拒绝（不匹配）。'
-      }
-    ]
+    showRegexIntro: false
   },
 
   onLoad: function() {
+    this._fullDfa = null;
     this.loadPreset(1);
     let showIntro = false;
     try {
-      showIntro = !wx.getStorageSync('intro_seen_regex_dfa');
-    } catch(e) {}
+      showIntro = !wx.getStorageSync('intro_v2_regex-dfa');
+    } catch (e) {
+      // ignore storage errors
+    }
     this.setData({ showRegexIntro: showIntro });
   },
 
@@ -123,6 +107,7 @@ Page({
   },
 
   onClear: function() {
+    this._fullDfa = null;
     this.setData({
       regex: '',
       presetIndex: 0,
@@ -132,6 +117,7 @@ Page({
       nfaTransitions: [],
       nfaDiagramStates: [],
       nfaArrows: [],
+      nfaCanvasW: 640,
       dfa: null,
       dfaStatesList: [],
       dfaAlphabet: [],
@@ -139,8 +125,10 @@ Page({
       dfaTransitions: [],
       dfaDiagramStates: [],
       dfaArrows: [],
+      dfaCanvasW: 640,
       subsetSteps: [],
-      simResult: null
+      simResult: null,
+      simError: ''
     });
   },
 
@@ -258,6 +246,7 @@ Page({
 
       // Build DFA
       const dfa = nfaToDFA(nfa);
+      this._fullDfa = dfa;
 
       // Generate visualization data
       const nfaStates = this.buildNFAStateList(nfa);
@@ -268,16 +257,16 @@ Page({
       const dfaTableRows = this.buildDFATable(dfa);
       const dfaTransitions = this.buildDFATransitions(dfa);
 
-      // Build diagram data
+      // Build diagram data (dynamic width prevents arrow loss on deep graphs)
       const nfaLayout = this._computeLayoutFromStates(nfa.states, nfa.start);
-      const nfaPositions = this._layoutToPositions(nfaLayout, nfa.states.length);
-      const nfaDiagramStates = this._statesWithPositions(nfaStates, nfaPositions);
-      const nfaArrows = this._buildArrows(nfaTransitions, nfaPositions);
+      const nfaLayoutRes = this._layoutToPositions(nfaLayout, nfa.states.length);
+      const nfaDiagramStates = this._statesWithPositions(nfaStates, nfaLayoutRes.positions, nfaTransitions);
+      const nfaArrows = this._buildArrows(nfaTransitions, nfaLayoutRes.positions);
 
       const dfaLayout = this._computeLayoutFromStates(dfa.states, dfa.start);
-      const dfaPositions = this._layoutToPositions(dfaLayout, dfa.states.length);
-      const dfaDiagramStates = this._statesWithPositions(dfaStatesList, dfaPositions);
-      const dfaArrows = this._buildArrows(dfaTransitions, dfaPositions);
+      const dfaLayoutRes = this._layoutToPositions(dfaLayout, dfa.states.length);
+      const dfaDiagramStates = this._statesWithPositions(dfaStatesList, dfaLayoutRes.positions, dfaTransitions);
+      const dfaArrows = this._buildArrows(dfaTransitions, dfaLayoutRes.positions);
 
       const arrowCount = nfaArrows.length;
       const dArrowCount = dfaArrows.length;
@@ -313,6 +302,7 @@ Page({
         nfaTransitions: nfaTransitions,
         nfaDiagramStates: initNfaStates,
         nfaArrows: initNfaArrows,
+        nfaCanvasW: nfaLayoutRes.width,
         dfa: { start: dfa.start, alphabet: dfa.alphabet },
         dfaStatesList: dfaStatesList,
         dfaAlphabet: dfa.alphabet,
@@ -320,9 +310,11 @@ Page({
         dfaTransitions: dfaTransitions,
         dfaDiagramStates: initDfaStates,
         dfaArrows: initDfaArrows,
+        dfaCanvasW: dfaLayoutRes.width,
         subsetSteps: initSubsetSteps,
         activeStep: 1,
         simResult: null,
+        simError: '',
         nfaStepIndex: 0,
         subsetStepIndex: 0,
         dfaStepIndex: 0,
@@ -331,10 +323,13 @@ Page({
         dfaTotalSteps: dArrowCount
       });
     } catch (e) {
+      this._fullDfa = null;
       this.setData({
         errorMessage: e.message || '构造失败',
         nfa: null,
-        dfa: null
+        dfa: null,
+        simResult: null,
+        simError: ''
       });
     }
   },
@@ -342,31 +337,23 @@ Page({
   // ── 模拟运行 ──
 
   onSimulate: function() {
-    const dfa = this.data.dfa;
-    const testInput = this.data.testInput;
-    if (!dfa) {
-      this.setData({ errorMessage: '请先构造 DFA' });
-      return;
-    }
-    if (!testInput || testInput.trim() === '') {
-      this.setData({ errorMessage: '请输入测试串' });
+    const fullDfa = this._fullDfa;
+    const testInput = this.data.testInput || '';
+    if (!fullDfa) {
+      this.setData({ simError: '请先构造 DFA', simResult: null });
       return;
     }
     try {
-      // Rebuild DFA object with full states
-      resetStateId();
-      const nfa = regexToNFA(this.data.regex);
-      const fullDfa = nfaToDFA(nfa);
       const result = simulateDFA(fullDfa, testInput);
       this.setData({
-        errorMessage: '',
+        simError: '',
         simResult: {
           accepted: result.accepted,
           path: result.path
         }
       });
     } catch (e) {
-      this.setData({ errorMessage: e.message || '模拟失败' });
+      this.setData({ simError: e.message || '模拟失败', simResult: null });
     }
   },
 
@@ -417,7 +404,7 @@ Page({
     steps.push({
       label: '初始 DFA 状态 A',
       lines: [
-        '-闭包({' + nfa.start + '}) = {' + initStr + '}',
+        'ε-闭包({' + nfa.start + '}) = {' + initStr + '}',
         'isAccept = ' + dfa.states[0].isAccept
       ]
     });
@@ -441,7 +428,7 @@ Page({
             label: 'DFA 状态 ' + nextId + '（来自 ' + ds.id + ' ─' + ch + '→）',
             lines: [
               'move({' + ds.nfaStates.join(',') + '}, ' + ch + ') = {' + moveResult.join(',') + '}',
-              '-闭包(...) = {' + closureStr + '}',
+              'ε-闭包(...) = {' + closureStr + '}',
               'isAccept = ' + (nextState ? nextState.isAccept : false)
             ]
           });
@@ -569,7 +556,7 @@ Page({
   },
 
   _layoutToPositions: function(layers, _stateCount) {
-    const DIAGRAM_W = 640;
+    const DIAGRAM_W = Math.max(640, (layers.length + 1) * 140);
     const DIAGRAM_H = 320;
     const positions = {};
     const numLayers = layers.length;
@@ -584,15 +571,27 @@ Page({
       }
     }
 
-    return positions;
+    return { positions: positions, width: DIAGRAM_W };
   },
 
-  _statesWithPositions: function(stateList, positions) {
+  _statesWithPositions: function(stateList, positions, transitions) {
+    const selfLoops = {};
+    if (transitions) {
+      for (let i = 0; i < transitions.length; i++) {
+        const t = transitions[i];
+        if (t.from === t.to) {
+          if (!selfLoops[t.from]) selfLoops[t.from] = [];
+          selfLoops[t.from].push(t.input);
+        }
+      }
+    }
     return stateList.map(function(s) {
       const pos = positions[s.id] || { x: 0, y: 0 };
+      const loops = selfLoops[s.id];
       return Object.assign({}, s, {
         x: pos.x,
         y: pos.y,
+        selfLoopLabel: loops ? '↻ ' + loops.join(',') : '',
         isHighlighted: false
       });
     });
@@ -654,6 +653,8 @@ Page({
 
   onRegexIntroClose: function() {
     this.setData({ showRegexIntro: false });
-    try { wx.setStorageSync('intro_seen_regex_dfa', true); } catch(e) {}
+    try { wx.setStorageSync('intro_v2_regex-dfa', true); } catch (e) {
+      // ignore storage errors
+    }
   }
 });

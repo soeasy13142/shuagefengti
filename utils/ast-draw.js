@@ -14,16 +14,16 @@
  */
 
 /** 节点宽度 (rpx) */
-const NODE_WIDTH = 120;
+const NODE_WIDTH = 132;
 
 /** 节点高度 (rpx) */
-const NODE_HEIGHT = 60;
+const NODE_HEIGHT = 112;
 
 /** 兄弟节点水平间距 (rpx) */
 const H_GAP = 60;
 
 /** 父子节点垂直间距 (rpx) */
-const V_GAP = 100;
+const V_GAP = 80;
 
 /**
  * @typedef {Object} LayoutResult
@@ -47,18 +47,50 @@ function layoutTree(root, options) {
   const vGap = (options && options.vGap) || V_GAP;
 
   if (!root) {
-    return { nodePositions: {}, width: 0, height: 0 };
+    return { nodePositions: {}, edges: [], width: 0, height: 0 };
   }
 
   const positions = _firstPass(root, 0, nodeWidth, nodeHeight, vGap);
   const resolvedPositions = _resolveOverlaps(root, 0, positions, nodeWidth, nodeHeight, hGap);
   const { positions: finalPositions, width: totalWidth, height: totalHeight } = _calculateBounds(resolvedPositions, nodeWidth, nodeHeight);
+  const edges = _buildEdges(root, finalPositions);
 
   return {
     nodePositions: finalPositions,
+    edges: edges,
     width: Math.ceil(totalWidth + nodeWidth / 2),
     height: Math.ceil(totalHeight)
   };
+}
+
+function _buildEdges(root, positions) {
+  const edges = [];
+  function walk(n) {
+    if (!n || !n.children) return;
+    const p = positions[n.id];
+    for (let i = 0; i < n.children.length; i++) {
+      const child = n.children[i];
+      const c = positions[child.id];
+      if (p && c) {
+        const x1 = p.x;
+        const y1 = p.y + p.h;
+        const x2 = c.x;
+        const y2 = c.y;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        edges.push({
+          id: n.id + '-' + child.id,
+          x1: Math.round(x1),
+          y1: Math.round(y1),
+          len: Math.round(Math.sqrt(dx * dx + dy * dy)),
+          angle: Math.atan2(dy, dx) * 180 / Math.PI
+        });
+      }
+      walk(child);
+    }
+  }
+  walk(root);
+  return edges;
 }
 
 /**
@@ -115,12 +147,10 @@ function _firstPass(node, depth, nodeWidth, nodeHeight, vGap) {
   // Adjust for left-side contour (prevent overlaps)
   const leftContour = minX - nodeWidth / 2;
   if (leftContour < 0) {
-    // Shift entire subtree right (immutable: create new position objects)
+    // Shift entire subtrees right (immutable)
     const shift = -leftContour;
     for (let k = 0; k < node.children.length; k++) {
-      const childId = node.children[k].id;
-      const cp = positions[childId];
-      positions = { ...positions, [childId]: { ...cp, x: cp.x + shift } };
+      positions = shiftSubtree(node.children[k], shift, positions);
     }
     avgX += shift;
   }
@@ -150,7 +180,7 @@ function _firstPass(node, depth, nodeWidth, nodeHeight, vGap) {
  * @private
  */
 function _resolveOverlaps(node, depth, positions, nodeWidth, nodeHeight, hGap) {
-  if (!node || node.children.length < 2) { return positions; }
+  if (!node || node.children.length === 0) { return positions; }
 
   let newPositions = positions;
 
@@ -160,19 +190,16 @@ function _resolveOverlaps(node, depth, positions, nodeWidth, nodeHeight, hGap) {
 
   // Check each pair of adjacent children for overlap
   for (let m = 0; m < node.children.length - 1; m++) {
-    // Get right contour of left subtree
     const rightmost = getRightContour(node.children[m], newPositions);
-    // Get left contour of right subtree
     const leftmost = getLeftContour(node.children[m + 1], newPositions);
 
-    const overlap = rightmost + nodeWidth / 2 + hGap - leftmost;
+    const overlap = rightmost + nodeWidth + hGap - leftmost;
     if (overlap > 0) {
-      // Shift the right subtree right by overlap amount (returns new positions)
       newPositions = shiftSubtree(node.children[m + 1], overlap, newPositions);
     }
   }
 
-  // Re-center parent over children (immutable: create new parent position)
+  // Re-center parent over children (works for both 1 child and 2+ children)
   let minX = Infinity;
   let maxX = -Infinity;
   for (let n = 0; n < node.children.length; n++) {

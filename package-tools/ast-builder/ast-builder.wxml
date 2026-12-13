@@ -59,14 +59,16 @@
       </view>
     </view>
 
+    <text wx:if="{{sdtDescription}}" class="sdt-desc-banner">{{sdtDescription}}</text>
+
     <scroll-view class="tree-scroll" scroll-x="{{true}}" scroll-y="{{true}}" enhanced="{{true}}" bounces="{{false}}">
       <view class="tree-wrap" style="width: {{treeWidth}}rpx; height: {{treeHeight + 60}}rpx;">
-        <!-- 连线 + 节点 -->
+        <!-- 父节点到子节点的连线 -->
+        <view wx:for="{{astEdges}}" wx:key="id" class="ast-edge"
+              style="left: {{item.x1}}rpx; top: {{item.y1}}rpx; width: {{item.len}}rpx; transform: rotate({{item.angle}}deg);"></view>
+        <!-- 节点 -->
         <view wx:for="{{astData}}" wx:key="id" class="tree-node-wrap" style="left: {{item.x - item.w / 2}}rpx; top: {{item.y}}rpx; width: {{item.w}}rpx; height: {{item.h}}rpx;">
-          <!-- 父节点到子节点的连线通过 CSS 绘制 -->
-          <view class="node-card"
-                style="background: {{item.color}};"
-                data-node-id="{{item.id}}" bindtap="onToggleFold">
+          <view class="node-card" style="background: {{item.color}};">
             <text class="node-type">{{item.type}}</text>
             <text wx:if="{{item.lexeme}}" class="node-lexeme">{{item.lexeme}}</text>
             <text wx:if="{{showAttributes && item.val !== undefined}}" class="node-val">= {{item.val}}</text>

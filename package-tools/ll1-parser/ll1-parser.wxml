@@ -35,8 +35,12 @@
 
     <!-- Error / warnings -->
     <text wx:if="{{errorMessage}}" class="error-text">{{errorMessage}}</text>
+    <text wx:if="{{parseErrorMessage}}" class="error-text">{{parseErrorMessage}}</text>
     <text wx:if="{{hasLeftRecursion && parsed}}" class="warn-text">
       ⚠️ 存在左递归: {{leftRecursiveSymbolsStr}}。LL(1) 无法处理左递归，请消除左递归后再试。
+    </text>
+    <text wx:elif="{{hasConflicts && parsed}}" class="warn-text">
+      ⚠️ 预测分析表存在 LL(1) 冲突（见分析表红格），串分析将按冲突首项尝试推导。
     </text>
   </view>
 
@@ -220,7 +224,7 @@
     </view>
 
     <view wx:if="{{treeBuilt && treeNodes.length > 0}}" class="tree-container">
-      <view wx:for="{{treeNodes}}" wx:for-item="node" wx:key="index" class="tree-node" style="padding-left: {{node.depth * 52}}rpx">
+      <view wx:for="{{treeNodes}}" wx:for-item="node" wx:key="index" class="tree-node">
         <text class="tree-prefix">{{node.prefix}}</text>
         <text class="{{node.isNonTerminal ? 'tree-nt' : 'tree-t'}}">{{node.symbol}}</text>
       </view>

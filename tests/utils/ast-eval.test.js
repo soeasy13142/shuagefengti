@@ -119,6 +119,18 @@ describe('evaluateAST', function() {
     const result = evaluateAST(parseExpression('5/0').ast);
     expect(result).toBe('Error: division by zero');
   });
+
+  test('evaluates unary minus and truncates negative division toward zero', function() {
+    expect(evaluateAST(parseExpression('-5 + 2').ast)).toBe(-3);
+    expect(evaluateAST(parseExpression('-(3 + 4)').ast)).toBe(-7);
+    expect(evaluateAST(parseExpression('(0 - 7) / 2').ast)).toBe(-3);
+  });
+
+  test('annotates PAREN node with value type int', function() {
+    const annotated = annotateTypes(parseExpression('(3 + 4)').ast);
+    expect(annotated.type).toBe('PAREN');
+    expect(annotated.attributes.type).toBe('int');
+  });
 });
 
 describe('annotateTypes', function() {

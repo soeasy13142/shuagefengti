@@ -19,6 +19,7 @@ const NODE_COLORS = {
   NUM: '#6b8c3e',
   ID: '#996644',
   PAREN: '#5a7d9a',
+  NEG: '#8c6294',
   ADD: '#cc785c',
   SUB: '#cc785c',
   MUL: '#cc785c',
@@ -28,6 +29,13 @@ const NODE_COLORS = {
 function getNodeColor(type) {
   return NODE_COLORS[type] || '#8a8580';
 }
+
+const LAYOUT_OPTS = {
+  nodeWidth: NODE_WIDTH,
+  nodeHeight: NODE_HEIGHT,
+  hGap: 60,
+  vGap: 80
+};
 
 Page({
   behaviors: [require('../../utils/nav-theme').navThemeBehavior],
@@ -40,8 +48,8 @@ Page({
     // 解析结果
     tokens: [],
     highlightedToken: -1,
-    ast: null,
     astData: null,   // flat list for wxml rendering
+    astEdges: [],
     evalResult: null,
     isEvalError: false,
     errorMessage: '',
@@ -50,12 +58,13 @@ Page({
     steps: [],
     currentStep: -1,
     totalSteps: 0,
+    sdtStepIndex: -1,
+    sdtDescription: '',
     parsePhase: 'input', // 'input' | 'tokens' | 'ast' | 'sdt'
     sdtRules: [],
 
     // 树渲染
     canvasWidth: 700,
-    nodePositions: {},
     treeWidth: 0,
     treeHeight: 0,
 
@@ -69,6 +78,7 @@ Page({
   },
 
   onLoad: function() {
+    this._ast = null;
     const rules = getSdtRules();
     this.setData({
       sdtRules: rules,
@@ -129,30 +139,27 @@ Page({
     const ast = result.ast;
     const annotatedAst = annotateTypes(ast);
     const evalVal = evaluateAST(ast);
-    const layout = layoutTree(annotatedAst, {
-      nodeWidth: NODE_WIDTH,
-      nodeHeight: NODE_HEIGHT,
-      hGap: 60,
-      vGap: 100
-    });
-
+    const layout = layoutTree(annotatedAst, LAYOUT_OPTS);
     const flatTree = this._flattenTree(annotatedAst, layout.nodePositions);
+
+    this._ast = annotatedAst;
 
     this.setData({
       tokens: result.tokens,
       highlightedToken: -1,
-      ast: annotatedAst,
       astData: flatTree,
+      astEdges: layout.edges,
       evalResult: evalVal,
       isEvalError: typeof evalVal === 'string',
       steps: result.steps,
       currentStep: -1,
       totalSteps: result.steps.length,
+      sdtStepIndex: -1,
+      sdtDescription: '',
       parsePhase: 'tokens',
       errorMessage: '',
       showError: false,
       errorText: '',
-      nodePositions: layout.nodePositions,
       treeWidth: layout.width,
       treeHeight: layout.height,
       showAttributes: true,
@@ -161,18 +168,20 @@ Page({
   },
 
   onReset: function() {
+    this._ast = null;
     this.setData({
       tokens: [],
       highlightedToken: -1,
-      ast: null,
       astData: null,
+      astEdges: [],
       evalResult: null,
       isEvalError: false,
       steps: [],
       currentStep: -1,
       totalSteps: 0,
+      sdtStepIndex: -1,
+      sdtDescription: '',
       parsePhase: 'input',
-      nodePositions: {},
       treeWidth: 0,
       treeHeight: 0,
       showError: false,
@@ -194,10 +203,11 @@ Page({
     if (this.data.parsePhase === 'tokens') {
       const nextTok = this.data.highlightedToken + 1;
       if (nextTok < this.data.tokens.length) {
-        this.setData({ highlightedToken: nextTok });
+        const patch = { highlightedToken: nextTok };
         if (nextTok === this.data.tokens.length - 1) {
-          this.setData({ parsePhase: 'ast' });
+          patch.parsePhase = 'ast';
         }
+        this.setData(patch);
       }
       return;
     }
@@ -205,39 +215,38 @@ Page({
     if (this.data.parsePhase === 'ast') {
       const nextStep = this.data.currentStep + 1;
       if (nextStep < this.data.totalSteps) {
-        this.setData({ currentStep: nextStep, parsePhase: 'ast' });
+        const patch = { currentStep: nextStep, parsePhase: 'ast' };
         if (nextStep === this.data.totalSteps - 1) {
-          this.setData({ parsePhase: 'sdt' });
+          patch.parsePhase = 'sdt';
+          patch.sdtStepIndex = -1;
+          patch.sdtDescription = '进入 SDT 步进求值，继续点「单步」逐节点计算属性';
         }
+        this.setData(patch);
       }
       return;
     }
 
     if (this.data.parsePhase === 'sdt') {
-      if (!this.data.ast) { return; }
-      const stepIdx = this.data.currentStep + 1;
-      const sdtResult = applySdtStep(this.data.ast, stepIdx);
+      if (!this._ast) { return; }
+      const nextSdt = this.data.sdtStepIndex + 1;
+      const sdtResult = applySdtStep(this._ast, nextSdt);
       if (sdtResult.node) {
-        const layout = layoutTree(sdtResult.node, {
-          nodeWidth: NODE_WIDTH,
-          nodeHeight: NODE_HEIGHT,
-          hGap: 60,
-          vGap: 100
-        });
-        const flatTree = this._flattenTree(sdtResult.node, layout.nodePositions);
-        const evalVal = evaluateAST(sdtResult.node);
+        const annotated = annotateTypes(sdtResult.node);
+        const layout = layoutTree(annotated, LAYOUT_OPTS);
+        const flatTree = this._flattenTree(annotated, layout.nodePositions);
+        const evalVal = evaluateAST(annotated);
+        this._ast = annotated;
         this.setData({
-          ast: sdtResult.node,
           astData: flatTree,
-          currentStep: stepIdx,
-          nodePositions: layout.nodePositions,
+          astEdges: layout.edges,
+          sdtStepIndex: nextSdt,
+          sdtDescription: sdtResult.description || '',
           treeWidth: layout.width,
           treeHeight: layout.height,
           evalResult: evalVal,
           isEvalError: typeof evalVal === 'string'
         });
       }
-      return;
     }
   },
 
@@ -269,9 +278,15 @@ Page({
     }
 
     if (this.data.parsePhase === 'sdt') {
-      const prevSdt = this.data.currentStep - 1;
+      const prevSdt = this.data.sdtStepIndex - 1;
       if (prevSdt < 0) {
-        this.setData({ parsePhase: 'ast', currentStep: this.data.totalSteps - 1 });
+        this._rebuildToSdtStep(-1);
+        this.setData({
+          parsePhase: 'ast',
+          currentStep: this.data.totalSteps - 1,
+          sdtStepIndex: -1,
+          sdtDescription: ''
+        });
       } else {
         this._rebuildToSdtStep(prevSdt);
       }
@@ -286,50 +301,33 @@ Page({
     try {
       result = parseExpression(expr);
     } catch (_e) {
+      this._ast = null;
       this.setData({ showError: true, errorText: _e.message || '解析错误', parsePhase: 'input', currentStep: -1 });
       return;
     }
-    let current = result.ast;
+    let current = annotateTypes(result.ast);
+    let lastDesc = '';
     for (let i = 0; i <= targetStep; i++) {
       const stepResult = applySdtStep(current, i);
-      if (stepResult.node) { current = stepResult.node; }
+      if (stepResult.node) {
+        current = annotateTypes(stepResult.node);
+        lastDesc = stepResult.description || '';
+      }
     }
-    const layout = layoutTree(current, {
-      nodeWidth: NODE_WIDTH,
-      nodeHeight: NODE_HEIGHT,
-      hGap: 60,
-      vGap: 100
-    });
+    const layout = layoutTree(current, LAYOUT_OPTS);
     const flatTree = this._flattenTree(current, layout.nodePositions);
     const evalVal = evaluateAST(current);
+    this._ast = current;
     this.setData({
-      ast: current,
       astData: flatTree,
-      currentStep: targetStep,
-      nodePositions: layout.nodePositions,
+      astEdges: layout.edges,
+      sdtStepIndex: targetStep,
+      sdtDescription: lastDesc,
       treeWidth: layout.width,
       treeHeight: layout.height,
       evalResult: evalVal,
       isEvalError: typeof evalVal === 'string'
     });
-  },
-
-  // ── 折叠/展开 ──
-
-  onToggleFold: function(e) {
-    const nodeIdStr = e.currentTarget.dataset.nodeId;
-    if (!nodeIdStr) { return; }
-    const nodeId = parseInt(nodeIdStr, 10);
-    if (isNaN(nodeId)) { return; }
-
-    const newData = this.data.astData.map(function(n) {
-      if (n.id === nodeId) {
-        return Object.assign({}, n, { folded: !n.folded });
-      }
-      return n;
-    });
-
-    this.setData({ astData: newData });
   },
 
   onToggleAttributes: function() {
@@ -342,12 +340,11 @@ Page({
     const flat = [];
     function flatten(n, depth) {
       if (!n) { return; }
-      const pos = positions[n.id] || { x: 0, y: 0, w: 120, h: 60 };
+      const pos = positions[n.id] || { x: 0, y: 0, w: NODE_WIDTH, h: NODE_HEIGHT };
       flat.push({
         id: n.id,
         type: n.type,
         lexeme: n.lexeme,
-        children: n.children,
         depth: depth,
         x: pos.x,
         y: pos.y,
@@ -356,7 +353,6 @@ Page({
         val: n.attributes ? n.attributes.val : undefined,
         typeAttr: n.attributes ? n.attributes.type : undefined,
         isLeaf: n.children.length === 0,
-        folded: false,
         color: getNodeColor(n.type)
       });
       for (let i = 0; i < n.children.length; i++) {

@@ -80,4 +80,16 @@ describe('layoutTree', function() {
     expect(result.width).toBeGreaterThan(0);
     expect(result.height).toBeGreaterThan(0);
   });
+
+  test('resolves overlaps inside single-child PAREN subtrees', function() {
+    const { parseExpression } = require('../../utils/ast-parser');
+    const ast = parseExpression('(3 + 4) * 2').ast;
+    const result = layoutTree(ast);
+    const paren = ast.children[0];
+    const add = paren.children[0];
+    const p3 = result.nodePositions[add.children[0].id];
+    const p4 = result.nodePositions[add.children[1].id];
+    expect(p4.x - p3.x).toBeGreaterThanOrEqual(NODE_WIDTH);
+    expect(result.edges.length).toBeGreaterThan(0);
+  });
 });

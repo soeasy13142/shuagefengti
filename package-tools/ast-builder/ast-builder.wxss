@@ -130,13 +130,13 @@
   border-radius: 12rpx;
   text-align: center;
   padding: 0 12rpx;
-  border: 2rpx solid #d4cfc4;
+  border: 2rpx solid var(--hairline);
 }
 
 .error-text {
   display: block;
   margin-top: 12rpx;
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 24rpx;
 }
 
@@ -162,7 +162,7 @@
 
 .token-active {
   border-color: var(--accent);
-  background: #f5ede8;
+  background: var(--cat-soft-2);
 }
 
 .token-type {
@@ -189,7 +189,7 @@
   flex-direction: row;
   align-items: center;
   padding: 8rpx 0;
-  border-bottom: 1rpx solid #d4cfc4;
+  border-bottom: 1rpx solid var(--hairline);
 }
 
 .step-item:last-child {
@@ -200,7 +200,8 @@
   width: 40rpx;
   height: 40rpx;
   border-radius: 20rpx;
-  background: #d4cfc4;
+  background: var(--surface-2);
+  border: 1rpx solid var(--hairline);
   color: var(--ink-mute);
   font-size: 20rpx;
   text-align: center;
@@ -233,12 +234,33 @@
   overflow: auto;
 }
 
+.sdt-desc-banner {
+  display: block;
+  padding: 12rpx 16rpx;
+  margin-bottom: 12rpx;
+  border-radius: 12rpx;
+  background: var(--cat-soft-2);
+  color: var(--ink);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
 .tree-wrap {
   position: relative;
 }
 
+.ast-edge {
+  position: absolute;
+  height: 3rpx;
+  background: var(--ink-subtle);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .tree-node-wrap {
   position: absolute;
+  z-index: 2;
 }
 
 .node-card {
@@ -298,7 +320,7 @@
   align-items: center;
   padding: 6rpx 0;
   font-size: 24rpx;
-  border-bottom: 1rpx solid #d4cfc4;
+  border-bottom: 1rpx solid var(--hairline);
 }
 
 .sdt-rule:last-child {
@@ -344,7 +366,7 @@
 }
 
 .result-error {
-  color: #c0392b;
+  color: var(--wrong);
 }
 
 .result-error-desc {
