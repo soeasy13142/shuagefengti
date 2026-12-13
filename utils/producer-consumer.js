@@ -121,6 +121,21 @@ function producerStep(state, item) {
     };
   }
 
+  if (state.semaphores.mutex.value <= 0) {
+    const { log, nextLogId: newNextLogId } = _makeLog(nextLogId, 'producer', '阻塞等待 mutex', {
+      stepCount: state.stepCount,
+      blocked: true
+    });
+    return {
+      state: Object.assign({}, state, {
+        steps: state.steps.concat([log]),
+        nextLogId: newNextLogId
+      }),
+      logs: [log],
+      blocked: true
+    };
+  }
+
   const stepCount = state.stepCount;
   const logs = [];
   let curSems = state.semaphores;
@@ -188,6 +203,21 @@ function consumerStep(state) {
   if (state.semaphores.full.value <= 0) {
     // 缓冲区空，消费者阻塞
     const { log, nextLogId: newNextLogId } = _makeLog(nextLogId, 'consumer', '阻塞等待 full', {
+      stepCount: state.stepCount,
+      blocked: true
+    });
+    return {
+      state: Object.assign({}, state, {
+        steps: state.steps.concat([log]),
+        nextLogId: newNextLogId
+      }),
+      logs: [log],
+      blocked: true
+    };
+  }
+
+  if (state.semaphores.mutex.value <= 0) {
+    const { log, nextLogId: newNextLogId } = _makeLog(nextLogId, 'consumer', '阻塞等待 mutex', {
       stepCount: state.stepCount,
       blocked: true
     });

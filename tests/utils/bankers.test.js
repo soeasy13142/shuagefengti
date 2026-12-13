@@ -113,4 +113,11 @@ describe('isSafeState', () => {
     expect(typeof step.needLEWork).toBe('boolean');
     expect(step.newWork).toBeDefined();
   });
+
+  test('rejects negative or non-integer values in max, allocation, or available', () => {
+    expect(() => calculateNeed([[-1, 2]], [[0, 1]])).toThrow('non-negative');
+    expect(() => calculateNeed([[2, 2]], [[0, -1]])).toThrow('non-negative');
+    expect(() => isSafeState([[2, 2]], [[1, 1]], [-1, 0])).toThrow('non-negative');
+    expect(() => isSafeState([[2.5, 2]], [[1, 1]], [1, 1])).toThrow('non-negative');
+  });
 });

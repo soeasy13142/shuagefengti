@@ -84,9 +84,9 @@ const RAG_PRESETS = [
 const BANKER_PRESETS = [
   {
     name: '安全 (经典)',
-    max: [[7, 5, 3], [3, 2, 2], [9, 0, 2]],
-    allocation: [[0, 1, 0], [2, 0, 0], [3, 0, 2]],
-    available: [3, 3, 2]
+    max: [[4, 2, 2], [3, 2, 1], [6, 1, 2]],
+    allocation: [[1, 1, 1], [2, 1, 0], [1, 0, 1]],
+    available: [2, 2, 2]
   },
   {
     name: '不安全',
@@ -115,21 +115,24 @@ Page({
     nodePositions: {},
     visualEdges: [],
     ragResult: null,
+    ragDeadlockedText: '',
+    ragCycleText: '',
     ragError: '',
     deadlockSet: [],
+    deadlockMap: {},
     presets: RAG_PRESETS,
     // ── Banker's ──
     processCount: 3,
     resourceCount: 3,
-    bankerMax: [[7,5,3],[3,2,2],[9,0,2]],
-    bankerAllocation: [[0,1,0],[2,0,0],[3,0,2]],
-    bankerAvailable: [3,3,2],
+    bankerMax: [[4, 2, 2], [3, 2, 1], [6, 1, 2]],
+    bankerAllocation: [[1, 1, 1], [2, 1, 0], [1, 0, 1]],
+    bankerAvailable: [2, 2, 2],
     bankerNeed: [],
     bankerResult: null,
+    bankerSafeSequenceText: '',
+    bankerStepsDisplay: [],
     bankerPresets: BANKER_PRESETS
   },
-
-  _nodeCounter: { p: 0, r: 0 },
 
   _checkFirstVisit: function() {
     try {
@@ -162,6 +165,15 @@ Page({
   onLoad: function() {
     const rag = require('../../utils/rag');
     this._rag = rag;
+    this._nodeCounter = { p: 0, r: 0 };
+    this._lastDragTs = 0;
+    this._rpxScale = 2;
+    try {
+      const info = wx.getSystemInfoSync();
+      if (info && info.windowWidth > 0) {
+        this._rpxScale = 750 / info.windowWidth;
+      }
+    } catch (e) { /* 默认 2 */ }
     this.setData({ rag: this._rag.createRag() });
     this._computeNodePositions();
     this._updateVisualEdges();
@@ -178,7 +190,16 @@ Page({
 
   // ── Tab Switching ──
   switchMode: function(e) {
-    this.setData({ mode: e.currentTarget.dataset.mode, ragResult: null, bankerResult: null });
+    this.setData({
+      mode: e.currentTarget.dataset.mode,
+      ragResult: null,
+      ragDeadlockedText: '',
+      ragCycleText: '',
+      ragError: '',
+      bankerResult: null,
+      bankerSafeSequenceText: '',
+      bankerStepsDisplay: []
+    });
   },
 
   // ═══════════════ RAG Mode ═══════════════
@@ -191,7 +212,15 @@ Page({
     this._nodeCounter.p++;
     const pid = 'P' + this._nodeCounter.p;
     const newRag = this._rag.addProcess(this.data.rag, pid, pid);
-    this.setData({ rag: newRag, ragResult: null, ragError: '' });
+    this.setData({
+      rag: newRag,
+      ragResult: null,
+      ragDeadlockedText: '',
+      ragCycleText: '',
+      ragError: '',
+      deadlockSet: [],
+      deadlockMap: {}
+    });
     this._computeNodePositions();
     this._updateVisualEdges();
   },
@@ -204,7 +233,15 @@ Page({
     this._nodeCounter.r++;
     const rid = 'R' + this._nodeCounter.r;
     const newRag = this._rag.addResource(this.data.rag, rid, rid, 1);
-    this.setData({ rag: newRag, ragResult: null, ragError: '' });
+    this.setData({
+      rag: newRag,
+      ragResult: null,
+      ragDeadlockedText: '',
+      ragCycleText: '',
+      ragError: '',
+      deadlockSet: [],
+      deadlockMap: {}
+    });
     this._computeNodePositions();
     this._updateVisualEdges();
   },
@@ -234,7 +271,15 @@ Page({
   _createEdge: function(from, to) {
     try {
       const newRag = this._rag.addEdge(this.data.rag, from, to, this.data.edgeType, 1);
-      this.setData({ rag: newRag, ragResult: null, ragError: '' });
+      this.setData({
+        rag: newRag,
+        ragResult: null,
+        ragDeadlockedText: '',
+        ragCycleText: '',
+        ragError: '',
+        deadlockSet: [],
+        deadlockMap: {}
+      });
       this._updateVisualEdges();
     } catch (err) {
       wx.showToast({ title: err.message, icon: 'none' });
@@ -244,7 +289,16 @@ Page({
   onRemoveNode: function(e) {
     const id = e.currentTarget.dataset.id;
     const newRag = this._rag.removeNode(this.data.rag, id);
-    this.setData({ rag: newRag, selectedNode: null, ragResult: null, ragError: '' });
+    this.setData({
+      rag: newRag,
+      selectedNode: null,
+      ragResult: null,
+      ragDeadlockedText: '',
+      ragCycleText: '',
+      ragError: '',
+      deadlockSet: [],
+      deadlockMap: {}
+    });
     this._computeNodePositions();
     this._updateVisualEdges();
   },
@@ -256,18 +310,45 @@ Page({
   onDetectDeadlock: function() {
     const errors = this._rag.getRagErrors(this.data.rag);
     if (errors.length > 0) {
-      this.setData({ ragError: errors.join('；'), ragResult: null });
+      this.setData({
+        ragError: errors.join('；'),
+        ragResult: null,
+        ragDeadlockedText: '',
+        ragCycleText: '',
+        deadlockSet: [],
+        deadlockMap: {}
+      });
       return;
     }
 
     const result = this._rag.detectDeadlock(this.data.rag);
     const deadlockSet = result.hasDeadlock ? result.deadlockedProcesses : [];
-    this.setData({ ragResult: result, ragError: '', deadlockSet: deadlockSet });
+    const deadlockMap = {};
+    deadlockSet.forEach(function(pid) { deadlockMap[pid] = true; });
+    this.setData({
+      ragResult: result,
+      ragDeadlockedText: deadlockSet.join(', '),
+      ragCycleText: result.cycle && result.cycle.length > 0 ? result.cycle.join(' → ') : '',
+      ragError: '',
+      deadlockSet: deadlockSet,
+      deadlockMap: deadlockMap
+    });
   },
 
   onResetRag: function() {
     this._nodeCounter = { p: 0, r: 0 };
-    this.setData({ rag: this._rag.createRag(), selectedNode: null, ragResult: null, ragError: '', deadlockSet: [], nodePositions: {}, visualEdges: [] });
+    this.setData({
+      rag: this._rag.createRag(),
+      selectedNode: null,
+      ragResult: null,
+      ragDeadlockedText: '',
+      ragCycleText: '',
+      ragError: '',
+      deadlockSet: [],
+      deadlockMap: {},
+      nodePositions: {},
+      visualEdges: []
+    });
   },
 
   loadPreset: function(e) {
@@ -280,7 +361,16 @@ Page({
     preset.resources.forEach(function(r) { rag = this._rag.addResource(rag, r.id, r.id, r.total); }.bind(this));
     preset.edges.forEach(function(ed) { rag = this._rag.addEdge(rag, ed.from, ed.to, ed.type, ed.count); }.bind(this));
 
-    this.setData({ rag: rag, selectedNode: null, ragResult: null, ragError: '', deadlockSet: [] });
+    this.setData({
+      rag: rag,
+      selectedNode: null,
+      ragResult: null,
+      ragDeadlockedText: '',
+      ragCycleText: '',
+      ragError: '',
+      deadlockSet: [],
+      deadlockMap: {}
+    });
     this._computeNodePositions();
     this._updateVisualEdges();
   },
@@ -300,21 +390,27 @@ Page({
 
   onNodeTouchMove: function(e) {
     if (!this._dragTarget) return;
+    const now = Date.now();
+    if (now - this._lastDragTs < 32) return;
+    this._lastDragTs = now;
+
     const touch = e.touches[0];
     if (!touch) return;
 
     const id = this._dragTarget;
+    const scale = this._rpxScale || 2;
     const dx = touch.clientX - this._dragStartX;
     const dy = touch.clientY - this._dragStartY;
 
-    // Convert px to rpx (roughly 2x)
-    const newX = Math.max(10, Math.min(600, this._dragOrigX + dx * 2));
-    const newY = Math.max(10, Math.min(500, this._dragOrigY + dy * 2));
+    const newX = Math.max(10, Math.min(580, Math.round(this._dragOrigX + dx * scale)));
+    const newY = Math.max(10, Math.min(480, Math.round(this._dragOrigY + dy * scale)));
 
-    const positions = JSON.parse(JSON.stringify(this.data.nodePositions));
-    positions[id] = { x: newX, y: newY };
-    this.setData({ nodePositions: positions });
-    this._updateVisualEdges();
+    const nextPositions = Object.assign({}, this.data.nodePositions, { [id]: { x: newX, y: newY } });
+    const visualEdges = this._buildVisualEdges(this.data.rag, nextPositions);
+    this.setData({
+      ['nodePositions.' + id]: { x: newX, y: newY },
+      visualEdges: visualEdges
+    });
   },
 
   onNodeTouchEnd: function() {
@@ -350,30 +446,44 @@ Page({
     this.setData({ nodePositions: positions });
   },
 
-  _updateVisualEdges: function() {
+  _buildVisualEdges: function(rag, pos) {
     const edges = [];
-    const pos = this.data.nodePositions;
-    const rag = this.data.rag;
+    const processSet = {};
+    rag.processes.forEach(function(p) { processSet[p.id] = true; });
 
     rag.edges.forEach(function(e) {
       const fromPos = pos[e.from];
       const toPos = pos[e.to];
       if (!fromPos || !toPos) return;
 
-      const dx = toPos.x - fromPos.x;
-      const dy = toPos.y - fromPos.y;
-      const length = Math.sqrt(dx * dx + dy * dy);
+      const r1 = processSet[e.from] ? 40 : 50;
+      const r2 = processSet[e.to] ? 40 : 50;
+      const cx1 = fromPos.x + r1;
+      const cy1 = fromPos.y + r1;
+      const cx2 = toPos.x + r2;
+      const cy2 = toPos.y + r2;
+
+      const dx = cx2 - cx1;
+      const dy = cy2 - cy1;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const ux = dist > 0 ? dx / dist : 0;
+      const uy = dist > 0 ? dy / dist : 0;
       const angle = Math.atan2(dy, dx) * 180 / Math.PI;
 
       edges.push({
-        x1: fromPos.x + 40,
-        y1: fromPos.y + 40,
-        length: length - 80,
+        x1: Math.round(cx1 + ux * r1),
+        y1: Math.round(cy1 + uy * r1),
+        length: Math.max(0, Math.round(dist - r1 - r2)),
         angle: angle,
         type: e.type
       });
     });
 
+    return edges;
+  },
+
+  _updateVisualEdges: function() {
+    const edges = this._buildVisualEdges(this.data.rag, this.data.nodePositions);
     this.setData({ visualEdges: edges });
   },
 
@@ -437,24 +547,39 @@ Page({
 
   onBankerInput: function(e) {
     const matrix = e.currentTarget.dataset.matrix;
-    const row = parseInt(e.currentTarget.dataset.row);
-    const col = parseInt(e.currentTarget.dataset.col);
-    const val = parseInt(e.detail.value) || 0;
+    const row = parseInt(e.currentTarget.dataset.row, 10);
+    const col = parseInt(e.currentTarget.dataset.col, 10);
+    const parsed = parseInt(e.detail.value, 10);
+    const val = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
 
     const key = matrix === 'max' ? 'bankerMax' : 'bankerAllocation';
-    const data = JSON.parse(JSON.stringify(this.data[key]));
+    const current = this.data[key];
+    if (!current[row] || col < 0 || col >= current[row].length) return;
+    const data = current.map(function(r) { return r.slice(); });
     data[row][col] = val;
-    this.setData({ [key]: data, bankerResult: null });
+    this.setData({
+      [key]: data,
+      bankerResult: null,
+      bankerSafeSequenceText: '',
+      bankerStepsDisplay: []
+    });
     this._computeNeed();
   },
 
   onBankerAvailableInput: function(e) {
-    const col = parseInt(e.currentTarget.dataset.col);
-    const val = parseInt(e.detail.value) || 0;
+    const col = parseInt(e.currentTarget.dataset.col, 10);
+    const parsed = parseInt(e.detail.value, 10);
+    const val = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
 
     const data = this.data.bankerAvailable.slice();
+    if (col < 0 || col >= data.length) return;
     data[col] = val;
-    this.setData({ bankerAvailable: data, bankerResult: null });
+    this.setData({
+      bankerAvailable: data,
+      bankerResult: null,
+      bankerSafeSequenceText: '',
+      bankerStepsDisplay: []
+    });
   },
 
   _computeNeed: function() {
@@ -462,7 +587,12 @@ Page({
       const need = calculateNeed(this.data.bankerMax, this.data.bankerAllocation);
       this.setData({ bankerNeed: need });
     } catch (err) {
-      this.setData({ bankerNeed: [], bankerResult: null });
+      this.setData({
+        bankerNeed: [],
+        bankerResult: null,
+        bankerSafeSequenceText: '',
+        bankerStepsDisplay: []
+      });
     }
   },
 
@@ -473,23 +603,36 @@ Page({
         this.data.bankerAllocation,
         this.data.bankerAvailable
       );
-      this.setData({ bankerResult: result });
+      const stepsDisplay = result.steps.map(function(s) {
+        return {
+          process: s.process,
+          needLEWork: s.needLEWork,
+          needText: s.need.join(', '),
+          workText: s.work.join(', '),
+          newWorkText: s.newWork ? s.newWork.join(', ') : ''
+        };
+      });
+      this.setData({
+        bankerResult: result,
+        bankerSafeSequenceText: result.safeSequence.join(' → '),
+        bankerStepsDisplay: stepsDisplay
+      });
     } catch (err) {
       wx.showToast({ title: err.message, icon: 'none' });
     }
   },
 
   onResetBankers: function() {
-    const defaultMax = [[7,5,3],[3,2,2],[9,0,2]];
-    const defaultAlloc = [[0,1,0],[2,0,0],[3,0,2]];
-    const defaultAvail = [3,3,2];
+    const preset = BANKER_PRESETS[0];
     this.setData({
-      processCount: 3,
-      resourceCount: 3,
-      bankerMax: defaultMax,
-      bankerAllocation: defaultAlloc,
-      bankerAvailable: defaultAvail,
-      bankerResult: null
+      processCount: preset.max.length,
+      resourceCount: preset.max[0].length,
+      bankerMax: preset.max.map(function(r) { return r.slice(); }),
+      bankerAllocation: preset.allocation.map(function(r) { return r.slice(); }),
+      bankerAvailable: preset.available.slice(),
+      bankerResult: null,
+      bankerSafeSequenceText: '',
+      bankerStepsDisplay: []
     });
     this._computeNeed();
   },
@@ -499,10 +642,12 @@ Page({
     this.setData({
       processCount: preset.max.length,
       resourceCount: preset.max[0].length,
-      bankerMax: JSON.parse(JSON.stringify(preset.max)),
-      bankerAllocation: JSON.parse(JSON.stringify(preset.allocation)),
+      bankerMax: preset.max.map(function(r) { return r.slice(); }),
+      bankerAllocation: preset.allocation.map(function(r) { return r.slice(); }),
       bankerAvailable: preset.available.slice(),
-      bankerResult: null
+      bankerResult: null,
+      bankerSafeSequenceText: '',
+      bankerStepsDisplay: []
     });
     this._computeNeed();
   }

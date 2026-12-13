@@ -11,11 +11,11 @@
 
     <view class="config-row">
       <text class="config-label">页大小</text>
-      <picker class="config-picker" mode="selector" range="{{pageSizes}}" bindchange="onPageSizeChange">
+      <picker class="config-picker" mode="selector" range="{{pageSizes}}" value="{{pageSizeIndex}}" bindchange="onPageSizeChange">
         <view class="picker-text">{{pageSize}} B</view>
       </picker>
       <text class="config-label">帧数</text>
-      <picker class="config-picker" mode="selector" range="{{frameCounts}}" bindchange="onFrameCountChange">
+      <picker class="config-picker" mode="selector" range="{{frameCounts}}" value="{{frameCountIndex}}" bindchange="onFrameCountChange">
         <view class="picker-text">{{frameCount}} 帧</view>
       </picker>
     </view>
@@ -115,7 +115,7 @@
     </view>
     <view class="metric-card">
       <text class="metric-label">算法</text>
-      <text class="metric-value">{{algorithm.toUpperCase()}}</text>
+      <text class="metric-value">{{algorithmLabel}}</text>
     </view>
   </view>
 

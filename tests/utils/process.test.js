@@ -1,6 +1,7 @@
 const {
   validateProcess,
   randomProcesses,
+  nextProcessPid,
   pidColor,
   PALETTE,
   MAX_PROCESSES
@@ -105,6 +106,24 @@ describe('randomProcesses', () => {
       expect(Number.isInteger(p.arrival)).toBe(true);
       expect(Number.isInteger(p.burst)).toBe(true);
     }
+  });
+});
+
+describe('nextProcessPid', () => {
+  test('never collides with existing PIDs after deleting middle process (takes max+1)', () => {
+    const existing = [
+      { pid: 'P1', arrival: 0, burst: 2 },
+      { pid: 'P3', arrival: 1, burst: 3 }
+    ];
+    expect(nextProcessPid(existing)).toBe('P4');
+  });
+
+  test('picks next free PID when sequential', () => {
+    const existing = [
+      { pid: 'P1', arrival: 0, burst: 2 },
+      { pid: 'P2', arrival: 1, burst: 3 }
+    ];
+    expect(nextProcessPid(existing)).toBe('P3');
   });
 });
 

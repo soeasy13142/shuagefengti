@@ -20,7 +20,7 @@
 .error-text {
   display: block;
   margin-top: 12rpx;
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 24rpx;
 }
 
@@ -87,7 +87,7 @@
 
 .dir-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .icon-btn {
@@ -133,7 +133,7 @@
 
 .algo-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* ======================== 磁道轴 ======================== */
@@ -163,14 +163,15 @@
 
 .scale-label {
   font-size: 18rpx;
-  color: #8e8b82;
+  color: var(--ink-subtle);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
 .track-axis {
   position: relative;
-  height: 80rpx;
-  background: #faf9f5;
+  height: 96rpx;
+  background: var(--surface-2);
+  border: 2rpx solid var(--hairline);
   border-radius: 12rpx;
   margin-bottom: 8rpx;
 }
@@ -180,7 +181,7 @@
   top: 8rpx;
   width: 4rpx;
   height: 24rpx;
-  background: #6c6a64;
+  background: var(--ink-mute);
   border-radius: 2rpx;
   transform: translateX(-50%);
 }
@@ -191,7 +192,7 @@
   left: 50%;
   transform: translateX(-50%);
   font-size: 18rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   white-space: nowrap;
 }
@@ -206,7 +207,7 @@
 
 .track-head-text {
   font-size: 36rpx;
-  color: #cc785c;
+  color: var(--accent);
 }
 
 .path-segment {
@@ -220,7 +221,7 @@
   width: 100%;
   height: 100%;
   border-radius: 2rpx;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .track-order {
@@ -235,7 +236,7 @@
 
 .order-num {
   font-size: 18rpx;
-  color: #cc785c;
+  color: var(--accent);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   font-weight: 600;
 }
@@ -418,7 +419,7 @@
 
 .ctrl-play:active { background: var(--accent-press); }
 
-.ctrl-play .ctrl-icon { color: #fff; font-size: 32rpx; }
+.ctrl-play .ctrl-icon { color: var(--on-accent); font-size: 32rpx; }
 
 .ctrl-icon {
   font-size: 28rpx;

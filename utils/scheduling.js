@@ -10,24 +10,39 @@
 const DEFAULT_MFQ_QUEUES = [2, 4, 8];
 
 /**
- * 比较函数：先 arrival，再 pid 字典序
+ * 比较函数：先 arrival，再 pid 字典序，再原始顺序
  */
 function _byArrivalThenPid(a, b) {
   if (a.arrival !== b.arrival) return a.arrival - b.arrival;
-  return a.pid.localeCompare(b.pid);
+  const cmp = a.pid.localeCompare(b.pid);
+  if (cmp !== 0) return cmp;
+  return (a._order || 0) - (b._order || 0);
 }
 
 /**
- * 找下一个未完成且已到达的进程最早到达时间
+ * 过滤非法进程并附带原始索引，防止非法输入或重复 PID 导致死循环或崩溃
  */
-function _nextArrivalTime(processes, completed) {
-  let t = Infinity;
-  for (const p of processes) {
-    if (!completed.has(p.pid) && p.arrival < t) {
-      t = p.arrival;
+function _sanitizeProcesses(processes) {
+  if (!Array.isArray(processes) || processes.length === 0) return [];
+  const valid = [];
+  for (let i = 0; i < processes.length; i++) {
+    const p = processes[i];
+    if (
+      p &&
+      typeof p === 'object' &&
+      typeof p.pid === 'string' &&
+      p.pid.trim() !== '' &&
+      typeof p.arrival === 'number' &&
+      Number.isFinite(p.arrival) &&
+      p.arrival >= 0 &&
+      typeof p.burst === 'number' &&
+      Number.isFinite(p.burst) &&
+      p.burst > 0
+    ) {
+      valid.push({ pid: p.pid, arrival: p.arrival, burst: p.burst, _order: i });
     }
   }
-  return t;
+  return valid;
 }
 
 /**
@@ -36,8 +51,8 @@ function _nextArrivalTime(processes, completed) {
  * @returns {Array<{ pid: string, start: number, end: number }>}
  */
 function fcfs(processes) {
-  if (!Array.isArray(processes) || processes.length === 0) return [];
-  const sorted = processes.slice().sort(_byArrivalThenPid);
+  const sorted = _sanitizeProcesses(processes).sort(_byArrivalThenPid);
+  if (sorted.length === 0) return [];
   const gantt = [];
   let t = 0;
   for (const p of sorted) {
@@ -50,51 +65,68 @@ function fcfs(processes) {
 
 /**
  * SJF（非抢占）：每次从 ready 队列里选 burst 最短的；同 burst 时按 pid 字典序
+ * 按进程索引跟踪完成状态，防御重复 PID 导致死循环
  * @param {Array<{ pid: string, arrival: number, burst: number }>} processes
  * @returns {Array<{ pid: string, start: number, end: number }>}
  */
 function sjf(processes) {
-  if (!Array.isArray(processes) || processes.length === 0) return [];
-  const completed = new Set();
+  const items = _sanitizeProcesses(processes);
+  if (items.length === 0) return [];
+  const completed = new Array(items.length).fill(false);
+  let completedCount = 0;
   const gantt = [];
   let t = 0;
 
-  while (completed.size < processes.length) {
-    const ready = processes.filter(p =>
-      !completed.has(p.pid) && p.arrival <= t
-    );
+  while (completedCount < items.length) {
+    const ready = [];
+    for (let i = 0; i < items.length; i++) {
+      if (!completed[i] && items[i].arrival <= t) {
+        ready.push(i);
+      }
+    }
     if (ready.length === 0) {
-      t = _nextArrivalTime(processes, completed);
+      let nextT = Infinity;
+      for (let i = 0; i < items.length; i++) {
+        if (!completed[i] && items[i].arrival < nextT) {
+          nextT = items[i].arrival;
+        }
+      }
+      if (nextT === Infinity) break;
+      t = nextT;
       continue;
     }
-    ready.sort((a, b) => {
+    ready.sort((ia, ib) => {
+      const a = items[ia];
+      const b = items[ib];
       if (a.burst !== b.burst) return a.burst - b.burst;
-      return a.pid.localeCompare(b.pid);
+      const cmp = a.pid.localeCompare(b.pid);
+      if (cmp !== 0) return cmp;
+      return a._order - b._order;
     });
-    const p = ready[0];
+    const idx = ready[0];
+    const p = items[idx];
     gantt.push({ pid: p.pid, start: t, end: t + p.burst });
     t += p.burst;
-    completed.add(p.pid);
+    completed[idx] = true;
+    completedCount++;
   }
   return gantt;
 }
 
 /**
- * 在 (admitIdx 之后, currentTime 之前或等于) 的进程中找出已到达但未在 readyQueue 里出现的，全部入队
+ * 准入在 [admitIdx 之后, arrival <= currentTime] 内新到达的进程索引
  */
-function _admitNew(queue, sorted, admitIdx, currentTime, inQueue) {
+function _admitNew(queue, sorted, admitIdx, currentTime) {
   while (admitIdx < sorted.length && sorted[admitIdx].arrival <= currentTime) {
-    if (!inQueue.has(sorted[admitIdx].pid)) {
-      queue.push(sorted[admitIdx].pid);
-      inQueue.add(sorted[admitIdx].pid);
-    }
+    queue.push(admitIdx);
     admitIdx++;
   }
   return admitIdx;
 }
 
 /**
- * Round-Robin：用 quantum 切片，到时间片放回 ready 队尾
+ * Round-Robin：用 quantum 切片，先准入新到达进程，再将时间片耗尽的未完成进程放回队尾
+ * 按进程索引跟踪剩余时间与队列成员，防御重复 PID 导致死循环
  * @param {Array<{ pid: string, arrival: number, burst: number }>} processes
  * @param {number} quantum ≥ 1
  * @returns {Array<{ pid: string, start: number, end: number }>}
@@ -104,39 +136,38 @@ function rr(processes, quantum) {
   if (typeof quantum !== 'number' || quantum < 1 || !Number.isInteger(quantum)) {
     throw new Error('rr: quantum must be a positive integer');
   }
-  const sorted = processes.slice().sort(_byArrivalThenPid);
-  const remaining = new Map();
-  for (const p of sorted) remaining.set(p.pid, p.burst);
+  const sorted = _sanitizeProcesses(processes).sort(_byArrivalThenPid);
+  if (sorted.length === 0) return [];
+  const remaining = sorted.map((p) => p.burst);
 
   const queue = [];
-  const inQueue = new Set();
   let admitIdx = 0;
   let t = 0;
   const gantt = [];
   let completed = 0;
 
   while (completed < sorted.length) {
-    admitIdx = _admitNew(queue, sorted, admitIdx, t, inQueue);
+    admitIdx = _admitNew(queue, sorted, admitIdx, t);
     if (queue.length === 0) {
+      if (admitIdx >= sorted.length) break;
       t = sorted[admitIdx].arrival;
       continue;
     }
-    const pid = queue.shift();
-    inQueue.delete(pid);
-    const remainingBurst = remaining.get(pid);
+    const idx = queue.shift();
+    const p = sorted[idx];
+    const remainingBurst = remaining[idx];
     const slice = Math.min(remainingBurst, quantum);
-    gantt.push({ pid, start: t, end: t + slice });
+    gantt.push({ pid: p.pid, start: t, end: t + slice });
     t += slice;
-    remaining.set(pid, remainingBurst - slice);
+    remaining[idx] = remainingBurst - slice;
 
-    // 先放回队尾（如果未完成），再准入新进程 —— 保证同时间片原进程优先于新到达
-    const done = remaining.get(pid) === 0;
-    if (!done) {
-      queue.push(pid);
-      inQueue.add(pid);
+    // 先准入 [t_start, t] 内到达的新进程，再将时间片耗尽的未完成进程放回队尾
+    admitIdx = _admitNew(queue, sorted, admitIdx, t);
+    if (remaining[idx] <= 0) {
+      completed++;
+    } else {
+      queue.push(idx);
     }
-    admitIdx = _admitNew(queue, sorted, admitIdx, t, inQueue);
-    if (done) completed++;
   }
   return gantt;
 }
@@ -160,9 +191,9 @@ function mfq(processes, queues) {
       throw new Error('mfq: each queue quantum must be a positive integer');
     }
   }
-  const sorted = processes.slice().sort(_byArrivalThenPid);
-  const remaining = new Map();
-  for (const p of sorted) remaining.set(p.pid, p.burst);
+  const sorted = _sanitizeProcesses(processes).sort(_byArrivalThenPid);
+  if (sorted.length === 0) return [];
+  const remaining = sorted.map((p) => p.burst);
 
   const queueLayers = q.map(() => []);
   let admitIdx = 0;
@@ -172,12 +203,7 @@ function mfq(processes, queues) {
 
   const admit = () => {
     while (admitIdx < sorted.length && sorted[admitIdx].arrival <= t) {
-      const pid = sorted[admitIdx].pid;
-      let inLayer = false;
-      for (const layer of queueLayers) {
-        if (layer.indexOf(pid) !== -1) { inLayer = true; break; }
-      }
-      if (!inLayer) queueLayers[0].push(pid);
+      queueLayers[0].push(admitIdx);
       admitIdx++;
     }
   };
@@ -186,26 +212,31 @@ function mfq(processes, queues) {
     admit();
     let layerIdx = -1;
     for (let i = 0; i < queueLayers.length; i++) {
-      if (queueLayers[i].length > 0) { layerIdx = i; break; }
+      if (queueLayers[i].length > 0) {
+        layerIdx = i;
+        break;
+      }
     }
     if (layerIdx === -1) {
+      if (admitIdx >= sorted.length) break;
       t = sorted[admitIdx].arrival;
       continue;
     }
-    const pid = queueLayers[layerIdx].shift();
-    const remainingBurst = remaining.get(pid);
+    const idx = queueLayers[layerIdx].shift();
+    const p = sorted[idx];
+    const remainingBurst = remaining[idx];
     const slice = Math.min(remainingBurst, q[layerIdx]);
-    gantt.push({ pid, start: t, end: t + slice });
+    gantt.push({ pid: p.pid, start: t, end: t + slice });
     t += slice;
-    remaining.set(pid, remainingBurst - slice);
+    remaining[idx] = remainingBurst - slice;
 
     admit();
-    if (remaining.get(pid) === 0) {
+    if (remaining[idx] <= 0) {
       completed++;
     } else if (layerIdx < queueLayers.length - 1) {
-      queueLayers[layerIdx + 1].push(pid);   // demote
+      queueLayers[layerIdx + 1].push(idx); // demote
     } else {
-      queueLayers[layerIdx].push(pid);        // stay at bottom
+      queueLayers[layerIdx].push(idx); // stay at bottom
     }
   }
   return gantt;

@@ -26,15 +26,20 @@
  * @returns {{ pageNumber: number, offset: number }}
  */
 function decomposeAddress(address, pageSize) {
+  if (typeof address !== 'number' || !Number.isFinite(address)) {
+    throw new Error('地址必须为有限数值');
+  }
   if (address < 0) {
     throw new Error('地址不能为负');
   }
-  if (pageSize <= 0 || (pageSize & (pageSize - 1)) !== 0) {
+  if (!Number.isInteger(address)) {
+    throw new Error('地址必须为非负整数');
+  }
+  if (!Number.isInteger(pageSize) || pageSize <= 0 || (pageSize & (pageSize - 1)) !== 0) {
     throw new Error('页大小必须是 2 的幂');
   }
-  const offsetBits = Math.log2(pageSize);
-  const pageNumber = address >> offsetBits;
-  const offset = address & (pageSize - 1);
+  const pageNumber = Math.floor(address / pageSize);
+  const offset = address % pageSize;
   return { pageNumber, offset };
 }
 
@@ -95,7 +100,10 @@ function pagingTransform(addresses, pageSize, initialPageTable, algorithm, frame
   let pageTable = _cloneTable(initialPageTable);
   const accessHistory = [];
   const loadOrder = [];
-  let loadCounter = pageTable.filter(e => e.valid && e.loaded !== null).length;
+  let loadCounter = pageTable.reduce(
+    (max, e) => (e.valid && typeof e.loaded === 'number' && e.loaded > max ? e.loaded : max),
+    0
+  );
   let totalFaults = 0;
 
   for (const addr of addresses) {

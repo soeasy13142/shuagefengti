@@ -56,7 +56,7 @@
         </view>
 
         <!-- 已访问路径 -->
-        <view wx:for="{{pathSegments}}" wx:key="index" class="path-segment" style="left: {{item.fromLeft}}%; width: {{item.widthPct}}%; top: {{item.topOffset}}px;">
+        <view wx:for="{{pathSegments}}" wx:key="index" class="path-segment" style="left: {{item.fromLeft}}%; width: {{item.widthPct}}%; top: {{item.topOffset}}rpx;">
           <view class="path-segment-fill" style="background: {{item.color}};"></view>
         </view>
       </view>
@@ -87,7 +87,7 @@
   </view>
 
   <!-- 性能指标 -->
-  <view class="metric-band" wx:if="{{totalSeek > 0}}">
+  <view class="metric-band" wx:if="{{steps.length > 0}}">
     <view class="metric-card">
       <text class="metric-label">总寻道长度</text>
       <text class="metric-value">{{totalSeek}}</text>

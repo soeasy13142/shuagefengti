@@ -11,7 +11,7 @@
     </view>
     <view class="algo-options" wx:if="{{algorithm === 'RR'}}">
       <text class="option-label">RR 量子</text>
-      <slider class="option-slider" min="1" max="4" step="1" value="{{quantum}}" activeColor="#cc785c" backgroundColor="#e6dfd8" bindchange="onQuantumChange" />
+      <slider class="option-slider" min="1" max="4" step="1" value="{{quantum}}" activeColor="#cc785c" backgroundColor="rgba(128,128,128,0.25)" bindchange="onQuantumChange" />
       <text class="option-value">{{quantum}}</text>
     </view>
     <view class="algo-options" wx:elif="{{algorithm === 'MFQ'}}">
@@ -37,7 +37,7 @@
         <text class="proc-cell proc-bur">burst</text>
         <text class="proc-cell proc-del">×</text>
       </view>
-      <view wx:for="{{processes}}" wx:key="pid" class="proc-row {{item.invalid ? 'proc-row-invalid' : ''}}">
+      <view wx:for="{{processes}}" wx:key="key" class="proc-row {{item.invalid ? 'proc-row-invalid' : ''}}">
         <input class="proc-cell-input proc-pid" value="{{item.pid}}" data-index="{{index}}" data-field="pid" bindinput="onProcessInput" />
         <input class="proc-cell-input proc-arr" type="number" value="{{item.arrival}}" data-index="{{index}}" data-field="arrival" bindinput="onProcessInput" />
         <input class="proc-cell-input proc-bur" type="number" value="{{item.burst}}" data-index="{{index}}" data-field="burst" bindinput="onProcessInput" />
@@ -49,24 +49,28 @@
 
   <!-- 甘特图 -->
   <view class="gantt-band">
-    <view class="gantt-ticks">
-      <text wx:for="{{ticks}}" wx:key="t" class="gantt-tick-text" style="left: {{item.leftPx}}px;">{{item.t}}</text>
-    </view>
-    <view wx:for="{{ganttRows}}" wx:key="pid" class="gantt-row">
-      <view class="gantt-pid-tag" style="background: {{item.color}};">
-        <text class="gantt-pid-text">{{item.pid}}</text>
-      </view>
-      <view class="gantt-track">
-        <view wx:for="{{item.segments}}" wx:key="start" wx:for-item="seg"
-              class="gantt-bar"
-              style="left: {{seg.leftPx}}px; width: {{seg.widthPx}}px; background: {{item.color}};"
-              data-start="{{seg.start}}"
-              data-end="{{seg.end}}">
-          <text wx:if="{{seg.widthPx >= 40}}" class="gantt-bar-label">{{item.pid}}</text>
+    <scroll-view wx:if="{{gantt.length > 0}}" scroll-x class="gantt-scroll">
+      <view class="gantt-canvas" style="width: {{ganttCanvasWidthPx}}px;">
+        <view class="gantt-ticks" style="width: {{ganttTrackWidthPx}}px;">
+          <text wx:for="{{ticks}}" wx:key="t" class="gantt-tick-text" style="left: {{item.leftPx}}px;">{{item.t}}</text>
+        </view>
+        <view wx:for="{{ganttRows}}" wx:key="pid" class="gantt-row">
+          <view class="gantt-pid-tag" style="background: {{item.color}};">
+            <text class="gantt-pid-text">{{item.pid}}</text>
+          </view>
+          <view class="gantt-track" style="width: {{ganttTrackWidthPx}}px;">
+            <view wx:for="{{item.segments}}" wx:key="start" wx:for-item="seg"
+                  class="gantt-bar"
+                  style="left: {{seg.leftPx}}px; width: {{seg.widthPx}}px; background: {{item.color}};"
+                  data-start="{{seg.start}}"
+                  data-end="{{seg.end}}">
+              <text wx:if="{{seg.widthPx >= 40}}" class="gantt-bar-label">{{item.pid}}</text>
+            </view>
+          </view>
         </view>
       </view>
-    </view>
-    <view wx:if="{{gantt.length === 0}}" class="gantt-empty">
+    </scroll-view>
+    <view wx:else class="gantt-empty">
       <text class="gantt-empty-text">选择算法后点击 ▶ 开始</text>
     </view>
   </view>
@@ -91,7 +95,7 @@
       <text class="metric-label">CPU 利用率</text>
       <view class="metric-value-row">
         <text class="metric-value">{{metrics.cpuUtilDisplay}}</text>
-        <text class="metric-unit">% {{fcfsComparison.utilArrow}} {{fcfsComparison.utilText}}</text>
+        <text class="metric-unit">{{fcfsComparison.utilArrow}} {{fcfsComparison.utilText}}</text>
       </view>
     </view>
     <view class="metric-card">

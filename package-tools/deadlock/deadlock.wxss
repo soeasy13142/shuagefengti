@@ -62,11 +62,11 @@
 }
 
 .btn-secondary:active {
-  background: #ddd7cc;
+  background: var(--surface-2);
 }
 
 .btn-danger {
-  background: #e74c3c;
+  background: var(--wrong);
   color: var(--on-accent);
 }
 
@@ -77,7 +77,8 @@
 
 /* ── Canvas Area ── */
 .canvas-area {
-  background: #efe9de;
+  background: var(--surface-2);
+  border: 2rpx solid var(--hairline);
   border-radius: 24rpx;
   margin: 0 24rpx 24rpx;
   padding: 32rpx;
@@ -108,50 +109,53 @@
   justify-content: center;
   font-size: 24rpx;
   font-weight: 600;
-  color: #faf9f5;
+  color: var(--bg);
   cursor: pointer;
-  transition: box-shadow 0.2s;
+  box-sizing: border-box;
 }
 
 .node-process {
   width: 80rpx;
   height: 80rpx;
-  background: #181715;
+  background: var(--ink);
+  color: var(--bg);
   border-radius: 50%;
 }
 
 .node-resource {
   width: 100rpx;
   height: 100rpx;
-  background: #cc785c;
+  background: var(--accent);
+  color: var(--on-accent);
   border-radius: 16rpx;
 }
 
 .node-deadlock {
-  background: #e74c3c;
-  box-shadow: 0 0 20rpx rgba(231, 76, 60, 0.5);
+  background: var(--wrong);
+  color: var(--on-accent);
+  border: 6rpx solid var(--ink);
 }
 
 .node-selected {
-  box-shadow: 0 0 0 6rpx #cc785c;
+  border: 6rpx solid var(--accent);
 }
 
 /* ── Edge Lines ── */
 .edge-line {
   position: absolute;
   height: 4rpx;
-  background: #6c6a64;
+  background: var(--ink-mute);
   transform-origin: left center;
 }
 
 .edge-line.request {
-  background: #e74c3c;
-  border-top: 4rpx dashed #e74c3c;
+  background: transparent;
+  border-top: 4rpx dashed var(--wrong);
   height: 0;
 }
 
 .edge-line.allocation {
-  background: #4a90d9;
+  background: var(--cat-accent-1);
 }
 
 /* ── Legend ── */
@@ -161,7 +165,7 @@
   padding: 0 24rpx;
   margin-bottom: 20rpx;
   font-size: 24rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .legend-item {
@@ -176,12 +180,12 @@
 }
 
 .legend-line.allocation {
-  background: #4a90d9;
+  background: var(--cat-accent-1);
 }
 
 .legend-line.request {
-  background: #e74c3c;
-  border-top: 4rpx dashed #e74c3c;
+  background: transparent;
+  border-top: 4rpx dashed var(--wrong);
   height: 0;
 }
 
@@ -203,13 +207,13 @@
 }
 
 .result-safe {
-  color: #27ae60;
+  color: var(--correct);
   font-size: 28rpx;
   font-weight: 600;
 }
 
 .result-unsafe {
-  color: #e74c3c;
+  color: var(--wrong);
   font-size: 28rpx;
   font-weight: 600;
 }
@@ -286,8 +290,8 @@
 }
 
 .matrix-cell.error {
-  border-color: #e74c3c;
-  color: #e74c3c;
+  border-color: var(--wrong);
+  color: var(--wrong);
 }
 
 /* ── Step Trace ── */
@@ -305,11 +309,11 @@
 }
 
 .step-pass {
-  border-left: 6rpx solid #27ae60;
+  border-left: 6rpx solid var(--correct);
 }
 
 .step-fail {
-  border-left: 6rpx solid #e74c3c;
+  border-left: 6rpx solid var(--wrong);
 }
 
 .step-process {
@@ -320,6 +324,16 @@
 .step-detail {
   color: var(--ink-mute);
   font-size: 22rpx;
+}
+
+.step-detail-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.step-work-gap {
+  margin-left: 8rpx;
 }
 
 /* ── Preset Buttons ── */
@@ -377,18 +391,18 @@
 }
 
 .node-tag-process {
-  background: #181715;
-  color: #faf9f5;
+  background: var(--ink);
+  color: var(--bg);
 }
 
 .node-tag-resource {
-  background: #cc785c;
-  color: #faf9f5;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .node-tag-deadlock {
-  background: #e74c3c;
-  color: #faf9f5;
+  background: var(--wrong);
+  color: var(--on-accent);
 }
 
 .node-tag-remove {
