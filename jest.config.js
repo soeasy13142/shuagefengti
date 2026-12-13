@@ -5,5 +5,7 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1'
   },
-  setupFiles: ['<rootDir>/tests/__mocks__/wx.js']
+  setupFiles: ['<rootDir>/tests/__mocks__/wx.js'],
+  collectCoverageFrom: ['utils/**/*.js', '!utils/tool-data.js'],
+  coverageDirectory: 'coverage'
 };

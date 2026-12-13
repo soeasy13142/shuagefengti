@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+package-lock.json
+docs/archive/
+.claude/
+.superpowers/
+.superworks/
+design-methods/
+design-previews/
+*.wxml
+*.wxss
