@@ -1,5 +1,6 @@
 .collapse-wrap {
-  background: #efe9de;
+  background: var(--surface, #ffffff);
+  border: 1rpx solid var(--hairline, #e8e6e1);
   border-radius: 20rpx;
   overflow: hidden;
   margin-bottom: 20rpx;
@@ -15,7 +16,7 @@
 }
 
 .collapse-header:active {
-  background: #e8e0d2;
+  background: var(--surface-2, #faf9f5);
 }
 
 .collapse-title {
@@ -23,7 +24,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 26rpx;
   font-weight: 600;
-  color: #141413;
+  color: var(--ink, #141413);
   line-height: 1.4;
   flex: 1;
 }
@@ -31,7 +32,7 @@
 .collapse-arrow {
   display: block;
   font-size: 28rpx;
-  color: #6c6a64;
+  color: var(--ink-mute, #6c6a64);
   transition: transform 0.25s ease;
   margin-left: 16rpx;
   flex-shrink: 0;
@@ -60,7 +61,7 @@
   padding: 0 24rpx 24rpx;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   font-size: 24rpx;
-  color: #141413;
+  color: var(--ink, #141413);
   line-height: 1.6;
 }
 

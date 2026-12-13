@@ -14,7 +14,7 @@
 }
 
 .help-mask.mask-visible {
-  background: rgba(0, 0, 0, 0.08);
+  background: rgba(0, 0, 0, 0.24);
   pointer-events: auto;
 }
 
@@ -25,7 +25,7 @@
   left: 0;
   right: 0;
   z-index: 100;
-  background: #efe9de;
+  background: var(--surface, #ffffff);
   border-radius: 24rpx 24rpx 0 0;
   transition: transform 0.3s ease-out;
 }
@@ -45,7 +45,7 @@
   align-items: center;
   justify-content: center;
   gap: 10rpx;
-  border-top: 2rpx solid #ddd7cc;
+  border-top: 2rpx solid var(--hairline, #e8e6e1);
   cursor: pointer;
 }
 
@@ -55,12 +55,12 @@
 
 .trigger-title {
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink-mute, #6c6a64);
 }
 
 .trigger-arrow {
   font-size: 20rpx;
-  color: #cc785c;
+  color: var(--accent, #cc785c);
   transition: transform 0.2s ease;
 }
 
@@ -80,7 +80,11 @@
 }
 
 .help-body.body-visible {
-  max-height: 800rpx;
+  max-height: 70vh;
+}
+
+.help-scroll {
+  max-height: 68vh;
 }
 
 .help-content {
@@ -99,14 +103,15 @@
 /* ── 空态 ── */
 .help-empty {
   text-align: center;
-  color: #6c6a64;
+  color: var(--ink-mute, #6c6a64);
   font-size: 26rpx;
   padding: 20rpx 0;
 }
 
 /* ── 速查条目 ── */
 .help-summary {
-  background: #faf9f5;
+  background: var(--surface-2, #faf9f5);
+  border: 1rpx solid var(--hairline, #e8e6e1);
   border-radius: 16rpx;
   padding: 24rpx;
 }
@@ -123,7 +128,7 @@
 
 .summary-text {
   font-size: 26rpx;
-  color: #6c6a64;
+  color: var(--ink, #141413);
   line-height: 1.7;
   white-space: pre-line;
 }
@@ -144,32 +149,36 @@
 .expansion-divider {
   flex: 1;
   height: 2rpx;
-  background: #ddd7cc;
+  background: var(--hairline, #e8e6e1);
 }
 
 .expansion-cta {
   font-size: 24rpx;
-  color: #cc785c;
+  color: var(--accent, #cc785c);
   white-space: nowrap;
 }
 
 /* ── 完整说明 ── */
 .help-details {
-  background: #faf9f5;
+  background: var(--surface-2, #faf9f5);
+  border: 1rpx solid var(--hairline, #e8e6e1);
   border-radius: 16rpx;
   padding: 0 24rpx;
   overflow: hidden;
-  transition: max-height 0.25s ease, padding 0.25s ease;
+  transition: max-height 0.25s ease, padding 0.25s ease, opacity 0.2s ease;
 }
 
 .help-details.details-closed {
   max-height: 0;
   padding: 0 24rpx;
+  border-color: transparent;
+  opacity: 0;
 }
 
 .help-details.details-open {
-  max-height: 600rpx;
+  max-height: 2400rpx;
   padding: 24rpx;
+  opacity: 1;
 }
 
 .details-item {
@@ -182,7 +191,7 @@
 
 .details-text {
   font-size: 24rpx;
-  color: #6c6a64;
+  color: var(--ink-mute, #6c6a64);
   line-height: 1.6;
   white-space: pre-line;
 }

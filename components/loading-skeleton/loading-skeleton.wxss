@@ -2,9 +2,9 @@
 
 /* ── 脉冲动画 ── */
 @keyframes sk-pulse {
-  0%   { opacity: 0.3; }
-  50%  { opacity: 1; }
-  100% { opacity: 0.3; }
+  0%   { opacity: 0.35; }
+  50%  { opacity: 0.9; }
+  100% { opacity: 0.35; }
 }
 
 /* ── 外层包裹 ── */
@@ -17,7 +17,8 @@
 /* ── Card ── */
 .skeleton-card {
   animation: sk-pulse 1.5s ease-in-out infinite;
-  background: #efe9de;
+  background: var(--surface, #ffffff);
+  border: 1rpx solid var(--hairline, #e8e6e1);
   border-radius: 24rpx;
   padding: 24rpx;
 }
@@ -29,7 +30,7 @@
 }
 
 .sk-card-block {
-  background: #ddd7cc;
+  background: var(--hairline, #e8e6e1);
   border-radius: 16rpx;
   height: 28rpx;
   width: 100%;
@@ -46,7 +47,7 @@
 /* ── Line ── */
 .skeleton-line {
   animation: sk-pulse 1.5s ease-in-out infinite;
-  background: #efe9de;
+  background: var(--hairline, #e8e6e1);
   border-radius: 24rpx;
   height: 28rpx;
   width: 100%;
@@ -61,7 +62,7 @@
 
 .skeleton-circle {
   animation: sk-pulse 1.5s ease-in-out infinite;
-  background: #efe9de;
+  background: var(--hairline, #e8e6e1);
   border-radius: 50%;
   width: 80rpx;
   height: 80rpx;
@@ -69,6 +70,7 @@
 }
 
 .sk-circle-text {
+  animation: sk-pulse 1.5s ease-in-out infinite;
   flex: 1;
   display: flex;
   flex-direction: column;
