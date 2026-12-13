@@ -3,17 +3,14 @@ coverage/
 project.private.config.json
 .DS_Store
 
-# 本地参考/个人草稿，不纳入版本控制
+# 本地参考与个人草稿
 TCP.pdf
 idea.md
-
-# Local-only design skill reference (not part of the project)
-design-methods/
-design-previews/
-
-# macOS filesystem noise (覆盖子目录)
-.DS_Store
 progress.md
 
-# Git worktree agent auto-generated directories
+# 本地设计参考与临时 Agent 工作区
+design-methods/
+design-previews/
+.superpowers/
+.superworks/
 .claude/worktrees/
