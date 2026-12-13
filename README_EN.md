@@ -67,80 +67,48 @@ All data is local. No backend, no account — every question you import, every r
 
 ## Design
 
-Uses **Claude Design Warm Canvas**: cream background `#faf9f5`, cream card `#efe9de`, coral CTA `#cc785c`. No shadows, depth expressed via color contrast. See [docs/DESIGN.md](docs/DESIGN.md).
+Uses a **Light Bento / Dark Editorial** dual-theme system following system dark mode (`utils/theme-tokens.js` → `styles/tokens.wxss`), with zero shadows and semantic CSS tokens. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tech Stack
 
 - WeChat Mini Program native (WXML + WXSS + JS)
 - Local storage only (`wx.setStorageSync`)
 - Markdown parsing: hand-written regex (no third-party library)
-- Jest for unit tests (62 suites / 977+ tests)
+- Quality gate: ESLint + MiniProgram static audit + Jest (69 suites / 1095 tests)
 
 ## Quick Start
 
 ```bash
 npm install
-npm test
+npm run check   # ESLint + static audit + full test suite
 ```
 
-Open the project root in WeChat DevTools. To import questions: tap "Start Quiz" → "Import" → choose a Markdown file (see `test-questions.md` for format).
+Open the project root in WeChat DevTools. To import questions: tap "Start Quiz" → "Import" → choose a Markdown file (see `tests/fixtures/test-questions.md` for format).
 
 ## Project Structure
 
 ```text
-├── app.{js,json,wxss}           Entry and global config
-├── pages/                       22 main package pages
-│   ├── index/                   Home (Hero + toolbox)
-│   ├── quiz-list/               Quiz list + import entry
-│   ├── import-preview/          Import preview
-│   ├── quiz/                    Quiz engine
-│   ├── result/                  Score result
-│   ├── records/                 Record history
-│   ├── record-detail/           Record detail (per-question review)
-│   ├── wrong-questions/         Wrong question book
-│   ├── dashboard/               Learning dashboard
-│   ├── tls-viz/                 TLS visualizer
-│   ├── tools-all/               All tools (category view)
-│   ├── http-parser/             HTTP parser
-│   ├── ip-fragment/             IP fragmentation visualizer
-│   ├── lexer-viz/               Lexer visualizer
-│   ├── ll1-parser/              LL(1) parser
-│   ├── regex-dfa/               Regex→DFA
-│   ├── dh-viz/                  DH key exchange
-│   ├── sync-viz/                Sync visualization
-│   ├── crypto-tools/            Crypto toolbox
-│   ├── rsa-calc/                RSA calculator
-│   ├── aes-viz/                 AES visualizer
-│   └── ast-builder/             AST builder
-├── package-tools/               13 subpackage pages
-│   ├── subnet-calc/             Subnet calculator
-│   ├── tcp-viz/                 TCP state machine
-│   ├── dns-viz/                 DNS resolver
-│   ├── sort-viz/                Sorting visualization
-│   ├── ds-viz/                  Data structure viz
-│   ├── bplus-viz/               B+ tree visualizer
-│   ├── cpu-sched/               CPU scheduling visualizer
-│   ├── mem-paging/              Memory paging visualizer
-│   ├── deadlock/                Deadlock simulator
-│   ├── disk-sched/              Disk scheduling visualizer
-│   ├── nat-viz/                 NAT simulator
-│   ├── nginx-gen/               Nginx config generator
-│   └── sha256-viz/              SHA-256 visualizer
+├── app.{js,json,wxss}           Entry and global config (plus theme.json)
+├── pages/                       10 main-package core pages (home, quiz flow, dashboard, all tools)
+├── package-tools/               25 CS educational tools (unified subpackage)
 ├── components/                  5 shared components
-├── utils/                       65+ utility modules (pure JS)
-├── tests/                       Jest (62 suites / 977+ tests)
-└── docs/                        Design / documentation
+├── styles/                      Global semantic tokens & shared tool styles
+├── utils/                       70 pure JS modules (algorithms, registry, storage, theme)
+├── tests/                       Jest unit tests + 25-tool smoke suite (69 suites / 1095 tests)
+├── scripts/                     Static audit gate, review shard generator, DevTools MCP
+└── docs/                        Architecture, design, review, and DevTools docs
 ```
 
 ## Documentation
 
 | Document | Purpose |
 |---|---|
-| [.claude/HANDOFF.md](.claude/HANDOFF.md) | 30-second context recovery |
-| [docs/handoff/](docs/handoff/) | Module deep-dives, architecture, decisions, risks |
-| [docs/DESIGN.md](docs/DESIGN.md) | Claude Design spec |
-| [docs/superpowers/specs/](docs/superpowers/specs/) | Original design specs |
-| [docs/superpowers/plans/](docs/superpowers/plans/) | Original implementation plans |
+| [AGENTS.md](AGENTS.md) | Authoritative Coding Agent guidelines (`CLAUDE.md` imports this) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Package boundaries, data flows, storage keys, adding tools |
+| [docs/DESIGN.md](docs/DESIGN.md) | Dual-theme design system (Light Bento / Dark Editorial) |
+| [docs/REVIEW.md](docs/REVIEW.md) | 3-layer code review system for 25 tools |
+| [docs/DEVTOOLS.md](docs/DEVTOOLS.md) | WeChat DevTools debugging (MCP / `wechatide-skill` / CLI) |
+| [docs/plans/](docs/plans/) | Implementation plans |
 
 ## Repository Notes
 

@@ -69,88 +69,50 @@
 
 ## 2. 设计风格
 
-整体采用 **Claude Design 暖奶油画布**：暖奶油背景 `#faf9f5`、奶油卡片 `#efe9de`、珊瑚色 CTA `#cc785c`。零阴影，靠色块对比表达层次。详细规范见 [docs/DESIGN.md](docs/DESIGN.md)。
+启用跟随系统深浅色模式，采用 **浅色 Bento / 深色 Editorial** 双主题体系，零阴影，结构色统一使用语义 CSS Token（`utils/theme-tokens.js` → `styles/tokens.wxss`）。详细规范见 [docs/DESIGN.md](docs/DESIGN.md)。
 
 ## 3. 技术栈
 
 - 微信小程序原生框架（WXML + WXSS + JS）
 - 纯本地存储（`wx.setStorageSync`）
 - Markdown 解析：纯正则手写（不引第三方库，控包大小）
-- 测试：Jest 单元测试（当前 62 suites / 977+ tests）
-- 详见 [docs/handoff/architecture.md](docs/handoff/architecture.md)
+- 质量门禁：ESLint + 小程序静态审计 + Jest（当前 69 suites / 1095 tests）
+- 详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## 4. 快速开始
 
 ```bash
 npm install
-npm test
+npm run check   # ESLint + 小程序静态审计 + 全量单测
 ```
 
 然后用微信开发者工具打开项目根目录即可。
 
-导入试题：进入"开始刷题"→"导入试卷"，选一个 Markdown 文件（格式参考根目录的 `test-questions.md`）。
+导入试题：进入"开始刷题"→"导入试卷"，选一个 Markdown 文件（格式参考 `tests/fixtures/test-questions.md`）。
 
 ## 5. 文档导航
 
 | 文档 | 用途 |
 |---|---|
-| [.claude/HANDOFF.md](.claude/HANDOFF.md) | 30 秒恢复上下文 |
-| [docs/handoff/](docs/handoff/) | 各模块详解、架构、决策、风险、未来计划 |
-| [docs/DESIGN.md](docs/DESIGN.md) | Claude Design 设计规范 |
-| [docs/superpowers/specs/](docs/superpowers/specs/) | 原始设计 |
-| [docs/superpowers/plans/](docs/superpowers/plans/) | 原始实施计划 |
-| [CLAUDE.md](CLAUDE.md) | 项目 Claude 指令（do/don't 红线） |
+| [AGENTS.md](AGENTS.md) | Coding Agent 权威规范（`CLAUDE.md` 直接引用此文件） |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 目录边界、刷题数据流、本地存储键与新增工具路径 |
+| [docs/DESIGN.md](docs/DESIGN.md) | 双主题设计系统规范（浅色 Bento / 深色 Editorial） |
+| [docs/REVIEW.md](docs/REVIEW.md) | 25 工具三层代码审查体系（静态门禁 / 烟雾测试 / 分片 Review） |
+| [docs/DEVTOOLS.md](docs/DEVTOOLS.md) | 微信开发者工具调试（MCP / `wechatide-skill` / CLI） |
+| [docs/plans/](docs/plans/) | 实施计划归档与新增计划目录 |
 
 ## 6. 项目目录
 
 ```text
-├── app.{js,json,wxss}           入口和全局配置
-├── pages/                       22 个主包页面
-│   ├── index/                   首页（Hero + 工具箱）
-│   ├── quiz-list/               试卷列表 + 导入入口
-│   ├── import-preview/          导入预览（含题型统计）
-│   ├── quiz/                    刷题核心
-│   ├── result/                  成绩结果
-│   ├── records/                 答题记录列表
-│   ├── record-detail/           记录详情（逐题复盘）
-│   ├── wrong-questions/         错题本
-│   ├── dashboard/               学习驾驶舱
-│   ├── tls-viz/                 TLS 动画机
-│   ├── tools-all/               全部工具（分类视图）
-│   ├── http-parser/             HTTP 解析器
-│   ├── ip-fragment/             IP 分片可视化
-│   ├── lexer-viz/               词法分析器
-│   ├── ll1-parser/              LL(1) 分析器
-│   ├── regex-dfa/               Regex→DFA
-│   ├── dh-viz/                  DH 密钥交换
-│   ├── sync-viz/                同步互斥演示
-│   ├── crypto-tools/            密码工具箱
-│   ├── rsa-calc/                RSA 演算器
-│   ├── aes-viz/                 AES 演示
-│   └── ast-builder/             AST 构建器
-├── package-tools/               13 个分包页面
-│   ├── subnet-calc/            子网计算器
-│   ├── tcp-viz/                TCP 动画机
-│   ├── dns-viz/                DNS 解析器
-│   ├── sort-viz/               排序可视化
-│   ├── ds-viz/                 数据结构可视化
-│   ├── bplus-viz/              B+ 树可视化
-│   ├── cpu-sched/              进程调度可视化
-│   ├── mem-paging/             内存分页可视化
-│   ├── deadlock/               死锁模拟器
-│   ├── disk-sched/             磁盘调度可视化
-│   ├── nat-viz/                NAT 模拟器
-│   ├── nginx-gen/              Nginx 配置生成器
-│   └── sha256-viz/             SHA-256 演示
+├── app.{js,json,wxss}           入口和全局配置（含 theme.json）
+├── pages/                       10 个主包核心页（首页、刷题全流程、错题本、驾驶舱、全部工具）
+├── package-tools/               25 个 CS 教学工具（统一分包）
 ├── components/                  5 个公共组件
-│   ├── inline-collapse/        内联折叠
-│   ├── intro-modal/            功能介绍弹窗
-│   ├── loading-skeleton/       骨架屏加载
-│   ├── quick-tip-bubble/       快捷提示气泡
-│   └── tool-help-panel/        工具帮助面板
-├── utils/                       65+ 工具模块（纯 JS）
-├── tests/                       Jest（62 suites / 977+ tests）
-└── docs/                        设计 / 文档规范
+├── styles/                      全局语义 Token 与工具共享样式
+├── utils/                       70 个纯 JS 模块（算法、注册表、存储、主题）
+├── tests/                       Jest 单测 + 25 工具统一烟雾测试（69 suites / 1095 tests）
+├── scripts/                     静态审计门禁、Review 分片、DevTools MCP
+└── docs/                        架构 / 设计 / 审查 / 调试文档
 ```
 
 ## 7. 仓库说明

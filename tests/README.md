@@ -1,47 +1,8 @@
 # Tests
 
-[English](README_EN.md)
+Jest 测试目录，包含：
+- `tests/utils/` — `utils/` 纯逻辑单元测试与双主题 Token / WCAG 对比度回归测试
+- `tests/pages/` — 刷题引擎集成测试及 25 工具统一契约烟雾测试（`all-tools-smoke.test.js`）
+- `tests/__mocks__/wx.js` — 微信小程序 API Mock
 
-Jest 测试目录，覆盖所有纯 JS 逻辑。
-
-## 测试结构
-
-```text
-tests/
-├── utils/                              工具函数测试（11 个文件覆盖 6 个）
-│   ├── util.test.js                    通用工具函数
-│   ├── storage.test.js                 本地存储封装
-│   ├── markdown-parser.test.js         Markdown 解析器
-│   ├── analytics.test.js               学习分析
-│   ├── subnet.test.js                  子网计算
-│   └── (bst.test.js / graph.test.js / hash-table.test.js /
-│       tcp-states.test.js / tool-registry.test.js 暂无, 见 future-plans.md §P4)
-│
-└── pages/                              页面逻辑测试
-    ├── quiz-engine.test.js             刷题引擎
-    └── sort-viz.test.js                排序可视化
-```
-
-## 运行测试
-
-```bash
-npm test
-```
-
-## 当前状态（2026-07-10 核对）
-
-- 12 个测试套件 / 236 个测试用例
-- 全部通过 ✓
-
-> 早期文档声称"11 suites / 218 tests"，已与实测对齐。
-
-## 约定
-
-- 测试文件命名：`<module>.test.js`
-- 纯逻辑必须尽可能覆盖（目标 ≥ 80%）
-- 页面逻辑尽量抽到 `utils/` 后测试
-- 微信 API 通过 `__mocks__/wx.js` 模拟
-
-## 详细说明
-
-被测模块的上下文与算法说明见 `docs/handoff/modules/`，架构全局见 [`docs/handoff/architecture.md`](../docs/handoff/architecture.md)。
+运行全部门禁：`npm run check`；单独查看覆盖率：`npm run test:coverage`。审查体系见 [`docs/REVIEW.md`](../docs/REVIEW.md)。
