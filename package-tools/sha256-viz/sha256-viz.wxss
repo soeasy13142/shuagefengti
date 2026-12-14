@@ -10,7 +10,6 @@
   display: block;
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 30rpx;
-  letter-spacing: -3rpx;
   color: var(--ink);
   margin-bottom: 16rpx;
 }
@@ -55,40 +54,62 @@
   gap: 16rpx;
 }
 
-.btn-primary {
+button.btn-primary,
+button.btn-secondary,
+button.btn-small {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+button.btn-primary::after,
+button.btn-secondary::after,
+button.btn-small::after {
+  border: none;
+}
+
+button.btn-primary {
   flex: 2;
   background-color: var(--accent);
   color: var(--on-accent);
   border-radius: 12rpx;
   padding: 20rpx;
   font-size: 28rpx;
-  border: none;
+  font-weight: 500;
+  letter-spacing: 0;
+  border: 1rpx solid transparent;
 }
 
-.btn-secondary {
+button.btn-secondary {
   flex: 1;
   background-color: var(--surface-2);
   color: var(--ink);
   border-radius: 12rpx;
   padding: 20rpx;
   font-size: 28rpx;
+  font-weight: 500;
   border: 1rpx solid var(--hairline);
 }
 
-.btn-small {
+button.btn-small,
+button.btn-secondary.btn-small {
   flex: 0 0 auto;
+  width: auto;
   padding: 12rpx 24rpx;
   font-size: 26rpx;
   min-width: 80rpx;
 }
 
+button.btn-hover,
 .btn-hover {
   opacity: 0.7;
 }
 
 .avalanche-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 8rpx;
 }
 
@@ -96,12 +117,16 @@
   font-size: 26rpx;
   color: var(--ink-mute);
   width: 160rpx;
+  flex-shrink: 0;
 }
 
 .avalanche-value {
+  flex: 1;
+  min-width: 0;
   font-size: 26rpx;
   color: var(--ink);
   font-family: monospace;
+  word-break: break-all;
 }
 
 .avalanche-diff {
@@ -139,12 +164,17 @@
 
 .control-band {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12rpx;
+  justify-content: space-between;
+  column-gap: 12rpx;
+  row-gap: 16rpx;
 }
 
 .round-counter {
-  flex: 1;
+  flex: 0 0 auto;
+  min-width: 96rpx;
+  white-space: nowrap;
   text-align: center;
   font-size: 26rpx;
   color: var(--ink-mute);
@@ -178,13 +208,13 @@
 }
 
 .w-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6rpx;
 }
 
 .w-cell {
-  width: calc(25% - 6rpx);
+  min-width: 0;
   background-color: var(--surface-2);
   border-radius: 8rpx;
   padding: 8rpx 4rpx;
@@ -258,6 +288,7 @@
 .hash-band {
   background-color: #181715;
   color: #faf9f5;
+  border: 1rpx solid var(--hairline);
 }
 
 .hash-band .band-label {
@@ -274,6 +305,7 @@
   font-size: 26rpx;
   color: #efe9de;
   margin-bottom: 12rpx;
+  word-break: break-all;
 }
 
 .hash-value {
@@ -293,6 +325,7 @@
   width: 56rpx;
   height: 56rpx;
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 50%;
   display: flex;
   align-items: center;

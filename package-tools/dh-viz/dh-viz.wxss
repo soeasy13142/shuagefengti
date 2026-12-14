@@ -21,7 +21,6 @@
   font-weight: 400;
   font-size: 32rpx;
   color: var(--ink);
-  letter-spacing: -3rpx;
   margin-bottom: 20rpx;
   display: block;
 }
@@ -69,66 +68,97 @@
 
 /* ── 按钮 ── */
 
-.btn-primary {
+button.btn-primary,
+button.btn-secondary,
+button.btn-small {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+button.btn-primary::after,
+button.btn-secondary::after,
+button.btn-small::after {
+  border: none;
+}
+
+.action-row button.btn-primary,
+.action-row button.btn-secondary {
+  flex: 1;
+}
+
+button.btn-primary {
   background-color: var(--accent);
   color: var(--on-accent);
   font-size: 26rpx;
-  border: none;
+  font-weight: 500;
+  letter-spacing: 0;
+  border: 2rpx solid transparent;
   border-radius: 16rpx;
-  padding: 12rpx 32rpx;
-  line-height: 1.4;
+  padding: 16rpx 32rpx;
   height: auto;
   min-width: 140rpx;
 }
 
-.btn-hover {
+button.btn-hover {
   background-color: var(--accent-press);
+  opacity: 0.85;
 }
 
-.btn-secondary {
+button.btn-secondary {
   background-color: transparent;
   color: var(--ink-mute);
   font-size: 26rpx;
+  font-weight: 500;
   border: 2rpx solid var(--ink-mute);
   border-radius: 16rpx;
-  padding: 12rpx 32rpx;
-  line-height: 1.4;
+  padding: 16rpx 32rpx;
   height: auto;
   min-width: 140rpx;
 }
 
-.btn-small {
-  background-color: var(--accent);
-  color: var(--on-accent);
-  font-size: 22rpx;
-  border: none;
-  border-radius: 12rpx;
-  padding: 6rpx 16rpx;
-  line-height: 1.4;
-  height: auto;
-  min-width: 80rpx;
+button.btn-secondary-hover {
+  background-color: var(--surface-2);
+  opacity: 0.75;
 }
 
-.btn-small[disabled] {
-  opacity: 0.5;
+button.btn-small {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-size: 24rpx;
+  font-weight: 500;
+  border: none;
+  border-radius: 12rpx;
+  padding: 10rpx 20rpx;
+  height: auto;
+  min-width: 72rpx;
+  flex-shrink: 0;
+}
+
+button.btn-small[disabled] {
+  opacity: 0.45;
+  background-color: var(--accent);
+  color: var(--on-accent);
 }
 
 /* ── 双方面板 ── */
 
 .panels-wrapper {
   display: flex;
-  flex-direction: row;
-  gap: 20rpx;
+  flex-direction: column;
+  gap: 16rpx;
   margin-bottom: 20rpx;
-  flex-wrap: wrap;
 }
 
 .panel-card {
+  width: 100%;
+  min-width: 0;
   background-color: var(--surface);
   border-radius: 24rpx;
   padding: 24rpx;
-  flex: 1;
-  min-width: 300rpx;
+  box-sizing: border-box;
 }
 
 .panel-alice {
@@ -144,7 +174,6 @@
   font-weight: 400;
   font-size: 30rpx;
   color: var(--ink);
-  letter-spacing: -3rpx;
   margin-bottom: 16rpx;
   display: block;
 }
@@ -160,23 +189,27 @@
   flex-direction: row;
   align-items: center;
   gap: 12rpx;
-  flex-wrap: wrap;
 }
 
 .key-label {
   font-size: 24rpx;
   color: var(--ink-mute);
   min-width: 80rpx;
+  flex-shrink: 0;
 }
 
 .key-input {
+  flex: 1;
+  min-width: 100rpx;
+  height: 64rpx;
+  line-height: 64rpx;
   background-color: var(--surface-2);
   border-radius: 10rpx;
-  padding: 6rpx 14rpx;
+  padding: 0 14rpx;
   font-size: 24rpx;
   color: var(--ink);
-  min-width: 100rpx;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .key-received {
@@ -222,13 +255,14 @@
 /* ── Eve 中间面板（MITM） ── */
 
 .panel-eve {
+  width: 100%;
+  min-width: 0;
   background-color: var(--cat-soft-2);
   border: 2rpx dashed var(--wrong);
   border-radius: 24rpx;
   padding: 20rpx;
-  min-width: 200rpx;
-  flex: 0.6;
   position: relative;
+  box-sizing: border-box;
 }
 
 .eve-title {
@@ -256,16 +290,17 @@
   color: var(--ink);
 }
 
-/* ── 面板间箭头 ── */
+/* ── 面板间箭头（纵向居中传输指示器） ── */
 
 .arrow-viz {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  min-width: 100rpx;
-  padding: 0 4rpx;
-  flex-shrink: 0;
+  gap: 12rpx;
+  width: 100%;
+  padding: 8rpx 16rpx;
+  box-sizing: border-box;
 }
 
 .arrow-label {
@@ -273,61 +308,62 @@
   font-weight: 600;
   color: var(--cat-accent-1);
   white-space: nowrap;
-  margin-bottom: 6rpx;
   text-align: center;
-  background: var(--surface-2);
-  padding: 2rpx 10rpx;
-  border-radius: 8rpx;
+  background: var(--surface);
+  border: 2rpx solid var(--hairline);
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-pill);
 }
 
 .arrow-track {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
 .arrow-track.left {
-  flex-direction: row-reverse;
+  flex-direction: column-reverse;
 }
 
 .arrow-line {
-  width: 60rpx;
-  height: 0;
-  border-top: 4rpx solid var(--cat-accent-1);
+  width: 0;
+  height: 28rpx;
+  border-left: 4rpx solid var(--cat-accent-1);
 }
 
 .arrow-head {
   width: 0;
   height: 0;
-  border-left: 14rpx solid var(--cat-accent-1);
-  border-top: 10rpx solid transparent;
-  border-bottom: 10rpx solid transparent;
+  border-top: 14rpx solid var(--cat-accent-1);
+  border-left: 10rpx solid transparent;
+  border-right: 10rpx solid transparent;
 }
 
 .arrow-track.left .arrow-head {
-  border-left: none;
-  border-right: 14rpx solid var(--cat-accent-1);
+  border-top: none;
+  border-bottom: 14rpx solid var(--cat-accent-1);
 }
 
 /* MITM 红色虚线箭头 */
 
 .arrow-mitm .arrow-line {
-  border-top: 4rpx dashed var(--wrong);
+  border-left: 4rpx dashed var(--wrong);
 }
 
 .arrow-mitm .arrow-head {
-  border-left-color: var(--wrong);
+  border-top-color: var(--wrong);
 }
 
 .arrow-mitm .arrow-track.left .arrow-head {
-  border-left: none;
-  border-right: 14rpx solid var(--wrong);
+  border-top: none;
+  border-bottom: 14rpx solid var(--wrong);
 }
 
 .arrow-mitm .arrow-label {
   color: var(--wrong);
-  background: var(--surface-2);
+  background: var(--cat-soft-2);
+  border-color: var(--wrong);
 }
 
 /* ── 密钥一致性 ── */
@@ -366,7 +402,6 @@
   font-weight: 400;
   font-size: 28rpx;
   color: var(--ink);
-  letter-spacing: -3rpx;
   margin-bottom: 12rpx;
   display: block;
 }
@@ -425,7 +460,6 @@
   font-size: 28rpx;
   color: var(--ink);
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
-  letter-spacing: -3rpx;
 }
 
 .collapsible-body {
@@ -463,12 +497,10 @@
 }
 
 .dl-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-  max-height: 400rpx;
-  overflow-y: auto;
+  width: 100%;
+  height: 360rpx;
   padding: 8rpx 0;
+  box-sizing: border-box;
 }
 
 .dl-step {
@@ -476,6 +508,7 @@
   flex-direction: row;
   justify-content: space-between;
   padding: 4rpx 8rpx;
+  margin-bottom: 4rpx;
   border-radius: 6rpx;
   font-size: 22rpx;
   color: var(--ink-mute);
@@ -517,7 +550,6 @@
   font-size: 24rpx;
   font-weight: 400;
   color: var(--ink-mute);
-  letter-spacing: -2rpx;
 }
 
 /* ── 面板标题行（内联标注支持） ── */
@@ -576,6 +608,7 @@
   position: relative;
   transform: scale(0.9);
   transition: transform 0.25s ease;
+  box-sizing: border-box;
 }
 
 .dh-tip-card-show {

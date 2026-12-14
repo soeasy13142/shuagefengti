@@ -135,7 +135,7 @@
       <text class="section-title">密钥扩展 W[0..43]</text>
       <text class="keyexp-toggle">{{showKeyExpansion ? '▲' : '▼'}}</text>
     </view>
-    <view wx:if="{{showKeyExpansion}}" class="keyexp-body">
+    <scroll-view wx:if="{{showKeyExpansion}}" scroll-y class="keyexp-body">
       <view wx:for="{{keyWordsDisplay}}" wx:for-index="wi" wx:key="index" class="keyexp-word {{item.isSpecial ? 'word-special' : ''}}">
         <view class="word-header">
           <text class="word-idx">W[{{item.index}}]</text>
@@ -149,7 +149,7 @@
           <text wx:if="{{item.rconHex}}" class="word-detail-text">Rcon: {{item.rconHex}}</text>
         </view>
       </view>
-    </view>
+    </scroll-view>
   </view>
 
   <!-- 空状态 -->
@@ -168,9 +168,11 @@
       <text class="aes-help-close" bindtap="onAesHelpClose">✕</text>
     </view>
     <scroll-view class="aes-help-body" scroll-y>
-      <view class="aes-help-section" wx:for="{{aesHelpItems}}" wx:key="index">
-        <text class="aes-help-step">{{item.step}}</text>
-        <text class="aes-help-desc">{{item.desc}}</text>
+      <view class="aes-help-content">
+        <view class="aes-help-section" wx:for="{{aesHelpItems}}" wx:key="index">
+          <text class="aes-help-step">{{item.step}}</text>
+          <text class="aes-help-desc">{{item.desc}}</text>
+        </view>
       </view>
     </scroll-view>
   </view>

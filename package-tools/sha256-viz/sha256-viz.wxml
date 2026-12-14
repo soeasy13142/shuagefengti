@@ -71,7 +71,7 @@
       {{isPlaying ? '暂停' : '播放'}}
     </button>
     <view class="speed-row">
-      <text class="speed-label">{{speedLabel}}</text>
+      <text class="speed-label">倍速</text>
       <picker mode="selector" range="{{speedOptions}}" value="{{speedIndex}}" bindchange="onSpeedChange">
         <view class="speed-picker"><text>{{speedOptions[speedIndex]}}</text><text class="picker-arrow">▾</text></view>
       </picker>

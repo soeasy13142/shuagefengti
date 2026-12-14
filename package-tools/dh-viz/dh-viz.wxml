@@ -29,7 +29,7 @@
       <button class="btn-primary" bindtap="onStartExchange" hover-class="btn-hover" wx:if="{{!isPlaying || currentStep === 0}}">▶ 开始交换</button>
       <button class="btn-primary" bindtap="onPause" hover-class="btn-hover" wx:if="{{isPlaying && currentStep > 0 && currentStep < totalSteps}}">⏸ 暂停</button>
       <button class="btn-primary" bindtap="onResume" hover-class="btn-hover" wx:if="{{!isPlaying && currentStep > 0 && currentStep < totalSteps}}">▶ 继续</button>
-      <button class="btn-secondary" bindtap="onReset" hover-class="btn-hover">↻ 重置</button>
+      <button class="btn-secondary" bindtap="onReset" hover-class="btn-secondary-hover">↻ 重置</button>
     </view>
   </view>
 
@@ -73,11 +73,11 @@
 
     <!-- 箭头：Alice ↔ Eve (MITM) / Alice ↔ Bob (正常) -->
     <view class="arrow-viz {{arrowState.isMitm ? 'arrow-mitm' : ''}}" wx:if="{{arrowState.visible}}">
-      <view class="arrow-label">{{arrowState.label}}</view>
       <view class="arrow-track {{arrowState.direction}}">
         <view class="arrow-line"></view>
         <view class="arrow-head"></view>
       </view>
+      <view class="arrow-label">{{arrowState.label}}</view>
     </view>
 
     <!-- MITM: Eve 中间面板 -->
@@ -96,11 +96,11 @@
 
     <!-- 箭头：Eve ↔ Bob (MITM 模式专用) -->
     <view class="arrow-viz {{arrowEveState.isMitm ? 'arrow-mitm' : ''}}" wx:if="{{arrowEveState.visible}}">
-      <view class="arrow-label">{{arrowEveState.label}}</view>
       <view class="arrow-track {{arrowEveState.direction}}">
         <view class="arrow-line"></view>
         <view class="arrow-head"></view>
       </view>
+      <view class="arrow-label">{{arrowEveState.label}}</view>
     </view>
 
     <!-- Bob 面板 -->
@@ -190,13 +190,13 @@
       </view>
 
       <!-- 搜索步骤（预览前 60 步 + 命中步） -->
-      <view class="dl-steps" wx:if="{{discreteLogPreview.length > 0}}">
+      <scroll-view scroll-y class="dl-steps" wx:if="{{discreteLogPreview.length > 0}}">
         <view wx:for="{{discreteLogPreview}}" wx:key="x" class="dl-step {{item.found ? 'dl-step-found' : ''}}">
           <text class="dl-step-x">{{g}}^{{item.x}} mod {{p}} = {{item.result}}</text>
           <text class="dl-step-mark" wx:if="{{item.found}}">✓</text>
         </view>
         <text class="dl-info" wx:if="{{discreteLogTruncated}}">……（共尝试 {{discreteLogResult.attempts}} 步，已省略中间步骤）</text>
-      </view>
+      </scroll-view>
 
       <text class="dl-note">提示: p 增大时搜索空间指数增长。素数 p 每增加 1 位，暴力破解难度翻倍。</text>
     </view>
