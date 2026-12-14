@@ -17,7 +17,7 @@
 .algo-tabs {
   display: flex;
   gap: 16rpx;
-  padding: 24rpx 0 24rpx;
+  padding: 24rpx 68rpx 24rpx 0;
 }
 
 .algo-tab {
@@ -25,6 +25,7 @@
   text-align: center;
   padding: 20rpx 0;
   border-radius: 16rpx;
+  border: 1rpx solid var(--hairline);
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 26rpx;
   font-weight: 500;
@@ -36,17 +37,35 @@
 .tab-active {
   color: var(--ink);
   background: var(--surface);
+  border-color: var(--accent);
 }
 
 /* ── 柱状图区域 ── */
 .chart-area {
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 24rpx;
   padding: 24rpx 16rpx;
   margin-bottom: 20rpx;
+  box-sizing: border-box;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
+}
+
+.chart-empty {
+  height: 420rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24rpx;
+}
+
+.chart-empty-text {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
+  font-size: 24rpx;
+  color: var(--ink-mute);
+  text-align: center;
 }
 
 .chart-container {
@@ -92,7 +111,7 @@
 }
 
 .bar-compare .bar-value {
-  color: #3d9e8c;
+  color: #1f7a6a;
 }
 
 .bar-swap .bar-fill {
@@ -100,7 +119,7 @@
 }
 
 .bar-swap .bar-value {
-  color: #c64545;
+  color: #b83232;
 }
 
 .bar-sorted .bar-fill {
@@ -108,7 +127,7 @@
 }
 
 .bar-sorted .bar-value {
-  color: #3d9e56;
+  color: #1f7a38;
 }
 
 .bar-pivot .bar-fill {
@@ -116,12 +135,31 @@
 }
 
 .bar-pivot .bar-value {
-  color: #d49017;
+  color: #945f00;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bar-compare .bar-value {
+    color: #5cd6be;
+  }
+
+  .bar-swap .bar-value {
+    color: #ff8080;
+  }
+
+  .bar-sorted .bar-value {
+    color: #6ee088;
+  }
+
+  .bar-pivot .bar-value {
+    color: #f5be58;
+  }
 }
 
 /* ── 步骤信息 ── */
 .step-info {
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 24rpx;
   padding: 24rpx 28rpx;
   margin-bottom: 20rpx;
@@ -150,6 +188,7 @@
 /* ── 播放控制 ── */
 .controls {
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 24rpx;
   padding: 24rpx 28rpx;
   margin-bottom: 20rpx;
@@ -157,16 +196,20 @@
 
 .control-row {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 24rpx;
+  flex-wrap: wrap;
+  gap: 14rpx;
   margin-bottom: 20rpx;
 }
 
 .ctrl-btn {
   min-width: 72rpx;
   height: 60rpx;
+  box-sizing: border-box;
   border-radius: 999rpx;
   background: var(--surface-2);
+  border: 1rpx solid var(--hairline);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -180,8 +223,10 @@
 .ctrl-play {
   min-width: 88rpx;
   height: 68rpx;
+  box-sizing: border-box;
   padding: 0 28rpx;
   background: var(--accent);
+  border-color: var(--accent);
 }
 
 .ctrl-play:active {
@@ -190,11 +235,12 @@
 
 .ctrl-active {
   background: var(--accent-press);
+  border-color: var(--accent-press);
 }
 
 .ctrl-icon {
   font-size: 24rpx;
-  color: var(--ink-mute);
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -230,6 +276,7 @@
 /* ── 输入区域 ── */
 .input-area {
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 24rpx;
   padding: 28rpx;
 }
@@ -310,6 +357,7 @@
 .quick-btn {
   padding: 14rpx 28rpx;
   background: var(--surface-2);
+  border: 1rpx solid var(--hairline);
   border-radius: 999rpx;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 24rpx;
@@ -329,12 +377,13 @@
   width: 56rpx;
   height: 56rpx;
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 100;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 .info-btn:active {
   opacity: 0.5;

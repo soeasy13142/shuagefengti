@@ -1,6 +1,8 @@
 const { BPlusTree } = require('../../utils/bplus-tree');
 const { buildLayout, isLeaf, leafCount } = require('../../utils/bplus-node');
 
+const MIN_CANVAS_W = 636;
+
 const BPLUS_HELP_ITEMS = [
   '阶数 m 决定每个节点最多容纳 m-1 个键，超出即触发分裂',
   '叶子分裂会保留提升键在右叶中，内部节点分裂则直接上推',
@@ -19,7 +21,7 @@ Page({
     levels: [],
     edges: [],
     leaves: [],
-    canvasWidth: 600,
+    canvasWidth: MIN_CANVAS_W,
     canvasHeight: 300,
     nodeCount: 0,
     leafCount: 0,
@@ -177,7 +179,7 @@ Page({
         levels: [],
         edges: [],
         leaves: [],
-        canvasWidth: 600,
+        canvasWidth: MIN_CANVAS_W,
         canvasHeight: 240,
         nodeCount: 0,
         leafCount: 0
@@ -186,6 +188,9 @@ Page({
     }
 
     const layout = buildLayout(this._tree.root);
+    const canvasWidth = Math.max(MIN_CANVAS_W, layout.width);
+    const canvasHeight = Math.max(260, layout.height);
+    const offsetX = Math.max(0, Math.floor((canvasWidth - layout.width) / 2));
     const levels = layout.levels.map(function(level) {
       return {
         y: level.y,
@@ -193,7 +198,7 @@ Page({
           return {
             id: n.id,
             keys: n.keys,
-            x: n.x,
+            x: n.x + offsetX,
             type: n.type,
             state: this._nodeState(n.ref, opts)
           };
@@ -201,7 +206,12 @@ Page({
       };
     }, this);
     const edges = layout.edges.map(function(e, idx) {
-      return this._computeEdgeStyle(e, idx);
+      return this._computeEdgeStyle({
+        x1: e.x1 + offsetX,
+        y1: e.y1,
+        x2: e.x2 + offsetX,
+        y2: e.y2
+      }, idx);
     }, this);
     const leaves = layout.leaves.map(function(leaf, idx) {
       return {
@@ -210,8 +220,6 @@ Page({
         state: this._leafState(leaf, opts)
       };
     }, this);
-    const canvasWidth = Math.max(600, layout.width);
-    const canvasHeight = Math.max(260, layout.height);
     this.setData({
       levels: levels,
       edges: edges,

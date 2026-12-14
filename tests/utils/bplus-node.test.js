@@ -4,7 +4,9 @@ const {
   isLeaf,
   isInternal,
   leafCount,
-  buildLayout
+  buildLayout,
+  SIBLING_GAP,
+  CANVAS_PAD_X
 } = require('../../utils/bplus-node');
 
 describe('createLeafNode', () => {
@@ -141,5 +143,75 @@ describe('buildLayout', () => {
     // Live tree nodes are not mutated with _layoutX/_layoutY
     expect(l1._layoutX).toBeUndefined();
     expect(root._layoutX).toBeUndefined();
+  });
+
+  test('31-key leaf (m=32) fits inside canvas bounds with >= 40rpx left/right padding', () => {
+    const keys = [];
+    for (let i = 1; i <= 31; i++) keys.push(i);
+    const leaf = createLeafNode(keys);
+    const layout = buildLayout(leaf);
+    const node = layout.levels[0].nodes[0];
+    expect(node.w).toBeGreaterThanOrEqual(31 * 74 + 30 * 4 + 32);
+    expect(node.x - node.w / 2).toBeGreaterThanOrEqual(CANVAS_PAD_X);
+    expect(node.x + node.w / 2).toBeLessThanOrEqual(layout.width - CANVAS_PAD_X);
+    expect(node.x + node.w / 2).toBeLessThanOrEqual(layout.width);
+  });
+
+  test('adjacent 16-key and 31-key leaves have zero overlap and preserve SIBLING_GAP', () => {
+    [16, 31].forEach((count) => {
+      const leftKeys = [];
+      const rightKeys = [];
+      for (let i = 1; i <= count; i++) {
+        leftKeys.push(i);
+        rightKeys.push(count + i);
+      }
+      const l1 = createLeafNode(leftKeys);
+      const l2 = createLeafNode(rightKeys);
+      l1.next = l2;
+      l2.prev = l1;
+      const root = createInternalNode([rightKeys[0]], [l1, l2]);
+      const layout = buildLayout(root);
+      const leafNodes = layout.levels[1].nodes;
+      const rightEdge1 = leafNodes[0].x + leafNodes[0].w / 2;
+      const leftEdge2 = leafNodes[1].x - leafNodes[1].w / 2;
+      expect(leafNodes[0].x - leafNodes[0].w / 2).toBeGreaterThanOrEqual(CANVAS_PAD_X);
+      expect(rightEdge1 + SIBLING_GAP).toBeLessThanOrEqual(leftEdge2);
+      expect(leafNodes[1].x + leafNodes[1].w / 2).toBeLessThanOrEqual(layout.width);
+    });
+  });
+
+  test('6-digit keys do not overlap or clip at canvas edges', () => {
+    const l1 = createLeafNode([100000, 200000, 300000]);
+    const l2 = createLeafNode([400000, 500000, 600000]);
+    l1.next = l2;
+    l2.prev = l1;
+    const root = createInternalNode([400000], [l1, l2]);
+    const layout = buildLayout(root);
+    const leafNodes = layout.levels[1].nodes;
+    const singleDigitLeaf = buildLayout(createLeafNode([1, 2, 3])).levels[0].nodes[0];
+    // 6-digit leaf must estimate wider than 1-digit leaf of same key count
+    expect(leafNodes[0].w).toBeGreaterThan(singleDigitLeaf.w);
+    expect(leafNodes[0].x - leafNodes[0].w / 2).toBeGreaterThanOrEqual(CANVAS_PAD_X);
+    expect(leafNodes[0].x + leafNodes[0].w / 2 + SIBLING_GAP).toBeLessThanOrEqual(
+      leafNodes[1].x - leafNodes[1].w / 2
+    );
+    expect(leafNodes[1].x + leafNodes[1].w / 2).toBeLessThanOrEqual(layout.width);
+  });
+
+  test('wide internal root over narrow children normalizes left edge to >= CANVAS_PAD_X', () => {
+    const l1 = createLeafNode([1]);
+    const l2 = createLeafNode([2]);
+    const root = createInternalNode([9007199254740991], [l1, l2]);
+    const layout = buildLayout(root);
+    const rootNode = layout.levels[0].nodes[0];
+    const leafNodes = layout.levels[1].nodes;
+    expect(rootNode.x - rootNode.w / 2).toBeGreaterThanOrEqual(CANVAS_PAD_X);
+    expect(rootNode.x + rootNode.w / 2).toBeLessThanOrEqual(layout.width);
+    expect(leafNodes[0].x - leafNodes[0].w / 2).toBeGreaterThanOrEqual(CANVAS_PAD_X);
+    // Edges stay aligned with normalized node centers
+    expect(layout.edges[0].x1).toBe(rootNode.x);
+    expect(layout.edges[0].x2).toBe(leafNodes[0].x);
+    expect(layout.edges[1].x1).toBe(rootNode.x);
+    expect(layout.edges[1].x2).toBe(leafNodes[1].x);
   });
 });

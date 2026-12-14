@@ -4,6 +4,8 @@ const NODE_R = 20;
 const CANVAS_RPX_W = 600;
 const CANVAS_RPX_H = 500;
 const MAX_SQ_ITEMS = 12;
+const MAX_BST_NODES = 20;
+const MIN_LAYOUT_SCALE = 0.35;
 
 Page({
   behaviors: [navTheme.navThemeBehavior],
@@ -18,6 +20,7 @@ Page({
 
     // BST
     bstInput: '',
+    hasBstNodes: false,
 
     // Stack & Queue
     sqType: 'stack',
@@ -66,28 +69,87 @@ Page({
     this._dragY = 0;
 
     let winW = 375;
+    let dpr = 2;
     try {
       const info = wx.getSystemInfoSync();
       if (info && info.windowWidth) winW = info.windowWidth;
+      if (info && info.pixelRatio) dpr = info.pixelRatio;
     } catch (_e) {
-      // fallback 375px
+      // fallback 375px / dpr 2
     }
     const rpxToPx = winW / 750;
+    this._dpr = dpr;
     this._canvasW = Math.round(CANVAS_RPX_W * rpxToPx);
     this._canvasH = Math.round(CANVAS_RPX_H * rpxToPx);
-    this._ctx = wx.createCanvasContext('vizCanvas', this);
-    this._canvasReadyTimer = setTimeout(() => {
-      this._canvasReadyTimer = null;
-      this._canvasReady = true;
+    this._is2d = false;
+    this._canvasNode = null;
+    this._ctx = null;
+
+    this._onThemeChange = () => {
       this._drawCanvas();
-    }, 200);
+    };
+    if (typeof wx.onThemeChange === 'function') {
+      wx.onThemeChange(this._onThemeChange);
+    }
+  },
+
+  onReady: function() {
+    this._initCanvas();
+  },
+
+  onShow: function() {
+    if (this._canvasReady) {
+      this._drawCanvas();
+    }
   },
 
   onUnload: function() {
     this._stopTimer();
-    if (this._canvasReadyTimer) {
-      clearTimeout(this._canvasReadyTimer);
-      this._canvasReadyTimer = null;
+    if (this._onThemeChange && typeof wx.offThemeChange === 'function') {
+      wx.offThemeChange(this._onThemeChange);
+    }
+    this._onThemeChange = null;
+  },
+
+  _initCanvas: function() {
+    const query = typeof this.createSelectorQuery === 'function' ? this.createSelectorQuery() : null;
+    const nodeRef = query && typeof query.select === 'function' ? query.select('#vizCanvas') : null;
+    if (nodeRef && typeof nodeRef.fields === 'function') {
+      nodeRef.fields({ node: true, size: true }).exec((res) => {
+        const info = res && res[0];
+        if (info && info.node) {
+          const canvas = info.node;
+          const ctx = canvas.getContext('2d');
+          const dpr = this._dpr || 2;
+          const width = info.width || this._canvasW;
+          const height = info.height || this._canvasH;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          if (typeof ctx.scale === 'function') {
+            ctx.scale(dpr, dpr);
+          }
+          this._canvasNode = canvas;
+          this._canvasW = width;
+          this._canvasH = height;
+          this._ctx = ctx;
+          this._is2d = true;
+          this._canvasReady = true;
+          this._drawCanvas();
+          return;
+        }
+        this._initLegacyCanvas();
+      });
+      return;
+    }
+    this._initLegacyCanvas();
+  },
+
+  _initLegacyCanvas: function() {
+    if (typeof wx.createCanvasContext === 'function') {
+      this._ctx = wx.createCanvasContext('vizCanvas', this);
+      this._is2d = false;
+      this._canvasReady = true;
+      this._drawCanvas();
     }
   },
 
@@ -120,6 +182,7 @@ Page({
       patch.hashBuckets = this._hashTableData.buckets;
     } else if (mode === 'bst') {
       patch.ready = this._bstNodes.length > 0;
+      patch.hasBstNodes = this._bstNodes.length > 0;
     } else if (mode === 'stack-queue') {
       patch.ready = this.data.sqElements.length > 0;
     }
@@ -141,6 +204,7 @@ Page({
   /* ========== Canvas Drag ========== */
 
   onCanvasTouchStart: function(e) {
+    if (!e.touches || e.touches.length === 0) return;
     const t = e.touches[0];
     this._dragStartX = t.clientX;
     this._dragStartY = t.clientY;
@@ -150,6 +214,7 @@ Page({
   },
 
   onCanvasTouchMove: function(e) {
+    if (!e.touches || e.touches.length === 0) return;
     const t = e.touches[0];
     const dx = t.clientX - this._dragStartX;
     const dy = t.clientY - this._dragStartY;
@@ -169,11 +234,61 @@ Page({
 
   /* ========== Canvas Drawing ========== */
 
+  _setFill: function(ctx, color) {
+    if (this._is2d) {
+      ctx.fillStyle = color;
+    } else {
+      ctx.setFillStyle(color);
+    }
+  },
+
+  _setStroke: function(ctx, color) {
+    if (this._is2d) {
+      ctx.strokeStyle = color;
+    } else {
+      ctx.setStrokeStyle(color);
+    }
+  },
+
+  _setLineWidth: function(ctx, width) {
+    if (this._is2d) {
+      ctx.lineWidth = width;
+    } else {
+      ctx.setLineWidth(width);
+    }
+  },
+
+  _setFont: function(ctx, size) {
+    if (this._is2d) {
+      ctx.font = '500 ' + size + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+    } else {
+      ctx.setFontSize(size);
+      ctx.setTextAlign('center');
+      ctx.setTextBaseline('middle');
+    }
+  },
+
   _getCanvasPalette: function() {
     const dark = navTheme.currentTheme() === 'dark';
     return dark
-      ? { nodeBg: '#262626', nodeStroke: '#666666', nodeText: '#faf9f5', edge: '#666666' }
-      : { nodeBg: '#efe9de', nodeStroke: '#8a8580', nodeText: '#141413', edge: '#8a8580' };
+      ? {
+        nodeBg: '#262626',
+        nodeStroke: '#666666',
+        nodeText: '#faf9f5',
+        edge: '#666666',
+        visitedEdge: '#6fb7ff',
+        visitOrder: '#e89a7e'
+      }
+      : {
+        nodeBg: '#efe9de',
+        nodeStroke: '#8a8580',
+        nodeText: '#141413',
+        edge: '#8a8580',
+        visitedEdge: '#2b6f8f',
+        visitOrder: '#a9583e'
+      };
   },
 
   _drawCanvas: function() {
@@ -187,7 +302,9 @@ Page({
       this._drawGraphOnCanvas(ctx);
     }
 
-    ctx.draw();
+    if (!this._is2d && typeof ctx.draw === 'function') {
+      ctx.draw();
+    }
   },
 
   _computeScale: function(nodes) {
@@ -209,29 +326,55 @@ Page({
     const spanY = maxY - minY;
     const scaleX = spanX > 0 ? availW / spanX : 1;
     const scaleY = spanY > 0 ? availH / spanY : 1;
-    const scale = Math.min(1, scaleX, scaleY);
-    const ox = pad + (availW - spanX * scale) / 2 - minX * scale;
-    const oy = pad + (availH - spanY * scale) / 2 - minY * scale;
-    const radius = Math.max(12, Math.min(NODE_R, Math.round(NODE_R * Math.max(0.65, scale))));
+    const scale = Math.max(MIN_LAYOUT_SCALE, Math.min(1, scaleX, scaleY));
+    const radius = Math.max(10, Math.min(NODE_R, Math.round(NODE_R * scale)));
+    const scaledW = spanX * scale;
+    const scaledH = spanY * scale;
+    let ox;
+    if (scaledW <= availW) {
+      ox = pad + (availW - scaledW) / 2 - minX * scale;
+    } else {
+      let rootX = (minX + maxX) / 2;
+      for (let k = 0; k < nodes.length; k++) {
+        if (nodes[k].y === minY) {
+          rootX = nodes[k].x;
+          break;
+        }
+      }
+      ox = pad + availW / 2 - rootX * scale;
+    }
+    const oy = scaledH <= availH
+      ? pad + (availH - scaledH) / 2 - minY * scale
+      : pad - minY * scale;
     return { scale: scale, ox: ox, oy: oy, radius: radius };
   },
 
   /* ========== BST Visualization ========== */
 
+  _countBstNodes: function(node) {
+    if (!node) return 0;
+    return 1 + this._countBstNodes(node.left) + this._countBstNodes(node.right);
+  },
+
   _syncBstRender: function(root, keepReady) {
     if (!root) {
       this._bstNodes = [];
       this._bstEdges = [];
+      const patch = { hasBstNodes: false };
       if (!keepReady) {
-        this.setData({ ready: false });
+        patch.ready = false;
       }
+      this.setData(patch);
       this._drawCanvas();
       return;
     }
     const layout = this._bst.layoutTree(root);
     this._bstNodes = layout.nodes;
     this._bstEdges = layout.edges;
-    this.setData({ ready: keepReady || layout.nodes.length > 0 });
+    this.setData({
+      hasBstNodes: layout.nodes.length > 0,
+      ready: keepReady || layout.nodes.length > 0
+    });
     this._drawCanvas();
   },
 
@@ -252,8 +395,8 @@ Page({
       ctx.beginPath();
       ctx.moveTo(e.x1 * s + ox, e.y1 * s + oy);
       ctx.lineTo(e.x2 * s + ox, e.y2 * s + oy);
-      ctx.setStrokeStyle(e.state === 'highlight' ? '#cc785c' : palette.edge);
-      ctx.setLineWidth(e.state === 'highlight' ? 3 : 2);
+      this._setStroke(ctx, e.state === 'highlight' ? '#cc785c' : palette.edge);
+      this._setLineWidth(ctx, e.state === 'highlight' ? 3 : 2);
       ctx.stroke();
     }
 
@@ -266,27 +409,27 @@ Page({
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, 2 * Math.PI);
       if (st === 'comparing') {
-        ctx.setFillStyle('#5db8a6');
+        this._setFill(ctx, '#267a6b');
       } else if (st === 'inserting') {
-        ctx.setFillStyle('#cc785c');
+        this._setFill(ctx, '#a9583e');
       } else if (st === 'deleting') {
-        ctx.setFillStyle('#c64545');
+        this._setFill(ctx, '#b83232');
       } else if (st === 'visited') {
-        ctx.setFillStyle('#7bb8d4');
+        this._setFill(ctx, '#2b6f8f');
       } else if (st === 'found') {
-        ctx.setFillStyle('#5db872');
+        this._setFill(ctx, '#2a7d43');
       } else {
-        ctx.setFillStyle(palette.nodeBg);
+        this._setFill(ctx, palette.nodeBg);
       }
       ctx.fill();
-      ctx.setStrokeStyle(st === 'normal' ? palette.nodeStroke : 'transparent');
-      ctx.setLineWidth(2);
-      ctx.stroke();
+      if (st === 'normal') {
+        this._setStroke(ctx, palette.nodeStroke);
+        this._setLineWidth(ctx, 2);
+        ctx.stroke();
+      }
 
-      ctx.setFillStyle(st === 'normal' ? palette.nodeText : '#ffffff');
-      ctx.setFontSize(Math.max(10, Math.round(r * 0.7)));
-      ctx.setTextAlign('center');
-      ctx.setTextBaseline('middle');
+      this._setFill(ctx, st === 'normal' ? palette.nodeText : '#ffffff');
+      this._setFont(ctx, Math.max(10, Math.round(r * 0.7)));
       ctx.fillText(String(n.value), cx, cy);
     }
   },
@@ -366,6 +509,10 @@ Page({
     const num = parseInt(this.data.bstInput, 10);
     if (isNaN(num) || num < 1 || num > 99) {
       wx.showToast({ title: '请输入 1-99 的数字', icon: 'none' });
+      return;
+    }
+    if (this._countBstNodes(this._bstRoot) >= MAX_BST_NODES) {
+      wx.showToast({ title: '最多容纳 ' + MAX_BST_NODES + ' 个节点', icon: 'none' });
       return;
     }
     this._stopTimer();
@@ -464,14 +611,23 @@ Page({
   },
 
   onBstRandom: function() {
+    if (this._countBstNodes(this._bstRoot) >= MAX_BST_NODES) {
+      wx.showToast({ title: '最多容纳 ' + MAX_BST_NODES + ' 个节点', icon: 'none' });
+      return;
+    }
     const num = this._bstRandomNum(this._bstRoot);
     this.setData({ bstInput: String(num) });
     this.onBstInsert();
   },
 
   onBstRandomBatch: function() {
+    const remaining = MAX_BST_NODES - this._countBstNodes(this._bstRoot);
+    if (remaining <= 0) {
+      wx.showToast({ title: '最多容纳 ' + MAX_BST_NODES + ' 个节点', icon: 'none' });
+      return;
+    }
     this._stopTimer();
-    const count = 5;
+    const count = Math.min(5, remaining);
     let root = this._bstRoot;
     const inserted = [];
     for (let i = 0; i < count; i++) {
@@ -872,8 +1028,8 @@ Page({
         ctx.beginPath();
         ctx.moveTo(n1.x * s + ox, n1.y * s + oy);
         ctx.lineTo(n2.x * s + ox, n2.y * s + oy);
-        ctx.setStrokeStyle(e.state === 'visited' ? '#7bb8d4' : palette.edge);
-        ctx.setLineWidth(e.state === 'visited' ? 3 : 2);
+        this._setStroke(ctx, e.state === 'visited' ? palette.visitedEdge : palette.edge);
+        this._setLineWidth(ctx, e.state === 'visited' ? 3 : 2);
         ctx.stroke();
       }
     }
@@ -887,26 +1043,26 @@ Page({
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, 2 * Math.PI);
       if (st === 'current') {
-        ctx.setFillStyle('#cc785c');
+        this._setFill(ctx, '#a9583e');
       } else if (st === 'visited') {
-        ctx.setFillStyle('#7bb8d4');
+        this._setFill(ctx, '#2b6f8f');
       } else {
-        ctx.setFillStyle(palette.nodeBg);
+        this._setFill(ctx, palette.nodeBg);
       }
       ctx.fill();
-      ctx.setStrokeStyle(st === 'normal' ? palette.nodeStroke : 'transparent');
-      ctx.setLineWidth(2);
-      ctx.stroke();
+      if (st === 'normal') {
+        this._setStroke(ctx, palette.nodeStroke);
+        this._setLineWidth(ctx, 2);
+        ctx.stroke();
+      }
 
-      ctx.setFillStyle(st === 'normal' ? palette.nodeText : '#ffffff');
-      ctx.setFontSize(Math.max(10, Math.round(r * 0.7)));
-      ctx.setTextAlign('center');
-      ctx.setTextBaseline('middle');
+      this._setFill(ctx, st === 'normal' ? palette.nodeText : '#ffffff');
+      this._setFont(ctx, Math.max(10, Math.round(r * 0.7)));
       ctx.fillText(n.id, cx, cy);
 
       if (n.visitOrder > 0) {
-        ctx.setFillStyle('#cc785c');
-        ctx.setFontSize(10);
+        this._setFill(ctx, palette.visitOrder);
+        this._setFont(ctx, 10);
         ctx.fillText(String(n.visitOrder), cx, cy - r - 8);
       }
     }
@@ -947,6 +1103,7 @@ Page({
     const mode = this.data.currentMode;
     if (mode === 'bst') {
       this._applyBstStep(step);
+      patch.hasBstNodes = this._bstNodes.length > 0;
     } else if (mode === 'stack-queue') {
       if (step.elements) patch.sqElements = step.elements;
     } else if (mode === 'hash') {
@@ -1021,6 +1178,7 @@ Page({
       for (let i = 0; i <= targetIdx; i++) {
         this._applyBstStep(steps[i], true);
       }
+      patch.hasBstNodes = this._bstNodes.length > 0;
       this._drawCanvas();
     } else if (mode === 'stack-queue') {
       const targetStep = steps[targetIdx];
@@ -1064,6 +1222,7 @@ Page({
       this._bstNodes = [];
       this._bstEdges = [];
       patch.ready = false;
+      patch.hasBstNodes = false;
       this._drawCanvas();
     } else if (mode === 'stack-queue') {
       this._sqPrevElements = null;
@@ -1085,9 +1244,13 @@ Page({
     this.setData({ showIntro: true });
   },
   onIntroClose: function() {
-    this.setData({ showIntro: false });
+    this.setData({ showIntro: false }, () => {
+      this._drawCanvas();
+    });
   },
   onIntroEnter: function() {
-    this.setData({ showIntro: false });
+    this.setData({ showIntro: false }, () => {
+      this._drawCanvas();
+    });
   }
 });

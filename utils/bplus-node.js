@@ -10,6 +10,7 @@ const NODE_H_GAP = 90;
 const NODE_V_GAP = 120;
 const NODE_HEIGHT = 64;
 const KEY_CELL_W = 74;
+const KEY_GAP = 4;
 const NODE_PAD_W = 32;
 const SIBLING_GAP = 32;
 const CANVAS_PAD_X = 40;
@@ -58,8 +59,17 @@ function leafCount(root) {
 }
 
 function _estimateNodeWidth(node) {
-  const count = Math.max(1, (node && node.keys) ? node.keys.length : 1);
-  return Math.max(NODE_H_GAP, count * KEY_CELL_W + NODE_PAD_W);
+  const keys = (node && Array.isArray(node.keys)) ? node.keys : [];
+  if (keys.length === 0) {
+    return Math.max(NODE_H_GAP, KEY_CELL_W + NODE_PAD_W);
+  }
+  let keysW = 0;
+  for (let i = 0; i < keys.length; i++) {
+    const keyW = Math.max(KEY_CELL_W, String(keys[i]).length * 14 + 28);
+    keysW += keyW;
+  }
+  const gapsW = Math.max(0, keys.length - 1) * KEY_GAP;
+  return Math.max(NODE_H_GAP, keysW + gapsW + NODE_PAD_W);
 }
 
 /**
@@ -112,14 +122,14 @@ function buildLayout(root) {
     const firstChildCoord = coords.get(node.children[0]);
     const w = _estimateNodeWidth(node);
     coords.set(node, {
-      x: sum / node.children.length,
+      x: Math.round(sum / node.children.length),
       y: firstChildCoord.y - NODE_V_GAP,
       w: w
     });
   }
   assignInternalX(root);
 
-  // Pass 2: cluster by y into levels and prevent internal-node overlap on same level
+  // Pass 2: cluster by y into levels and prevent sibling overlap on same level
   const byY = new Map();
   function collect(node) {
     if (!node) return;
@@ -133,11 +143,7 @@ function buildLayout(root) {
   collect(root);
 
   const sortedYs = Array.from(byY.keys()).sort(function(a, b) { return a - b; });
-  let nodeIdCounter = 0;
-  let maxRight = 0;
-  let maxY = 0;
-
-  sortedYs.forEach(function(y) {
+  const orderedLevels = sortedYs.map(function(y) {
     const nodesAtLevel = byY.get(y).slice().sort(function(a, b) {
       return coords.get(a).x - coords.get(b).x;
     });
@@ -145,24 +151,47 @@ function buildLayout(root) {
     for (let i = 1; i < nodesAtLevel.length; i++) {
       const prev = coords.get(nodesAtLevel[i - 1]);
       const curr = coords.get(nodesAtLevel[i]);
-      const minCenter = prev.x + prev.w / 2 + SIBLING_GAP + curr.w / 2;
+      const minCenter = Math.ceil(prev.x + prev.w / 2 + SIBLING_GAP + curr.w / 2);
       if (curr.x < minCenter) {
         curr.x = minCenter;
       }
     }
-    const levelNodes = nodesAtLevel.map(function(n) {
+    return { y: y, nodes: nodesAtLevel };
+  });
+
+  // Normalize x so leftmost node edge is always >= CANVAS_PAD_X
+  let minLeft = Infinity;
+  coords.forEach(function(c) {
+    const left = c.x - c.w / 2;
+    if (left < minLeft) minLeft = left;
+  });
+  if (minLeft < CANVAS_PAD_X) {
+    const shiftX = Math.ceil(CANVAS_PAD_X - minLeft);
+    coords.forEach(function(c) {
+      c.x += shiftX;
+    });
+  }
+
+  let nodeIdCounter = 0;
+  let maxRight = 0;
+  let maxY = 0;
+
+  orderedLevels.forEach(function(entry) {
+    const levelNodes = entry.nodes.map(function(n) {
       const c = coords.get(n);
-      if (c.x + c.w / 2 > maxRight) maxRight = c.x + c.w / 2;
+      const x = Math.round(c.x);
+      if (x + c.w / 2 > maxRight) maxRight = x + c.w / 2;
       if (c.y > maxY) maxY = c.y;
       return {
         id: 'n' + (nodeIdCounter++),
         keys: n.keys.slice(),
-        x: Math.round(c.x),
+        x: x,
+        w: c.w,
         type: n.type,
         ref: n
       };
     });
-    levels.push({ y: y, nodes: levelNodes });
+    levels.push({ y: entry.y, nodes: levelNodes });
   });
 
   // Pass 3: compute edges from parent bottom center to child top center
@@ -185,7 +214,7 @@ function buildLayout(root) {
   }
   buildEdges(root);
 
-  const width = levels.length > 0 ? Math.round(maxRight + CANVAS_PAD_X) : 0;
+  const width = levels.length > 0 ? Math.ceil(maxRight + CANVAS_PAD_X) : 0;
   const height = levels.length > 0 ? Math.round(maxY + NODE_HEIGHT + 40) : 0;
 
   return { levels: levels, edges: edges, leaves: leaves, width: width, height: height };
@@ -214,5 +243,10 @@ module.exports = {
   leafCount: leafCount,
   buildLayout: buildLayout,
   NODE_H_GAP: NODE_H_GAP,
-  NODE_V_GAP: NODE_V_GAP
+  NODE_V_GAP: NODE_V_GAP,
+  KEY_CELL_W: KEY_CELL_W,
+  KEY_GAP: KEY_GAP,
+  NODE_PAD_W: NODE_PAD_W,
+  SIBLING_GAP: SIBLING_GAP,
+  CANVAS_PAD_X: CANVAS_PAD_X
 };

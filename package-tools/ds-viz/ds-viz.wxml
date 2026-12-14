@@ -26,14 +26,20 @@
       </view>
     </view>
 
-    <!-- Single persistent Canvas for BST & Graph to avoid destroy/remount blank frames -->
-    <view class="viz-area" hidden="{{currentMode !== 'bst' && currentMode !== 'graph'}}">
-      <canvas canvas-id="vizCanvas" class="viz-canvas" />
-      <view class="canvas-touch"
+    <!-- Single persistent Canvas 2D for BST & Graph to avoid destroy/remount blank frames -->
+    <view class="viz-area canvas-viz" hidden="{{currentMode !== 'bst' && currentMode !== 'graph'}}">
+      <canvas
+        type="2d"
+        id="vizCanvas"
+        class="viz-canvas"
+        hidden="{{showIntro}}"
         bindtouchstart="onCanvasTouchStart"
         bindtouchmove="onCanvasTouchMove"
         bindtouchend="onCanvasTouchEnd"
-      ></view>
+      />
+      <view wx:if="{{currentMode === 'bst' && !hasBstNodes && !showIntro}}" class="canvas-empty">
+        <text class="canvas-empty-text">空树 — 输入数字插入或点击「批量生成」</text>
+      </view>
     </view>
 
     <!-- BST Mode Controls -->

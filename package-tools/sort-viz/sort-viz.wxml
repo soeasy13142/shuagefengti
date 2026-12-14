@@ -28,12 +28,15 @@
 
     <!-- 柱状图区域 -->
     <view class="chart-area">
-      <view class="chart-container" style="height: 420rpx; width: {{barCount <= 10 ? '100%' : (barCount * 68) + 'rpx'}};">
+      <view class="chart-empty" wx:if="{{bars.length === 0}}">
+        <text class="chart-empty-text">输入数字或点击下方「随机生成」开始排序</text>
+      </view>
+      <view class="chart-container" wx:else style="height: 420rpx; width: {{chartWidthStyle}};">
         <view
           class="bar-wrapper {{item.color}}"
           wx:for="{{bars}}"
           wx:key="id"
-          style="left: {{item.left}}rpx; width: {{barCount <= 10 ? 52 : (barCount <= 15 ? 38 : 28)}}rpx;"
+          style="left: {{item.left}}rpx; width: {{barWidth}}rpx;"
         >
           <text class="bar-value">{{item.value}}</text>
           <view class="bar-fill" style="height: {{item.height}}rpx;"></view>
@@ -69,7 +72,7 @@
       </view>
       <view class="speed-row">
         <text class="speed-label">慢</text>
-        <slider class="speed-slider" min="1" max="10" step="1" value="{{speed}}" activeColor="#cc785c" backgroundColor="#e6dfd8" block-size="20" bindchange="onSpeedChange" />
+        <slider class="speed-slider" min="1" max="10" step="1" value="{{speed}}" activeColor="#cc785c" backgroundColor="rgba(128,128,128,0.25)" block-size="20" bindchange="onSpeedChange" />
         <text class="speed-label">快</text>
       </view>
     </view>

@@ -4,7 +4,9 @@
  */
 const sortAlgos = require('../../utils/sort-algorithms.js');
 
-const BAR_STEP_RPX = 68;
+const CHART_INNER_W = 652;
+const BAR_GAP_RPX = 12;
+const SCROLL_PAD_RPX = 12;
 
 Page({
   behaviors: [require('../../utils/nav-theme').navThemeBehavior],
@@ -17,6 +19,8 @@ Page({
     currentAlgo: 'selection',
     bars: [],
     barCount: 0,
+    barWidth: 52,
+    chartWidthStyle: '100%',
     inputText: '',
     ready: false,
     playing: false,
@@ -54,6 +58,42 @@ Page({
 
   /* ========== 可视化辅助 ========== */
 
+  _computeBarMetrics: function(count) {
+    if (!count || count <= 0) {
+      return { barWidth: 52, step: 64, startOffset: 0, chartWidthStyle: '100%' };
+    }
+    if (count <= 10) {
+      const barWidth = 52;
+      const step = barWidth + BAR_GAP_RPX;
+      const contentWidth = count * step - BAR_GAP_RPX;
+      const startOffset = Math.max(0, Math.floor((CHART_INNER_W - contentWidth) / 2));
+      return {
+        barWidth: barWidth,
+        step: step,
+        startOffset: startOffset,
+        chartWidthStyle: '100%'
+      };
+    }
+    const barWidth = count <= 15 ? 42 : 34;
+    const step = barWidth + BAR_GAP_RPX;
+    const rawWidth = count * step - BAR_GAP_RPX;
+    const contentWidth = rawWidth + SCROLL_PAD_RPX * 2;
+    if (contentWidth <= CHART_INNER_W) {
+      return {
+        barWidth: barWidth,
+        step: step,
+        startOffset: Math.max(0, Math.floor((CHART_INNER_W - rawWidth) / 2)),
+        chartWidthStyle: '100%'
+      };
+    }
+    return {
+      barWidth: barWidth,
+      step: step,
+      startOffset: SCROLL_PAD_RPX,
+      chartWidthStyle: contentWidth + 'rpx'
+    };
+  },
+
   _buildBars: function(values) {
     let max = 0;
     for (let i = 0; i < values.length; i++) {
@@ -61,6 +101,7 @@ Page({
     }
     if (max === 0) max = 1;
     const count = values.length;
+    const metrics = this._computeBarMetrics(count);
     const bars = [];
     for (let j = 0; j < count; j++) {
       const pct = values[j] / max;
@@ -68,7 +109,7 @@ Page({
       bars.push({
         id: 'bar-' + j,
         value: values[j],
-        left: j * BAR_STEP_RPX,
+        left: metrics.startOffset + j * metrics.step,
         height: height,
         color: 'bar-default'
       });
@@ -77,6 +118,7 @@ Page({
   },
 
   _computeStepState: function(step, currentBars, compareCount, swapCount) {
+    const metrics = this._computeBarMetrics(currentBars.length);
     const resetBars = currentBars.map(function(b) {
       const newColor = b.color !== 'bar-sorted' ? 'bar-default' : 'bar-sorted';
       return Object.assign({}, b, { color: newColor });
@@ -97,10 +139,16 @@ Page({
       const idx2 = step.indices[1];
       bars = resetBars.map(function(b, i) {
         if (i === idx1) {
-          return Object.assign({}, resetBars[idx2], { left: idx1 * BAR_STEP_RPX, color: 'bar-swap' });
+          return Object.assign({}, resetBars[idx2], {
+            left: metrics.startOffset + idx1 * metrics.step,
+            color: 'bar-swap'
+          });
         }
         if (i === idx2) {
-          return Object.assign({}, resetBars[idx1], { left: idx2 * BAR_STEP_RPX, color: 'bar-swap' });
+          return Object.assign({}, resetBars[idx1], {
+            left: metrics.startOffset + idx2 * metrics.step,
+            color: 'bar-swap'
+          });
         }
         return b;
       });
@@ -157,9 +205,12 @@ Page({
     const generator = this._getStepGenerator(this.data.currentAlgo);
     const steps = generator(values);
     this._steps = steps;
+    const metrics = this._computeBarMetrics(values.length);
     const bars = this._buildBars(values);
     this.setData({
       bars: bars,
+      barWidth: metrics.barWidth,
+      chartWidthStyle: metrics.chartWidthStyle,
       totalSteps: steps.length,
       stepIndex: -1,
       stepDesc: '就绪，点击 ▶ 开始',
@@ -273,10 +324,13 @@ Page({
     this._stopTimer();
     const orig = this._getOriginalValues();
     if (orig.length > 0) {
+      const metrics = this._computeBarMetrics(orig.length);
       const bars = this._buildBars(orig);
       this._steps = null;
       this.setData({
         bars: bars,
+        barWidth: metrics.barWidth,
+        chartWidthStyle: metrics.chartWidthStyle,
         stepIndex: -1,
         stepDesc: '就绪',
         compareCount: 0,
@@ -341,10 +395,13 @@ Page({
     }
     this._originalValues = values.slice();
     this._steps = null;
+    const metrics = this._computeBarMetrics(values.length);
     const bars = this._buildBars(values);
     this.setData({
       bars: bars,
       barCount: values.length,
+      barWidth: metrics.barWidth,
+      chartWidthStyle: metrics.chartWidthStyle,
       ready: true,
       stepIndex: -1,
       stepDesc: '就绪，点击 ▶ 开始',
@@ -366,10 +423,13 @@ Page({
     }
     this._originalValues = values.slice();
     this._steps = null;
+    const metrics = this._computeBarMetrics(count);
     const bars = this._buildBars(values);
     this.setData({
       bars: bars,
       barCount: count,
+      barWidth: metrics.barWidth,
+      chartWidthStyle: metrics.chartWidthStyle,
       inputText: values.join(','),
       ready: true,
       stepIndex: -1,
