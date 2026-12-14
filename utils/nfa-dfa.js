@@ -99,12 +99,17 @@ function nfaToDFA(nfa) {
   }
   const alphabet = Array.from(alphabetSet).sort();
 
-  // DFA state naming: A, B, C, ...
+  // DFA state naming: A..Z, AA..AZ, ... (Excel column style, avoids non-letter ASCII)
   let dfaStateCount = 0;
   function nextDfaId() {
-    const code = 65 + dfaStateCount; // 'A'.charCodeAt(0) = 65
+    let n = dfaStateCount;
     dfaStateCount++;
-    return String.fromCharCode(code);
+    let name = '';
+    do {
+      name = String.fromCharCode(65 + (n % 26)) + name;
+      n = Math.floor(n / 26) - 1;
+    } while (n >= 0);
+    return name;
   }
 
   // Helper: check if any of the NFA states is an accept state

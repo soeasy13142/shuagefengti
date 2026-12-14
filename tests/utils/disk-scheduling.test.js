@@ -31,17 +31,33 @@ describe('scan', () => {
     expect(result.totalSeek).toBe(13 + 23 + 14 + 98 + 24 + 61);
   });
 
-  test('SCAN(up) with single request', () => {
+  test('SCAN(up) with single request in same direction stops without needless boundary move', () => {
     const result = scan([75], 50, 'up');
-    expect(result.path).toEqual([50, 75, 199]);
-    expect(result.totalSeek).toBe(25 + 124);
+    expect(result.path).toEqual([50, 75]);
+    expect(result.totalSeek).toBe(25);
   });
 
-  test('SCAN request at start position is not visited twice', () => {
+  test('SCAN request at start position is served with 0 seek without duplicating path', () => {
     const result = scan([50, 98], 50, 'up');
-    // 50 is the start position — should not appear again in path
-    expect(result.path).toEqual([50, 98, 199]);
-    expect(result.totalSeek).toBe(48 + 101);
+    expect(result.path).toEqual([50, 98]);
+    expect(result.steps).toEqual([
+      { from: 50, to: 50, seek: 0 },
+      { from: 50, to: 98, seek: 48 }
+    ]);
+    expect(result.totalSeek).toBe(48);
+  });
+
+  test('SCAN request strictly at start position still produces a step', () => {
+    const result = scan([50], 50, 'up');
+    expect(result.path).toEqual([50]);
+    expect(result.steps).toEqual([{ from: 50, to: 50, seek: 0 }]);
+    expect(result.totalSeek).toBe(0);
+  });
+
+  test('SCAN does not duplicate boundary step if a request is already at 199', () => {
+    const result = scan([199, 10], 50, 'up');
+    expect(result.path).toEqual([50, 199, 10]);
+    expect(result.totalSeek).toBe(149 + 189);
   });
 
   test('SCAN empty requests returns path with start only', () => {
@@ -66,20 +82,20 @@ describe('cScan', () => {
     expect(result.totalSeek).toBe(385);
   });
 
-  test('C-SCAN(down) from 50 with same requests', () => {
+  test('C-SCAN(down) from 50 scans downward after wrapping to 199', () => {
     const result = cScan([98, 37, 183, 14, 122], 50, 'down');
-    // path: 50→37→14→(到0)→(跳回199)→98→122→183
-    expect(result.path).toEqual([50, 37, 14, 0, 199, 98, 122, 183]);
+    // path: 50→37→14→(到0)→(跳回199)→183→122→98
+    expect(result.path).toEqual([50, 37, 14, 0, 199, 183, 122, 98]);
     expect(result.steps).toEqual([
       { from: 50, to: 37, seek: 13 },
       { from: 37, to: 14, seek: 23 },
       { from: 14, to: 0, seek: 14 },
       { from: 0, to: 199, seek: 199 },
-      { from: 199, to: 98, seek: 101 },
-      { from: 98, to: 122, seek: 24 },
-      { from: 122, to: 183, seek: 61 }
+      { from: 199, to: 183, seek: 16 },
+      { from: 183, to: 122, seek: 61 },
+      { from: 122, to: 98, seek: 24 }
     ]);
-    expect(result.totalSeek).toBe(13 + 23 + 14 + 199 + 101 + 24 + 61);
+    expect(result.totalSeek).toBe(13 + 23 + 14 + 199 + 16 + 61 + 24);
   });
 
   test('C-SCAN empty requests returns path with start only', () => {
@@ -88,10 +104,10 @@ describe('cScan', () => {
     expect(result.totalSeek).toBe(0);
   });
 
-  test('C-SCAN request at start position is not visited twice', () => {
+  test('C-SCAN request at start position is not visited twice and skips empty wrap', () => {
     const result = cScan([50, 98], 50, 'up');
-    expect(result.path).toEqual([50, 98, 199, 0]);
-    expect(result.totalSeek).toBe(48 + 101 + 199);
+    expect(result.path).toEqual([50, 98]);
+    expect(result.totalSeek).toBe(48);
   });
 });
 

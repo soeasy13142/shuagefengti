@@ -68,15 +68,32 @@ Page({
 
   _updateParams: function() {
     const mtu = this.data.mtu;
-    const payload = mtu - IP_HEADER;
+    const payload = Math.max(8, Math.floor((mtu - IP_HEADER) / 8) * 8);
     const estFragments = Math.ceil(this.data.datagramSize / payload);
     this.setData({
       payloadPerFragment: payload,
       totalFragments: estFragments,
-      infoMessage: this.data.datagramSize <= mtu
-        ? '报文未超过 MTU，无需分片'
+      infoMessage: estFragments <= 1
+        ? '报文载荷未超过单片上限（' + payload + ' 字节），无需分片'
         : ''
     });
+  },
+
+  _clearResultsPatch: function() {
+    return {
+      fragments: [],
+      fragmentId: '',
+      mfSummary: '',
+      hasFragments: false,
+      showCalc: false,
+      mergeSteps: [],
+      reassembling: false,
+      reassemblePercent: 0,
+      currentMergeStep: null,
+      reassembleComplete: false,
+      currentReassembleIdx: -1,
+      errorMessage: ''
+    };
   },
 
   // ── 滑块事件（带防抖） ──
@@ -86,7 +103,8 @@ Page({
   },
 
   onSizeChange: function(e) {
-    this.setData({ datagramSize: Number(e.detail.value) });
+    this._stopAnim();
+    this.setData(Object.assign(this._clearResultsPatch(), { datagramSize: Number(e.detail.value) }));
     this._debounceUpdate();
   },
 
@@ -95,7 +113,8 @@ Page({
   },
 
   onMtuChange: function(e) {
-    this.setData({ mtu: Number(e.detail.value) });
+    this._stopAnim();
+    this.setData(Object.assign(this._clearResultsPatch(), { mtu: Number(e.detail.value) }));
     this._debounceUpdate();
   },
 
@@ -176,6 +195,12 @@ Page({
 
   // ── 重组动画 ──
 
+  _highlightFragment(fragmentIndex) {
+    return this.data.fragments.map(function(f) {
+      return Object.assign({}, f, { isHighlight: f.index === fragmentIndex });
+    });
+  },
+
   onToggleReassemble: function() {
     if (this.data.mergeSteps.length === 0) {
       this.onReassembleTap();
@@ -193,10 +218,12 @@ Page({
         reassemblePercent: 0,
         currentMergeStep: null,
         reassembleComplete: false,
-        currentReassembleIdx: -1
+        currentReassembleIdx: -1,
+        fragments: this._highlightFragment(-1)
       });
     }
 
+    this._stopAnim();
     this.setData({ reassembling: true });
     this._animTimer = setInterval(() => {
       let idx = this.data.currentReassembleIdx;
@@ -211,7 +238,8 @@ Page({
         this.setData({
           reassembling: false,
           reassembleComplete: true,
-          reassemblePercent: 100
+          reassemblePercent: 100,
+          fragments: this._highlightFragment(-1)
         });
         return;
       }
@@ -221,12 +249,14 @@ Page({
       this.setData({
         currentReassembleIdx: idx,
         currentMergeStep: step,
-        reassemblePercent: percent
+        reassemblePercent: percent,
+        fragments: this._highlightFragment(step.fragmentIndex)
       });
     }, ANIM_DELAY_MS);
   },
 
   onPrevStep: function() {
+    this._stopAnim();
     if (this.data.mergeSteps.length === 0) return;
     let idx = this.data.currentReassembleIdx;
     if (idx === null || idx < 0) {
@@ -236,14 +266,17 @@ Page({
     const step = this.data.mergeSteps[prevIdx];
     const percent = Math.round(((prevIdx + 1) / this.data.mergeSteps.length) * 100);
     this.setData({
+      reassembling: false,
       currentReassembleIdx: prevIdx,
       currentMergeStep: step,
       reassemblePercent: percent,
-      reassembleComplete: prevIdx === this.data.mergeSteps.length - 1
+      reassembleComplete: prevIdx === this.data.mergeSteps.length - 1,
+      fragments: this._highlightFragment(step.fragmentIndex)
     });
   },
 
   onNextStep: function() {
+    this._stopAnim();
     if (this.data.mergeSteps.length === 0) return;
     let idx = this.data.currentReassembleIdx;
     if (idx === null || idx < 0) {
@@ -252,17 +285,21 @@ Page({
     const nextIdx = idx + 1;
     if (nextIdx >= this.data.mergeSteps.length) {
       this.setData({
+        reassembling: false,
         reassembleComplete: true,
-        reassemblePercent: 100
+        reassemblePercent: 100,
+        fragments: this._highlightFragment(-1)
       });
       return;
     }
     const step = this.data.mergeSteps[nextIdx];
     const percent = Math.round(((nextIdx + 1) / this.data.mergeSteps.length) * 100);
     this.setData({
+      reassembling: false,
       currentReassembleIdx: nextIdx,
       currentMergeStep: step,
-      reassemblePercent: percent
+      reassemblePercent: percent,
+      fragments: this._highlightFragment(step.fragmentIndex)
     });
   },
 

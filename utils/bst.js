@@ -59,39 +59,41 @@ function findMin(node) {
  */
 function insertNode(root, value) {
   const steps = [];
-  const result = _insert(root, value, steps);
+  const result = _insert(root, value, steps, []);
   steps.push({
     type: 'done',
     value: value,
     path: [],
+    treeSnapshot: cloneTree(result),
     description: '插入完成'
   });
   return { root: result, steps: steps };
 }
 
-function _insert(node, value, steps) {
+function _insert(node, value, steps, pathSoFar) {
   if (!node) {
     steps.push({
       type: 'insert',
       value: value,
-      path: [value],
+      path: pathSoFar.concat([value]),
       description: '找到空位，插入 ' + value
     });
     return createNode(value);
   }
 
+  const currentPath = pathSoFar.concat([node.value]);
   steps.push({
     type: 'compare',
     value: value,
     currentNode: node.value,
-    path: [node.value],
+    path: currentPath,
     description: '比较 ' + value + (value < node.value ? ' < ' : ' >= ') + node.value + '，走向' + (value < node.value ? '左' : '右') + '子树'
   });
 
   if (value < node.value) {
-    return { ...node, left: _insert(node.left, value, steps) };
+    return { ...node, left: _insert(node.left, value, steps, currentPath) };
   } else {
-    return { ...node, right: _insert(node.right, value, steps) };
+    return { ...node, right: _insert(node.right, value, steps, currentPath) };
   }
 }
 
@@ -165,6 +167,7 @@ function deleteNode(root, value) {
       type: 'done',
       value: value,
       path: [],
+      treeSnapshot: cloneTree(result),
       description: '删除完成'
     });
   }
@@ -354,67 +357,60 @@ function layoutTree(root) {
   const NODE_V_GAP = 80;
   const index = { val: 0 };
   const maxIndex = { val: 0 };
+  const nodeMap = new Map();
 
-  _layoutNodes(root, 0, index, maxIndex, NODE_H_GAP, NODE_V_GAP, nodes);
+  _layoutNodes(root, 0, index, maxIndex, NODE_H_GAP, NODE_V_GAP, nodes, nodeMap);
 
-  // 计算实际边界
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let maxX = -Infinity, maxY = -Infinity;
   for (let bi = 0; bi < nodes.length; bi++) {
-    if (nodes[bi].x < minX) minX = nodes[bi].x;
     if (nodes[bi].x > maxX) maxX = nodes[bi].x;
-    if (nodes[bi].y < minY) minY = nodes[bi].y;
     if (nodes[bi].y > maxY) maxY = nodes[bi].y;
   }
 
-  for (let i = 0; i < nodes.length; i++) {
-    const n = nodes[i];
-    if (n.leftVal !== undefined) {
-      for (let j = 0; j < nodes.length; j++) {
-        if (nodes[j].value === n.leftVal) {
-          edges.push({
-            x1: n.x, y1: n.y,
-            x2: nodes[j].x, y2: nodes[j].y,
-            state: 'normal'
-          });
-          break;
-        }
-      }
-    }
-    if (n.rightVal !== undefined) {
-      for (let k = 0; k < nodes.length; k++) {
-        if (nodes[k].value === n.rightVal) {
-          edges.push({
-            x1: n.x, y1: n.y,
-            x2: nodes[k].x, y2: nodes[k].y,
-            state: 'normal'
-          });
-          break;
-        }
-      }
-    }
-  }
+  _collectEdges(root, nodeMap, edges);
 
   const treeW = nodes.length > 0 ? maxX + NODE_H_GAP : 0;
   const treeH = nodes.length > 0 ? maxY + NODE_V_GAP : 0;
   return { nodes: nodes, edges: edges, width: treeW, height: treeH };
 }
 
-function _layoutNodes(node, depth, index, maxIndex, hGap, vGap, result) {
+function _layoutNodes(node, depth, index, maxIndex, hGap, vGap, result, nodeMap) {
   if (!node) return;
-  _layoutNodes(node.left, depth + 1, index, maxIndex, hGap, vGap, result);
+  _layoutNodes(node.left, depth + 1, index, maxIndex, hGap, vGap, result, nodeMap);
   const x = index.val * hGap;
   const y = depth * vGap;
   if (index.val > maxIndex.val) maxIndex.val = index.val;
   index.val++;
-  result.push({
+  const layoutNode = {
     value: node.value,
     x: x,
     y: y,
     state: 'normal',
     leftVal: node.left ? node.left.value : undefined,
     rightVal: node.right ? node.right.value : undefined
-  });
-  _layoutNodes(node.right, depth + 1, index, maxIndex, hGap, vGap, result);
+  };
+  result.push(layoutNode);
+  nodeMap.set(node, layoutNode);
+  _layoutNodes(node.right, depth + 1, index, maxIndex, hGap, vGap, result, nodeMap);
+}
+
+function _collectEdges(node, nodeMap, edges) {
+  if (!node) return;
+  const parentPos = nodeMap.get(node);
+  if (node.left) {
+    const leftPos = nodeMap.get(node.left);
+    if (parentPos && leftPos) {
+      edges.push({ x1: parentPos.x, y1: parentPos.y, x2: leftPos.x, y2: leftPos.y, state: 'normal' });
+    }
+    _collectEdges(node.left, nodeMap, edges);
+  }
+  if (node.right) {
+    const rightPos = nodeMap.get(node.right);
+    if (parentPos && rightPos) {
+      edges.push({ x1: parentPos.x, y1: parentPos.y, x2: rightPos.x, y2: rightPos.y, state: 'normal' });
+    }
+    _collectEdges(node.right, nodeMap, edges);
+  }
 }
 
 // ======================== 导出 ========================

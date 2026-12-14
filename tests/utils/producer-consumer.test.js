@@ -254,3 +254,23 @@ describe('resetSimulation', () => {
     expect(reset.stepCount).toBe(0);
   });
 });
+
+describe('mutex guard', () => {
+  test('blocks producer and consumer cleanly when mutex is already locked without leaking empty/full', () => {
+    const sim = createSimulation(3);
+    const withItem = producerStep(sim, '🍎').state;
+    const locked = Object.assign({}, withItem, {
+      semaphores: Object.assign({}, withItem.semaphores, {
+        mutex: Object.assign({}, withItem.semaphores.mutex, { value: 0 })
+      })
+    });
+
+    const pRes = producerStep(locked, '🍊');
+    expect(pRes.blocked).toBe(true);
+    expect(pRes.state.semaphores.empty.value).toBe(locked.semaphores.empty.value);
+
+    const cRes = consumerStep(locked);
+    expect(cRes.blocked).toBe(true);
+    expect(cRes.state.semaphores.full.value).toBe(locked.semaphores.full.value);
+  });
+});

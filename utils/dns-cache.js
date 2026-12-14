@@ -49,16 +49,31 @@ class LRUCache {
    * @returns {*} 缓存值或 null
    */
   get(key, now = Math.floor(Date.now() / 1000)) {
+    const meta = this.getWithMeta(key, now);
+    return meta ? meta.value : null;
+  }
+
+  /**
+   * 获取值及其剩余 TTL（秒）。过期或不存在则返回 null；命中时刷新 recency。
+   *
+   * @param {string} key 缓存键
+   * @param {number} [now] 当前时间戳（秒）
+   * @returns {{ value: *, remainingTtl: number, expiresAt: number } | null}
+   */
+  getWithMeta(key, now = Math.floor(Date.now() / 1000)) {
     const entry = this._map.get(key);
     if (!entry) return null;
     if (entry.expiresAt <= now) {
       this._map.delete(key);
       return null;
     }
-    // 刷新 recency：删除后重新插入（Map 保持插入顺序）
     this._map.delete(key);
     this._map.set(key, entry);
-    return entry.value;
+    return {
+      value: entry.value,
+      remainingTtl: Math.max(0, entry.expiresAt - now),
+      expiresAt: entry.expiresAt
+    };
   }
 
   /**

@@ -24,40 +24,40 @@ describe('fragment', () => {
     expect(result.payloadPerFragment).toBe(1480); // 1500 - 20
   });
 
-  test('fragments when datagramSize > MTU', () => {
+  test('fragments when datagramSize > MTU with RFC 791 8-byte aligned payload', () => {
     const result = fragment(3000, 1000);
-    // payloadPerFragment = 1000 - 20 = 980
-    // ceil(3000/980) = 4 fragments
+    // payloadPerFragment = floor((1000 - 20) / 8) * 8 = 976
+    // ceil(3000/976) = 4 fragments
     expect(result.totalFragments).toBe(4);
-    expect(result.payloadPerFragment).toBe(980);
+    expect(result.payloadPerFragment).toBe(976);
 
-    // 第一片: 0~979 (980 bytes)
+    // 第一片: 0~975 (976 bytes)
     expect(result.fragments[0].dataStart).toBe(0);
-    expect(result.fragments[0].dataEnd).toBe(979);
-    expect(result.fragments[0].dataLength).toBe(980);
+    expect(result.fragments[0].dataEnd).toBe(975);
+    expect(result.fragments[0].dataLength).toBe(976);
     expect(result.fragments[0].mf).toBe(true);
     expect(result.fragments[0].offset).toBe(0);
 
-    // 第二片: 980~1959
-    expect(result.fragments[1].dataStart).toBe(980);
-    expect(result.fragments[1].dataEnd).toBe(1959);
-    expect(result.fragments[1].dataLength).toBe(980);
+    // 第二片: 976~1951
+    expect(result.fragments[1].dataStart).toBe(976);
+    expect(result.fragments[1].dataEnd).toBe(1951);
+    expect(result.fragments[1].dataLength).toBe(976);
     expect(result.fragments[1].mf).toBe(true);
-    expect(result.fragments[1].offset).toBe(122); // 980 / 8
+    expect(result.fragments[1].offset).toBe(122); // 976 / 8
 
-    // 第三片: 1960~2939
-    expect(result.fragments[2].dataStart).toBe(1960);
-    expect(result.fragments[2].dataEnd).toBe(2939);
-    expect(result.fragments[2].dataLength).toBe(980);
+    // 第三片: 1952~2927
+    expect(result.fragments[2].dataStart).toBe(1952);
+    expect(result.fragments[2].dataEnd).toBe(2927);
+    expect(result.fragments[2].dataLength).toBe(976);
     expect(result.fragments[2].mf).toBe(true);
-    expect(result.fragments[2].offset).toBe(245); // 1960 / 8
+    expect(result.fragments[2].offset).toBe(244); // 1952 / 8
 
-    // 第四片: 2940~2999
-    expect(result.fragments[3].dataStart).toBe(2940);
+    // 第四片: 2928~2999
+    expect(result.fragments[3].dataStart).toBe(2928);
     expect(result.fragments[3].dataEnd).toBe(2999);
-    expect(result.fragments[3].dataLength).toBe(60);
+    expect(result.fragments[3].dataLength).toBe(72);
     expect(result.fragments[3].mf).toBe(false);
-    expect(result.fragments[3].offset).toBe(367); // 2940 / 8
+    expect(result.fragments[3].offset).toBe(366); // 2928 / 8
   });
 
   test('all fragments share same ID', () => {
@@ -68,10 +68,11 @@ describe('fragment', () => {
     });
   });
 
-  test('offset is 8-byte aligned (byteOffset / 8)', () => {
-    const result = fragment(4000, 1500);
+  test('offset is exact 8-byte aligned (offset * 8 === dataStart)', () => {
+    const result = fragment(4000, 1000);
     result.fragments.forEach(function(f) {
-      expect(f.offset * 8).toBeLessThanOrEqual(f.dataStart);
+      expect(f.offset * 8).toBe(f.dataStart);
+      expect(f.offsetBytes).toBe(f.dataStart);
     });
   });
 
@@ -83,11 +84,11 @@ describe('fragment', () => {
     expect(result.fragments[result.totalFragments - 1].mf).toBe(false);
   });
 
-  test('exact multiple of MTU payload', () => {
-    const result = fragment(1960, 1000); // 1960 / 980 = 2 exactly
+  test('exact multiple of aligned MTU payload', () => {
+    const result = fragment(1952, 1000); // 1952 / 976 = 2 exactly
     expect(result.totalFragments).toBe(2);
-    expect(result.fragments[0].dataLength).toBe(980);
-    expect(result.fragments[1].dataLength).toBe(980);
+    expect(result.fragments[0].dataLength).toBe(976);
+    expect(result.fragments[1].dataLength).toBe(976);
     expect(result.fragments[1].mf).toBe(false);
   });
 

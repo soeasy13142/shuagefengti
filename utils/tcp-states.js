@@ -169,15 +169,16 @@ function generateDataScenario(type) {
     return {
       type: 'loss',
       initialSeq: 100,
-      windowSize: 400,
+      windowSize: 500,
       segmentSize: 100,
       segments: [
         { seq: 100, dataLen: 100, lost: false },
         { seq: 200, dataLen: 100, lost: true },
         { seq: 300, dataLen: 100, lost: false },
-        { seq: 400, dataLen: 100, lost: false }
+        { seq: 400, dataLen: 100, lost: false },
+        { seq: 500, dataLen: 100, lost: false }
       ],
-      description: '报文 seq=200 丢失，触发超时重传。展示滑动窗口的可靠传输机制。'
+      description: '报文 seq=200 丢失，后续 3 个乱序报文触发 3 次重复 ACK，执行快重传（Fast Retransmit）。'
     };
   }
 
@@ -205,10 +206,9 @@ function getDataTransferSteps(scenario) {
   const steps = [];
   const stepNum = 0;
   const windowSize = scenario.windowSize;
-  const segSize = scenario.segmentSize;
 
   if (scenario.type === 'normal') {
-    _buildNormalTransferSteps(scenario, steps, stepNum, scenario.initialSeq, windowSize, segSize);
+    _buildNormalTransferSteps(scenario, steps, stepNum, scenario.initialSeq, windowSize);
   } else if (scenario.type === 'loss') {
     _buildLossTransferSteps(scenario, steps, stepNum, scenario.initialSeq, windowSize);
   }
@@ -216,13 +216,15 @@ function getDataTransferSteps(scenario) {
   return steps;
 }
 
-function _buildNormalTransferSteps(scenario, steps, stepNum, base, windowSize, segSize) {
+function _buildNormalTransferSteps(scenario, steps, stepNum, base, windowSize) {
+  let maxNextSeq = base;
   scenario.segments.forEach(function(seg) {
     stepNum++;
+    maxNextSeq = Math.max(maxNextSeq, seg.seq + seg.dataLen);
     steps.push({
       step: stepNum, type: 'data', name: '发送报文段', direction: 'client→server',
       flags: _makeFlags({ PSH: true, ACK: true }), seq: seg.seq, ack: null, dataLen: seg.dataLen,
-      senderWindow: { base: base, nextSeq: seg.seq + seg.dataLen, size: windowSize },
+      senderWindow: { base: base, nextSeq: maxNextSeq, size: windowSize },
       receiverWindow: { expectedSeq: base },
       explanation: '发送方发送数据，seq=' + seg.seq + '，数据长度 ' + seg.dataLen + ' 字节。发送窗口 [' + base + ', ' + (base + windowSize) + ')。',
       highlight: ['seq', 'dataLen', 'PSH']
@@ -232,11 +234,11 @@ function _buildNormalTransferSteps(scenario, steps, stepNum, base, windowSize, s
   scenario.segments.forEach(function(seg) {
     stepNum++;
     const ackNum = seg.seq + seg.dataLen;
-    base = Math.max(base, ackNum - windowSize + segSize);
+    base = Math.max(base, ackNum);
     steps.push({
       step: stepNum, type: 'data', name: '接收确认（ACK）', direction: 'server→client',
       flags: _makeFlags({ ACK: true }), seq: null, ack: ackNum, dataLen: null,
-      senderWindow: { base: base, nextSeq: ackNum, size: windowSize },
+      senderWindow: { base: base, nextSeq: maxNextSeq, size: windowSize },
       receiverWindow: { expectedSeq: ackNum },
       explanation: '接收方返回 ACK=' + ackNum + '（累积确认）。发送窗口滑动到 [' + base + ', ' + (base + windowSize) + ')。',
       highlight: ['ACK', 'ack']
@@ -247,13 +249,15 @@ function _buildNormalTransferSteps(scenario, steps, stepNum, base, windowSize, s
 }
 
 function _buildLossTransferSteps(scenario, steps, stepNum, base, windowSize) {
+  let maxNextSeq = base;
   scenario.segments.forEach(function(seg) {
     stepNum++;
+    maxNextSeq = Math.max(maxNextSeq, seg.seq + seg.dataLen);
     steps.push(_makeDataStep({
       step: stepNum, name: seg.lost ? '发送报文段（丢失！）' : '发送报文段',
       direction: 'client→server', flags: _makeFlags({ PSH: true, ACK: true }),
       seq: seg.seq, dataLen: seg.dataLen,
-      senderWindow: { base: base, nextSeq: seg.seq + seg.dataLen, size: windowSize },
+      senderWindow: { base: base, nextSeq: maxNextSeq, size: windowSize },
       receiverWindow: { expectedSeq: base },
       explanation: seg.lost
         ? '发送方发送数据，seq=' + seg.seq + '。但该报文在网络中丢失！接收方不会收到。'
@@ -262,51 +266,62 @@ function _buildLossTransferSteps(scenario, steps, stepNum, base, windowSize) {
     }));
   });
 
+  // 首个按序报文 seq=100 到达，返回 ACK=200，发送窗口前沿推进到 base=200
+  base = 200;
   stepNum++;
   steps.push(_makeDataStep({
     step: stepNum, name: '接收确认（ACK）', direction: 'server→client',
-    ack: 200, senderWindow: { base, nextSeq: 500, size: windowSize },
+    ack: 200, senderWindow: { base: base, nextSeq: maxNextSeq, size: windowSize },
     receiverWindow: { expectedSeq: 200 },
-    explanation: '接收方收到 seq=100 的报文，返回 ACK=200（累积确认）。但 seq=200 的报文已丢失，后续报文被接收方缓存但不交付。',
+    explanation: '接收方收到 seq=100 的报文，返回 ACK=200（累积确认），发送窗口左边界推进至 200。但 seq=200 丢失，后续乱序报文将被缓存。',
+    highlight: ['ACK', 'ack']
+  }));
+
+  stepNum++;
+  steps.push(_makeDataStep({
+    step: stepNum, name: '重复确认（第 1 个重复 ACK）', direction: 'server→client',
+    ack: 200, senderWindow: { base: base, nextSeq: maxNextSeq, size: windowSize },
+    receiverWindow: { expectedSeq: 200 },
+    explanation: '接收方收到乱序报文 seq=300，因缺失 seq=200，返回第 1 个重复 ACK=200。',
     highlight: ['ACK', 'ack']
   }));
 
   stepNum++;
   steps.push(_makeDataStep({
     step: stepNum, name: '重复确认（第 2 个重复 ACK）', direction: 'server→client',
-    ack: 200, senderWindow: { base, nextSeq: 500, size: windowSize },
+    ack: 200, senderWindow: { base: base, nextSeq: maxNextSeq, size: windowSize },
     receiverWindow: { expectedSeq: 200 },
-    explanation: '接收方收到 seq=300，但因为 seq=200 缺失，返回重复的 ACK=200。这是第 2 个重复 ACK。',
+    explanation: '接收方收到乱序报文 seq=400，仍缺失 seq=200，返回第 2 个重复 ACK=200。',
     highlight: ['ACK', 'ack']
   }));
 
   stepNum++;
   steps.push(_makeDataStep({
     step: stepNum, name: '重复确认（第 3 个重复 ACK）', direction: 'server→client',
-    ack: 200, senderWindow: { base, nextSeq: 500, size: windowSize },
+    ack: 200, senderWindow: { base: base, nextSeq: maxNextSeq, size: windowSize },
     receiverWindow: { expectedSeq: 200 },
-    explanation: '接收方收到 seq=400，返回第 3 个重复 ACK=200。发送方收到 3 个重复 ACK，触发快重传（Fast Retransmit）。',
+    explanation: '接收方收到乱序报文 seq=500，返回第 3 个重复 ACK=200。发送方收齐 3 个重复 ACK，立即触发快重传（Fast Retransmit）。',
     highlight: ['ACK', 'ack'],
-    examTip: '快重传：收到 3 个重复 ACK 立即重传，不用等超时。这比等待 RTO 超时更快恢复。'
+    examTip: '快重传：发送方连续收到 3 个冗余 ACK（共 4 个相同 ACK）即触发，无需等待 RTO 超时。'
   }));
 
   stepNum++;
   steps.push(_makeDataStep({
-    step: stepNum, name: '超时重传', direction: 'client→server',
+    step: stepNum, name: '快重传（Fast Retransmit）', direction: 'client→server',
     flags: _makeFlags({ PSH: true, ACK: true }), seq: 200, dataLen: 100,
-    senderWindow: { base, nextSeq: 500, size: windowSize },
+    senderWindow: { base: base, nextSeq: maxNextSeq, size: windowSize },
     receiverWindow: { expectedSeq: 200 },
-    explanation: '发送方定时器超时，重传 seq=200 的报文。超时时间 RTO 基于 RTT 动态计算。重传后发送方将窗口缩小（拥塞控制）。',
+    explanation: '发送方收到 3 个重复 ACK=200，立即快重传丢失的 seq=200 报文，同时进入快恢复（拥塞窗口减半，不必降为 1）。',
     highlight: ['seq', 'dataLen'],
-    examTip: '快重传：收到 3 个重复 ACK 立即重传，不用等超时。快恢复：窗口减半而非从 1 开始。'
+    examTip: '快重传与快恢复（TCP Reno）：3 个重复 ACK 触发快重传，ssthresh = cwnd/2，cwnd 减半而非像超时重传那样重置为 1 MSS。'
   }));
 
   stepNum++;
   steps.push(_makeDataStep({
     step: stepNum, name: '累积确认（全部到达）', direction: 'server→client',
-    ack: 500, senderWindow: { base: 500, nextSeq: 500, size: windowSize },
-    receiverWindow: { expectedSeq: 500 },
-    explanation: '接收方收到重传的 seq=200，所有报文段完整，返回 ACK=500（累积确认）。窗口滑动到 [500, 900)。',
+    ack: maxNextSeq, senderWindow: { base: maxNextSeq, nextSeq: maxNextSeq, size: windowSize },
+    receiverWindow: { expectedSeq: maxNextSeq },
+    explanation: '接收方收到重传的 seq=200，连同已缓存的 seq=300/400/500 一并交付，返回累积确认 ACK=' + maxNextSeq + '。窗口滑动到 [' + maxNextSeq + ', ' + (maxNextSeq + windowSize) + ')。',
     highlight: ['ACK', 'ack']
   }));
 

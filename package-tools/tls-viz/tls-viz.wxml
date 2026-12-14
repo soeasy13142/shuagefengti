@@ -37,8 +37,11 @@
         <view wx:if="{{!activeMessage && steps.length > 0 && currentStep === null}}" class="message-placeholder">
           <text class="placeholder-text">准备就绪，点击 ▶ 播放</text>
         </view>
-        <view wx:if="{{!activeMessage && steps.length > 0 && currentStep !== null && !isPlaying}}" class="message-placeholder">
+        <view wx:if="{{!activeMessage && steps.length > 0 && currentStep !== null && !isPlaying && !isComplete}}" class="message-placeholder">
           <text class="placeholder-text">已暂停于第 {{currentStep + 1}} / {{steps.length}} 步</text>
+        </view>
+        <view wx:if="{{!activeMessage && isComplete}}" class="message-placeholder">
+          <text class="placeholder-text">{{scenarioId === 'mitm' ? '连接已中止（攻击被拦截）' : '握手已完成'}}</text>
         </view>
       </view>
 
@@ -62,7 +65,7 @@
   <view class="detail-band" wx:if="{{currentStepObj}}">
     <view class="detail-header">
       <text class="detail-step-label">{{currentStepObj.payload.label}}</text>
-      <text class="detail-direction">{{currentStepObj.from === 'client' ? '客户端 → 服务端' : (currentStepObj.from === 'server' ? '服务端 → 客户端' : '')}}</text>
+      <text class="detail-direction">{{currentStepObj.from === 'client' ? '客户端 → 服务端' : (currentStepObj.from === 'server' ? '服务端 → 客户端' : (currentStepObj.type === 'keyDerive' ? '双方本地派生' : ''))}}</text>
     </view>
     <view class="detail-explanation">{{currentStepObj.explanation}}</view>
 
@@ -127,9 +130,9 @@
   </view>
 
   <!-- 完成状态 -->
-  <view wx:if="{{isComplete}}" class="summary-band">
-    <text class="summary-title">安全连接已建立</text>
-    <text class="summary-text">TLS 1.3 握手完成，客户端和服务端已协商一致，开始加密通信。</text>
+  <view wx:if="{{isComplete}}" class="summary-band {{scenarioId === 'mitm' ? 'summary-band-alert' : ''}}">
+    <text class="summary-title">{{scenarioId === 'mitm' ? '⚠️ 中间人攻击已拦截' : '安全连接已建立'}}</text>
+    <text class="summary-text">{{scenarioId === 'mitm' ? '证书域名校验失败，客户端已发出 Fatal Alert 并终止握手，未与攻击者建立连接。' : 'TLS 1.3 握手完成，客户端和服务端已协商一致，开始加密通信。'}}</text>
   </view>
 
   <!-- 控制栏 -->

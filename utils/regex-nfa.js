@@ -39,10 +39,13 @@ function parseRegex(regex) {
     if (depth > RECURSION_LIMIT) {
       throw new Error('Regex too deeply nested (max ' + RECURSION_LIMIT + ' levels)');
     }
+    if (pos < regex.length && regex[pos] === '|') {
+      throw new Error('Empty alternation');
+    }
     let left = parseTerm(depth + 1);
     while (pos < regex.length && regex[pos] === '|') {
       pos++;
-      if (pos >= regex.length) {
+      if (pos >= regex.length || regex[pos] === '|' || regex[pos] === ')') {
         throw new Error('Empty alternation');
       }
       const right = parseTerm(depth + 1);
@@ -55,6 +58,15 @@ function parseRegex(regex) {
   function parseTerm(depth) {
     const nodes = [];
     while (pos < regex.length && regex[pos] !== '|' && regex[pos] !== ')') {
+      if (regex[pos] === '.') {
+        if (nodes.length === 0) {
+          throw new Error('Unexpected operator "."');
+        }
+        pos++;
+        if (pos >= regex.length || regex[pos] === '|' || regex[pos] === ')' || regex[pos] === '.') {
+          throw new Error('Unexpected operator "."');
+        }
+      }
       nodes.push(parseFactor(depth + 1));
     }
     if (nodes.length === 0) {
@@ -100,6 +112,10 @@ function parseRegex(regex) {
 
     if (ch === '(') {
       pos++;
+      if (pos < regex.length && regex[pos] === ')') {
+        pos++;
+        return { type: AST_EPSILON };
+      }
       const expr = parseExpr(depth + 1);
       if (pos >= regex.length || regex[pos] !== ')') {
         throw new Error('Unmatched opening parenthesis');
@@ -114,7 +130,7 @@ function parseRegex(regex) {
     if (ch === '|') {
       throw new Error('Empty alternation');
     }
-    if (ch === '*' || ch === '+' || ch === '?') {
+    if (ch === '*' || ch === '+' || ch === '?' || ch === '.') {
       throw new Error('Unexpected operator "' + ch + '"');
     }
 

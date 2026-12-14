@@ -2,7 +2,7 @@
  * 排序算法步骤生成器（纯函数）
  *
  * 抽自 pages/sort-viz/sort-viz.js · 仅纯 sort-step 函数 · 与 WeChat mini-program runtime 无关
- * 每个函数接收一个数组，返回该数组排序过程中的步骤序列（compare / swap / sorted / pivot / done）
+ * 每个函数接收一个数组，返回该数组排序过程中的步骤序列（info / compare / swap / sorted / pivot / done）
  * 供可视化回放使用，函数本身不持有任何外部状态。
  */
 
@@ -15,9 +15,13 @@ function selectionSort(arr) {
   const steps = [];
   const a = arr.slice();
   const n = a.length;
+  if (n === 0) {
+    steps.push({ type: 'done', indices: [], desc: '选择排序完成！共 0 步' });
+    return steps;
+  }
   for (let i = 0; i < n - 1; i++) {
     let minIdx = i;
-    steps.push({ type: 'compare', indices: [minIdx], desc: '从位置 ' + i + ' 开始寻找最小值' });
+    steps.push({ type: 'info', indices: [minIdx], desc: '从位置 ' + i + ' 开始寻找最小值' });
     for (let j = i + 1; j < n; j++) {
       steps.push({ type: 'compare', indices: [minIdx, j], desc: '比较 a[' + minIdx + ']=' + a[minIdx] + ' 和 a[' + j + ']=' + a[j] });
       if (a[j] < a[minIdx]) {
@@ -46,9 +50,14 @@ function bubbleSort(arr) {
   const steps = [];
   const a = arr.slice();
   const n = a.length;
+  if (n === 0) {
+    steps.push({ type: 'done', indices: [], desc: '冒泡排序完成！共 0 步' });
+    return steps;
+  }
+  let finishedEarly = false;
   for (let i = 0; i < n - 1; i++) {
     let swapped = false;
-    steps.push({ type: 'compare', indices: [], desc: '第 ' + (i + 1) + ' 轮冒泡开始' });
+    steps.push({ type: 'info', indices: [], desc: '第 ' + (i + 1) + ' 轮冒泡开始' });
     for (let j = 0; j < n - 1 - i; j++) {
       steps.push({ type: 'compare', indices: [j, j + 1], desc: '比较相邻元素 a[' + j + ']=' + a[j] + ' 和 a[' + (j + 1) + ']=' + a[j + 1] });
       if (a[j] > a[j + 1]) {
@@ -64,10 +73,13 @@ function bubbleSort(arr) {
       for (let k = n - 2 - i; k >= 0; k--) {
         steps.push({ type: 'sorted', indices: [k], desc: '位置 ' + k + ' 确定为 ' + a[k] });
       }
+      finishedEarly = true;
       break;
     }
   }
-  steps.push({ type: 'sorted', indices: [0], desc: '第一个元素 ' + a[0] + ' 自动归位' });
+  if (!finishedEarly) {
+    steps.push({ type: 'sorted', indices: [0], desc: '第一个元素 ' + a[0] + ' 自动归位' });
+  }
   steps.push({ type: 'done', indices: [], desc: '冒泡排序完成！共 ' + steps.length + ' 步' });
   return steps;
 }

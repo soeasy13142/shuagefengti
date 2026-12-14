@@ -28,7 +28,7 @@
 
 .mode-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* ======================== 场景说明 ======================== */
@@ -99,7 +99,7 @@
 .v-line-seg {
   width: 4rpx;
   height: 60rpx;
-  background: #b8b4ac;
+  background: var(--hairline);
 }
 
 .arrow {
@@ -164,8 +164,8 @@
   z-index: 1;
   font-size: 22rpx;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
-  color: #141413;
-  background: #efe9de;
+  color: var(--ink);
+  background: var(--surface-2);
   padding: 2rpx 10rpx;
   border-radius: 8rpx;
 }
@@ -270,14 +270,14 @@
   font-weight: 600;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   background: var(--surface-2);
-  color: #b8b4ac;
+  color: var(--ink-subtle);
   border: 2rpx solid var(--hairline);
   transition: all 0.25s ease;
 }
 
 .flag-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -350,7 +350,7 @@
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   padding: 4rpx 12rpx;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-radius: 8rpx;
 }
 
@@ -359,7 +359,7 @@
   display: block;
   font-size: 26rpx;
   line-height: 1.7;
-  color: #3d3d3a;
+  color: var(--ink);
   margin-bottom: 16rpx;
 }
 
@@ -424,7 +424,7 @@
 
 .ctrl-play .ctrl-icon,
 .ctrl-play .ctrl-text {
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .ctrl-text {
@@ -435,7 +435,7 @@
 
 .ctrl-icon {
   font-size: 24rpx;
-  color: #3d3d3a;
+  color: var(--ink);
   white-space: nowrap;
 }
 

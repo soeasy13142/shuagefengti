@@ -20,7 +20,7 @@
 .error-text {
   display: block;
   margin-top: 12rpx;
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 24rpx;
 }
 
@@ -54,7 +54,7 @@
 
 .algo-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .algo-options {
@@ -148,7 +148,7 @@
 }
 
 .proc-row-invalid {
-  background: #f5d9d3;
+  background: var(--cat-soft-2);
   border-radius: 8rpx;
 }
 
@@ -183,7 +183,7 @@
   height: 48rpx;
   border-radius: 50%;
   background: var(--surface-2);
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 28rpx;
 }
 
@@ -204,17 +204,28 @@
   margin-bottom: 20rpx;
 }
 
+.gantt-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.gantt-canvas {
+  min-width: 100%;
+  padding-right: 16rpx;
+  box-sizing: border-box;
+}
+
 .gantt-ticks {
   position: relative;
   height: 40rpx;
-  margin-left: 130rpx;
+  margin-left: 122rpx;
   margin-bottom: 12rpx;
 }
 
 .gantt-tick-text {
   position: absolute;
   font-size: 20rpx;
-  color: #8e8b82;
+  color: var(--ink-subtle);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   transform: translateX(-50%);
 }
@@ -228,6 +239,7 @@
 
 .gantt-pid-tag {
   width: 110rpx;
+  box-sizing: border-box;
   flex-shrink: 0;
   padding: 8rpx 12rpx;
   border-radius: 8rpx;
@@ -237,15 +249,15 @@
 .gantt-pid-text {
   font-size: 22rpx;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-accent);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
 .gantt-track {
-  flex: 1;
+  flex: 0 0 auto;
   position: relative;
   height: 48rpx;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 8rpx;
 }
 
@@ -263,7 +275,7 @@
 .gantt-bar-label {
   font-size: 22rpx;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-accent);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
@@ -352,7 +364,7 @@
 
 .ctrl-play:active { background: var(--accent-press); }
 
-.ctrl-play .ctrl-icon { color: #fff; font-size: 32rpx; }
+.ctrl-play .ctrl-icon { color: var(--on-accent); font-size: 32rpx; }
 
 .ctrl-icon {
   font-size: 28rpx;
@@ -396,5 +408,5 @@
 
 .speed-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }

@@ -41,8 +41,7 @@
     <text class="section-label">源码视图</text>
     <view class="source-block">
       <view class="source-line" wx:for="{{sourceLines}}" wx:key="idx">
-        <text wx:for="{{item.segments}}" wx:key="sidx" class="{{item.className}}">{{item.text}}</text>
-        <text wx:if="{{item.showCursor}}" class="cursor-blink">|</text>
+        <text wx:for="{{item.segments}}" wx:for-item="seg" wx:for-index="sidx" wx:key="sidx" class="{{seg.className}}">{{seg.text}}</text>
       </view>
     </view>
 
@@ -67,8 +66,11 @@
     </scroll-view>
   </view>
 
-  <!-- 空 Token 流 -->
-  <view wx:elif="{{hasResult && displayTokens.length === 0 && !hasErrors}}" class="empty-band">
+  <!-- 待步进 / 空 Token 流 -->
+  <view wx:elif="{{hasResult && displayTokens.length === 0 && totalTokens > 0}}" class="empty-band">
+    <text class="empty-text">点击「单步」或「全部」逐步查看 Token 流（共 {{totalTokens}} 个）</text>
+  </view>
+  <view wx:elif="{{hasResult && totalTokens === 0 && !hasErrors}}" class="empty-band">
     <text class="empty-text">未识别到任何 Token</text>
   </view>
 

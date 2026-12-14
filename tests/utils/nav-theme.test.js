@@ -97,5 +97,30 @@ describe('nav-theme', () => {
     navTheme.navThemeBehavior.pageLifetimes.show();
     expect(setNavCalls).toHaveLength(1);
     expect(setNavCalls[0].frontColor).toBe('#ffffff');
+    expect(typeof setNavCalls[0].fail).toBe('function');
+  });
+
+  test('apply 支持显式传入 themeOverride 优先于系统信息', () => {
+    installWxWithTheme('light', 'light');
+    navTheme.apply('dark');
+    expect(setNavCalls).toHaveLength(1);
+    expect(setNavCalls[0].frontColor).toBe('#ffffff');
+    expect(setNavCalls[0].backgroundColor).toBe('#131313');
+  });
+
+  test('页面栈为空时 apply 跳过调用避免 onLaunch 报错', () => {
+    const prevGetCurrentPages = global.getCurrentPages;
+    global.getCurrentPages = () => [];
+    try {
+      installWxWithTheme('dark', 'dark');
+      navTheme.apply();
+      expect(setNavCalls).toHaveLength(0);
+    } finally {
+      if (prevGetCurrentPages === undefined) {
+        delete global.getCurrentPages;
+      } else {
+        global.getCurrentPages = prevGetCurrentPages;
+      }
+    }
   });
 });

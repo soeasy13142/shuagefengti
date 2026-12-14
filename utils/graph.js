@@ -91,28 +91,15 @@ function cloneGraph(graph) {
 }
 
 /**
- * 获取已访问节点 ID 列表
+ * 将访问状态应用到图快照（每个节点保留各自的访问序号）
  */
-function _getVisitedList(nodes, visited) {
-  const list = [];
-  for (let i = 0; i < nodes.length; i++) {
-    if (visited[nodes[i].id]) {
-      list.push(nodes[i].id);
-    }
-  }
-  return list;
-}
-
-/**
- * 将访问状态应用到图快照
- */
-function _applyVisitState(graph, visited, currentNode, visitOrder) {
+function _applyVisitState(graph, visitOrderMap, currentNode) {
   const snapshot = cloneGraph(graph);
   for (let i = 0; i < snapshot.nodes.length; i++) {
     const n = snapshot.nodes[i];
-    if (visited[n.id]) {
+    if (visitOrderMap[n.id]) {
       n.state = 'visited';
-      n.visitOrder = visitOrder;
+      n.visitOrder = visitOrderMap[n.id];
     }
     if (n.id === currentNode) {
       n.state = 'current';
@@ -120,7 +107,7 @@ function _applyVisitState(graph, visited, currentNode, visitOrder) {
   }
   for (let j = 0; j < snapshot.edges.length; j++) {
     const e = snapshot.edges[j];
-    if (visited[e.from] && visited[e.to]) {
+    if (visitOrderMap[e.from] && visitOrderMap[e.to]) {
       e.state = 'visited';
     }
   }
@@ -137,10 +124,13 @@ function _applyVisitState(graph, visited, currentNode, visitOrder) {
  */
 function bfs(graph, startNode) {
   const steps = [];
-  const visited = {};
+  const visitOrderMap = {};
+  const visitedOrder = [];
+  const discovered = {};
   const queue = [];
   let visitOrder = 0;
 
+  discovered[startNode] = true;
   queue.push(startNode);
   steps.push({
     type: 'enqueue',
@@ -154,24 +144,26 @@ function bfs(graph, startNode) {
   while (queue.length > 0) {
     const current = queue.shift();
 
-    if (visited[current]) continue;
-    visited[current] = true;
+    if (visitOrderMap[current]) continue;
     visitOrder++;
+    visitOrderMap[current] = visitOrder;
+    visitedOrder.push(current);
 
     steps.push({
       type: 'visit',
       node: current,
       visitOrder: visitOrder,
       queue: queue.slice(),
-      visited: _getVisitedList(graph.nodes, visited),
+      visited: visitedOrder.slice(),
       description: '访问节点 ' + current + '（第 ' + visitOrder + ' 个）',
-      graphSnapshot: _applyVisitState(graph, visited, current, visitOrder)
+      graphSnapshot: _applyVisitState(graph, visitOrderMap, current)
     });
 
     const neighbors = graph.adjList[current] || [];
     const newNeighbors = [];
     for (let i = 0; i < neighbors.length; i++) {
-      if (!visited[neighbors[i]]) {
+      if (!discovered[neighbors[i]]) {
+        discovered[neighbors[i]] = true;
         queue.push(neighbors[i]);
         newNeighbors.push(neighbors[i]);
       }
@@ -183,18 +175,18 @@ function bfs(graph, startNode) {
         node: current,
         neighbors: newNeighbors,
         queue: queue.slice(),
-        visited: _getVisitedList(graph.nodes, visited),
+        visited: visitedOrder.slice(),
         description: '将 ' + current + ' 的邻居 ' + newNeighbors.join('、') + ' 加入队列',
-        graphSnapshot: _applyVisitState(graph, visited, current, visitOrder)
+        graphSnapshot: _applyVisitState(graph, visitOrderMap, current)
       });
     }
   }
 
   steps.push({
     type: 'done',
-    visited: _getVisitedList(graph.nodes, visited),
+    visited: visitedOrder.slice(),
     description: 'BFS 遍历完成，共访问 ' + visitOrder + ' 个节点',
-    graphSnapshot: _applyVisitState(graph, visited, null, visitOrder)
+    graphSnapshot: _applyVisitState(graph, visitOrderMap, null)
   });
 
   return steps;
@@ -210,7 +202,8 @@ function bfs(graph, startNode) {
  */
 function dfs(graph, startNode) {
   const steps = [];
-  const visited = {};
+  const visitOrderMap = {};
+  const visitedOrder = [];
   const visitOrder = { val: 0 };
   const stack = [];
 
@@ -224,50 +217,51 @@ function dfs(graph, startNode) {
     graphSnapshot: cloneGraph(graph)
   });
 
-  _dfsRecursive(graph, startNode, visited, steps, stack, visitOrder);
+  _dfsRecursive(graph, startNode, visitOrderMap, visitedOrder, steps, stack, visitOrder);
 
   steps.push({
     type: 'done',
-    visited: _getVisitedList(graph.nodes, visited),
+    visited: visitedOrder.slice(),
     description: 'DFS 遍历完成，共访问 ' + visitOrder.val + ' 个节点',
-    graphSnapshot: _applyVisitState(graph, visited, null, visitOrder.val)
+    graphSnapshot: _applyVisitState(graph, visitOrderMap, null)
   });
 
   return steps;
 }
 
-function _dfsRecursive(graph, node, visited, steps, stack, visitOrder) {
-  if (visited[node]) return;
+function _dfsRecursive(graph, node, visitOrderMap, visitedOrder, steps, stack, visitOrder) {
+  if (visitOrderMap[node]) return;
 
-  visited[node] = true;
   visitOrder.val++;
+  visitOrderMap[node] = visitOrder.val;
+  visitedOrder.push(node);
 
   steps.push({
     type: 'visit',
     node: node,
     visitOrder: visitOrder.val,
     stack: stack.slice(),
-    visited: _getVisitedList(graph.nodes, visited),
+    visited: visitedOrder.slice(),
     description: '访问节点 ' + node + '（第 ' + visitOrder.val + ' 个）',
-    graphSnapshot: _applyVisitState(graph, visited, node, visitOrder.val)
+    graphSnapshot: _applyVisitState(graph, visitOrderMap, node)
   });
 
   const neighbors = graph.adjList[node] || [];
   for (let i = 0; i < neighbors.length; i++) {
     const neighbor = neighbors[i];
-    if (!visited[neighbor]) {
+    if (!visitOrderMap[neighbor]) {
       stack.push(neighbor);
       steps.push({
         type: 'explore',
         from: node,
         to: neighbor,
         stack: stack.slice(),
-        visited: _getVisitedList(graph.nodes, visited),
+        visited: visitedOrder.slice(),
         description: '从 ' + node + ' 探索到 ' + neighbor,
-        graphSnapshot: _applyVisitState(graph, visited, node, visitOrder.val)
+        graphSnapshot: _applyVisitState(graph, visitOrderMap, node)
       });
 
-      _dfsRecursive(graph, neighbor, visited, steps, stack, visitOrder);
+      _dfsRecursive(graph, neighbor, visitOrderMap, visitedOrder, steps, stack, visitOrder);
 
       stack.pop();
       steps.push({
@@ -275,9 +269,9 @@ function _dfsRecursive(graph, node, visited, steps, stack, visitOrder) {
         from: neighbor,
         to: node,
         stack: stack.slice(),
-        visited: _getVisitedList(graph.nodes, visited),
+        visited: visitedOrder.slice(),
         description: '从 ' + neighbor + ' 回溯到 ' + node,
-        graphSnapshot: _applyVisitState(graph, visited, node, visitOrder.val)
+        graphSnapshot: _applyVisitState(graph, visitOrderMap, node)
       });
     }
   }

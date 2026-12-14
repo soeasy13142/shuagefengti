@@ -53,6 +53,17 @@ describe('lruReplacement', () => {
     expect(result.evictedPage).toBeNull();
     expect(result.frameNumber).toBe(0);
   });
+
+  test('LRU breaks ties for unaccessed pages by ascending loaded order', () => {
+    const table = [
+      { pageNumber: 5, frameNumber: 0, valid: true, accessed: false, loaded: 20 },
+      { pageNumber: 2, frameNumber: 1, valid: true, accessed: false, loaded: 5 },
+      { pageNumber: 8, frameNumber: 2, valid: true, accessed: false, loaded: 12 }
+    ];
+    const result = lruReplacement(table, [], 3);
+    expect(result.evictedPage).toBe(2);
+    expect(result.frameNumber).toBe(1);
+  });
 });
 
 describe('fifoReplacement', () => {

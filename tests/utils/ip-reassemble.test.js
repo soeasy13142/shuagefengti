@@ -65,11 +65,25 @@ describe('reassemble', () => {
     // Should provide "merge steps" for animation
     expect(Array.isArray(reassembled.mergeSteps)).toBe(true);
     expect(reassembled.mergeSteps.length).toBe(result.totalFragments);
-    // Each step shows cumulative size after merging that fragment
-    reassembled.mergeSteps.forEach(function(step) {
+    // Each step shows monotonically increasing cumulative size after merging that fragment
+    for (let i = 0; i < reassembled.mergeSteps.length; i++) {
+      const step = reassembled.mergeSteps[i];
       expect(typeof step.cumulativeBytes).toBe('number');
       expect(typeof step.fragmentIndex).toBe('number');
       expect(typeof step.description).toBe('string');
-    });
+      if (i > 0) {
+        expect(step.cumulativeBytes).toBeGreaterThan(reassembled.mergeSteps[i - 1].cumulativeBytes);
+      }
+    }
+    expect(reassembled.mergeSteps[reassembled.mergeSteps.length - 1].cumulativeBytes).toBe(3000);
+  });
+
+  test('fails validation on gap or missing final MF=0 fragment', () => {
+    const result = fragment(3000, 1000);
+    const missingMiddle = [result.fragments[0], result.fragments[2], result.fragments[3]];
+    expect(reassemble(missingMiddle).success).toBe(false);
+
+    const missingLast = result.fragments.slice(0, 3);
+    expect(reassemble(missingLast).success).toBe(false);
   });
 });

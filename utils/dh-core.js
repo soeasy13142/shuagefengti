@@ -91,20 +91,20 @@ function findPrimitiveRoots(p) {
  * @returns {{ privateKey: number, publicKey: number }}
  */
 function generateKeypair(p, g, privateKey) {
-  if (p <= 2) {
-    throw new Error('p must be a prime larger than 2');
+  if (!Number.isInteger(p) || p < 5) {
+    throw new Error('p must be a prime >= 5');
   }
-  if (g <= 1 || g >= p) {
+  if (!Number.isInteger(g) || g <= 1 || g >= p) {
     throw new Error('g must be in (1, p)');
   }
 
   let priv;
   if (privateKey !== undefined) {
-    if (privateKey <= 1) {
+    if (!Number.isInteger(privateKey) || privateKey <= 1) {
       throw new Error('private key must be > 1');
     }
-    if (privateKey >= p) {
-      throw new Error('private key must be < p');
+    if (privateKey >= p - 1) {
+      throw new Error('private key must be <= p - 2');
     }
     priv = privateKey;
   } else {

@@ -47,13 +47,13 @@ function parseGrammar(text) {
       continue;
     }
 
-    // Match: A → α | β  or  A -> α | β
-    const arrowMatch = line.match(/^([A-Za-z_]\w*(?:'|))?\s*(?:→|->)\s*(.*)$/);
+    // Match: A → α | β  or  A -> α | β (supports multi-prime like E'', E′)
+    const arrowMatch = line.match(/^([A-Za-z_]\w*['′]*)?\s*(?:→|->)\s*(.*)$/);
     if (!arrowMatch) {
       throw new Error('第 ' + (i + 1) + ' 行格式错误: 缺少 "→" 或产生式格式不正确 ("' + raw + '")');
     }
 
-    const lhs = arrowMatch[1].trim();
+    const lhs = (arrowMatch[1] || '').trim();
     if (lhs.length === 0) {
       throw new Error('第 ' + (i + 1) + ' 行格式错误: 左部为空');
     }
@@ -64,7 +64,7 @@ function parseGrammar(text) {
       startSymbol = lhs;
     }
 
-    // Split by | (not inside parentheses)
+    // Split by |
     const alternatives = _splitAlternatives(rhsPart);
 
     for (const alt of alternatives) {
@@ -115,29 +115,14 @@ function parseGrammar(text) {
 }
 
 /**
- * Split RHS by | respecting parentheses depth.
+ * Split RHS by |. Parentheses and brackets are ordinary terminals in CFG productions.
  * @param {string} text
  * @returns {string[]}
  */
 function _splitAlternatives(text) {
-  const parts = [];
-  let current = '';
-  let depth = 0;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === '(' || ch === '[') {
-      depth++;
-    } else if (ch === ')' || ch === ']') {
-      depth--;
-    } else if (ch === '|' && depth === 0) {
-      parts.push(current.trim());
-      current = '';
-      continue;
-    }
-    current += ch;
-  }
-  parts.push(current.trim());
-  return parts;
+  return text.split('|').map(function(part) {
+    return part.trim();
+  });
 }
 
 /**
@@ -156,32 +141,96 @@ function _parseRHS(text) {
 }
 
 /**
- * Detect immediate left recursion in grammar.
+ * Compute nullable non-terminals (those that can derive ε in 0+ steps).
+ * @param {Grammar} grammar
+ * @returns {Set<string>}
+ */
+function _computeNullable(grammar) {
+  const nullable = new Set();
+  let changed = true;
+
+  while (changed) {
+    changed = false;
+    for (let i = 0; i < grammar.productions.length; i++) {
+      const prod = grammar.productions[i];
+      if (nullable.has(prod.lhs)) continue;
+
+      let allNullable = true;
+      for (let j = 0; j < prod.rhs.length; j++) {
+        if (!nullable.has(prod.rhs[j])) {
+          allNullable = false;
+          break;
+        }
+      }
+
+      if (allNullable) {
+        nullable.add(prod.lhs);
+        changed = true;
+      }
+    }
+  }
+
+  return nullable;
+}
+
+/**
+ * Detect immediate and indirect left recursion (including through nullable prefixes).
  * @param {Grammar} grammar
  * @returns {{ hasLeftRecursion: boolean, recursiveSymbols: string[] }}
  */
 function detectLeftRecursion(grammar) {
-  const recursive = [];
+  const nullable = _computeNullable(grammar);
+  const edges = {};
 
+  grammar.nonTerminals.forEach(function(nt) {
+    edges[nt] = new Set();
+  });
+
+  // Build left-corner reachability graph: A -> B if A → α B β and α ⇒* ε
   for (let i = 0; i < grammar.productions.length; i++) {
     const prod = grammar.productions[i];
-    if (prod.rhs.length > 0 && prod.rhs[0] === prod.lhs) {
-      recursive.push(prod.lhs);
+    for (let j = 0; j < prod.rhs.length; j++) {
+      const sym = prod.rhs[j];
+      if (grammar.nonTerminals.has(sym)) {
+        edges[prod.lhs].add(sym);
+      }
+      if (!nullable.has(sym)) {
+        break;
+      }
     }
   }
 
-  const unique = [];
-  const seen = {};
-  for (let j = 0; j < recursive.length; j++) {
-    if (!seen[recursive[j]]) {
-      seen[recursive[j]] = true;
-      unique.push(recursive[j]);
+  const recursiveSymbols = [];
+  grammar.nonTerminals.forEach(function(startNt) {
+    const visited = new Set();
+    const queue = [];
+
+    edges[startNt].forEach(function(next) {
+      queue.push(next);
+    });
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      if (cur === startNt) {
+        recursiveSymbols.push(startNt);
+        return;
+      }
+      if (visited.has(cur)) continue;
+      visited.add(cur);
+
+      if (edges[cur]) {
+        edges[cur].forEach(function(next) {
+          if (!visited.has(next)) {
+            queue.push(next);
+          }
+        });
+      }
     }
-  }
+  });
 
   return {
-    hasLeftRecursion: unique.length > 0,
-    recursiveSymbols: unique
+    hasLeftRecursion: recursiveSymbols.length > 0,
+    recursiveSymbols: recursiveSymbols
   };
 }
 

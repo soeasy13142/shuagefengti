@@ -4,26 +4,46 @@
 }
 
 /* 默认右下角 */
-.tip-bubble-wrap {
+.tip-bubble-wrap,
+.tip-bubble-wrap.pos-bottom-right {
   bottom: 120rpx;
   right: 24rpx;
+}
+
+.tip-bubble-wrap.pos-bottom-left {
+  bottom: 120rpx;
+  left: 24rpx;
+  right: auto;
+}
+
+.tip-bubble-wrap.pos-top-right {
+  top: 24rpx;
+  right: 24rpx;
+  bottom: auto;
+}
+
+.tip-bubble-wrap.pos-top-left {
+  top: 24rpx;
+  left: 24rpx;
+  right: auto;
+  bottom: auto;
 }
 
 .tip-btn {
   width: 72rpx;
   height: 72rpx;
   border-radius: 50%;
-  background: #cc785c;
+  background: var(--accent, #cc785c);
+  border: 2rpx solid var(--hairline, #e8e6e1);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.1);
   transition: transform 0.2s, background 0.2s;
 }
 
 .tip-btn:active,
 .tip-btn.active {
-  background: #a9583e;
+  background: var(--accent-press, #a9583e);
   transform: scale(0.92);
 }
 
@@ -31,7 +51,7 @@
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 36rpx;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--on-accent, #ffffff);
   line-height: 1;
 }
 
@@ -40,11 +60,23 @@
   bottom: 88rpx;
   right: 0;
   width: 340rpx;
-  background: #efe9de;
+  background: var(--surface, #ffffff);
+  border: 2rpx solid var(--hairline, #e8e6e1);
   border-radius: 20rpx;
   padding: 24rpx;
-  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.08);
   transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.pos-bottom-left .tip-card,
+.pos-top-left .tip-card {
+  right: auto;
+  left: 0;
+}
+
+.pos-top-right .tip-card,
+.pos-top-left .tip-card {
+  bottom: auto;
+  top: 88rpx;
 }
 
 .tip-card-closed {
@@ -68,7 +100,7 @@
 
 .tip-card-close-icon {
   font-size: 24rpx;
-  color: #6c6a64;
+  color: var(--ink-mute, #6c6a64);
 }
 
 .tip-card-title {
@@ -76,7 +108,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   font-size: 28rpx;
   font-weight: 600;
-  color: #141413;
+  color: var(--ink, #141413);
   margin-bottom: 16rpx;
   padding-right: 32rpx;
 }
@@ -97,7 +129,7 @@
 .tip-card-bullet {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   font-size: 24rpx;
-  color: #cc785c;
+  color: var(--accent, #cc785c);
   line-height: 1.4;
   flex-shrink: 0;
 }
@@ -105,6 +137,6 @@
 .tip-card-text {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   font-size: 24rpx;
-  color: #141413;
+  color: var(--ink, #141413);
   line-height: 1.4;
 }

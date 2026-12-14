@@ -19,13 +19,21 @@
     <view class="field-group">
       <text class="field-label">端口</text>
       <picker mode="selector" range="{{portOptions}}" value="{{portIndex}}" bindchange="onPortChange">
-        <view class="field-picker">{{portLabel}}</view>
+        <view class="field-picker">{{portOptions[portIndex]}}</view>
       </picker>
     </view>
     <view class="field-group" wx:if="{{portIndex === 2}}">
-      <text class="field-label">自定义端口</text>
-      <input class="field-input" placeholder="8080" value="{{customPort}}" bindinput="onCustomPortInput" />
-      <view class="btn-small" bindtap="onApplyCustomPort" style="margin-top:10rpx;background:#cc785c;color:#faf9f5;padding:16rpx 24rpx;border-radius:16rpx;text-align:center;font-size:26rpx;display:inline-block;">应用</view>
+      <text class="field-label">自定义端口<text class="field-required">*</text></text>
+      <input class="field-input {{errors.listenPort ? 'error' : ''}}" placeholder="8443" value="{{customPort}}" bindinput="onCustomPortInput" />
+      <text class="field-error" wx:if="{{errors.listenPort}}">{{errors.listenPort}}</text>
+    </view>
+    <view class="toggle-row" wx:if="{{portIndex === 2}}">
+      <text class="toggle-label">启用 SSL (HTTPS)</text>
+      <view class="toggle-switch" bindtap="onToggleSwitch" data-field="enableSSL">
+        <view class="toggle-track {{form.enableSSL ? 'active' : ''}}">
+          <view class="toggle-thumb {{form.enableSSL ? 'active' : ''}}"></view>
+        </view>
+      </view>
     </view>
     <view class="field-group" wx:if="{{form.enableSSL}}">
       <text class="field-label">SSL 证书路径<text class="field-required">*</text></text>
@@ -66,11 +74,12 @@
     </view>
     <view class="field-group">
       <text class="field-label">索引文件</text>
-      <input class="field-input"
+      <input class="field-input {{errors.indexFiles ? 'error' : ''}}"
         placeholder="index.html index.htm"
         value="{{form.indexFiles}}"
         data-field="indexFiles"
         bindinput="onInputChange" />
+      <text class="field-error" wx:if="{{errors.indexFiles}}">{{errors.indexFiles}}</text>
     </view>
     <view class="field-group">
       <text class="field-label">反向代理 URL</text>
@@ -81,7 +90,7 @@
         bindinput="onInputChange" />
       <text class="field-error" wx:if="{{errors.proxyPass}}">{{errors.proxyPass}}</text>
     </view>
-    <view class="toggle-row">
+    <view class="toggle-row" wx:if="{{form.enableSSL}}">
       <text class="toggle-label">自动 HTTP→HTTPS 跳转</text>
       <view class="toggle-switch" bindtap="onToggleSwitch" data-field="enableRedirect">
         <view class="toggle-track {{form.enableRedirect ? 'active' : ''}}">
@@ -102,30 +111,32 @@
     <view class="field-group">
       <text class="field-label">Nginx 版本</text>
       <picker mode="selector" range="{{versionOptions}}" value="{{versionIndex}}" bindchange="onVersionChange">
-        <view class="field-picker">{{versionLabel}}</view>
+        <view class="field-picker">{{versionOptions[versionIndex]}}</view>
       </picker>
     </view>
     <view class="field-group" wx:if="{{form.enableSSL}}">
       <text class="field-label">SSL 配置预设</text>
       <picker mode="selector" range="{{cipherOptions}}" value="{{cipherIndex}}" bindchange="onCipherChange">
-        <view class="field-picker">{{cipherLabel}}</view>
+        <view class="field-picker">{{cipherOptions[cipherIndex]}}</view>
       </picker>
     </view>
     <view class="field-group" wx:if="{{form.enableSSL}}">
       <text class="field-label">SSL 协议</text>
-      <input class="field-input"
+      <input class="field-input {{errors.sslProtocols ? 'error' : ''}}"
         placeholder="TLSv1.2 TLSv1.3"
         value="{{form.sslProtocols}}"
         data-field="sslProtocols"
         bindinput="onInputChange" />
+      <text class="field-error" wx:if="{{errors.sslProtocols}}">{{errors.sslProtocols}}</text>
     </view>
     <view class="field-group" wx:if="{{form.enableSSL}}">
       <text class="field-label">SSL Ciphers（留空=使用预设）</text>
-      <input class="field-input"
+      <input class="field-input {{errors.sslCiphers ? 'error' : ''}}"
         placeholder="留空自动"
         value="{{form.sslCiphers}}"
         data-field="sslCiphers"
         bindinput="onInputChange" />
+      <text class="field-error" wx:if="{{errors.sslCiphers}}">{{errors.sslCiphers}}</text>
     </view>
     <view class="toggle-row" wx:if="{{form.enableSSL}}">
       <text class="toggle-label">OCSP Stapling</text>
@@ -152,7 +163,7 @@
         bindinput="onInputChange" />
       <text class="field-error" wx:if="{{errors.clientMaxBodySize}}">{{errors.clientMaxBodySize}}</text>
     </view>
-    <view class="toggle-row">
+    <view class="toggle-row" wx:if="{{form.enableSSL}}">
       <text class="toggle-label">HSTS</text>
       <view class="toggle-switch" bindtap="onToggleSwitch" data-field="enableHSTS">
         <view class="toggle-track {{form.enableHSTS ? 'active' : ''}}">
@@ -160,7 +171,7 @@
         </view>
       </view>
     </view>
-    <view class="toggle-row" wx:if="{{form.enableHSTS}}">
+    <view class="toggle-row" wx:if="{{form.enableSSL && form.enableHSTS}}">
       <text class="toggle-label">HSTS Preload（不可逆！）</text>
       <view class="toggle-switch" bindtap="onToggleSwitch" data-field="hstsPreload">
         <view class="toggle-track {{form.hstsPreload ? 'active' : ''}}">
@@ -194,19 +205,21 @@
     </view>
     <view class="field-group">
       <text class="field-label">Access Log 路径</text>
-      <input class="field-input"
+      <input class="field-input {{errors.accessLogPath ? 'error' : ''}}"
         placeholder="留空=不输出"
         value="{{form.accessLogPath}}"
         data-field="accessLogPath"
         bindinput="onInputChange" />
+      <text class="field-error" wx:if="{{errors.accessLogPath}}">{{errors.accessLogPath}}</text>
     </view>
     <view class="field-group">
       <text class="field-label">Error Log 路径</text>
-      <input class="field-input"
+      <input class="field-input {{errors.errorLogPath ? 'error' : ''}}"
         placeholder="留空=不输出"
         value="{{form.errorLogPath}}"
         data-field="errorLogPath"
         bindinput="onInputChange" />
+      <text class="field-error" wx:if="{{errors.errorLogPath}}">{{errors.errorLogPath}}</text>
     </view>
     <view class="toggle-row">
       <text class="toggle-label">生成 Catch-All 默认拦截</text>

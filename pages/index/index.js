@@ -9,8 +9,6 @@ Page({
     // ── 分类 ──
     activeCategory: 'all',
     activeCategories: [],
-    allViewData: [],
-    currentTools: [],
     availableTools: [],
     unavailableTools: [],
 
@@ -48,7 +46,6 @@ Page({
 
   loadTools() {
     const activeCategories = registry.getActiveCategories();
-    const allViewData = this._buildAllViewData(activeCategories);
 
     // 获取首页精选工具
     const rawFeatured = registry.getHomepageFeaturedTools();
@@ -67,39 +64,8 @@ Page({
 
     this.setData({
       activeCategories: activeCategories,
-      allViewData: allViewData,
       featuredTools: enrichedFeatured,
-      currentTools: [],
       toolsCount: registry.TOOLS.length
-    });
-  },
-
-  _buildAllViewData(activeCategories) {
-    return activeCategories.map((cat) => {
-      const featured = registry.getFeaturedToolsByCategory(cat.id, 4);
-      let tools;
-      if (featured.length === 0) {
-        tools = registry.getToolsByCategory(cat.id).filter((t) => { return t.available; });
-      } else {
-        tools = featured;
-      }
-
-      // 精选预告：从同分类取最多 2 个即将上线工具
-      const allInCat = registry.getToolsByCategory(cat.id);
-      const upcoming = allInCat.filter((t) => { return !t.available; });
-      const previews = upcoming.slice(0, 2);
-
-      // 预处理难度显示字段
-      const enrichedTools = tools.map((t) => {
-        return this._enrichTool(t);
-      });
-
-      return {
-        id: cat.id,
-        category: cat,
-        tools: enrichedTools.slice(0, 4),
-        previews: previews
-      };
     });
   },
 
@@ -112,21 +78,19 @@ Page({
 
   onCategoryTap(e) {
     const categoryId = e.currentTarget.dataset.id;
-    let currentTools = [];
     let availableTools = [];
     let unavailableTools = [];
 
     if (categoryId !== 'all') {
-      currentTools = registry.getToolsByCategory(categoryId);
-      availableTools = currentTools.filter((t) => { return t.available; });
-      unavailableTools = currentTools.filter((t) => { return !t.available; });
-      // 为可用工具补充难度显示字段
-      availableTools = availableTools.map((t) => { return this._enrichTool(t); });
+      const catTools = registry.getToolsByCategory(categoryId);
+      availableTools = catTools
+        .filter((t) => { return t.available; })
+        .map((t) => { return this._enrichTool(t); });
+      unavailableTools = catTools.filter((t) => { return !t.available; });
     }
 
     this.setData({
       activeCategory: categoryId,
-      currentTools: currentTools,
       availableTools: availableTools,
       unavailableTools: unavailableTools
     });
@@ -144,12 +108,13 @@ Page({
     if (this._navigating) return;
     this._navigating = true;
     const that = this;
+    let loadingShown = false;
     if (this._loadingTimer) { clearTimeout(this._loadingTimer); this._loadingTimer = null; }
     if (showLoading) {
       this._loadingTimer = setTimeout(function() {
         that._loadingTimer = null;
+        loadingShown = true;
         wx.showLoading({ title: '加载中...', mask: true });
-        that.setData({ showLoading: true });
       }, 300);
     }
 
@@ -157,7 +122,9 @@ Page({
       url: url,
       complete: function() {
         if (that._loadingTimer) { clearTimeout(that._loadingTimer); that._loadingTimer = null; }
-        wx.hideLoading();
+        if (loadingShown) {
+          wx.hideLoading();
+        }
         that._navigating = false;
       }
     });

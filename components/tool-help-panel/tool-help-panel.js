@@ -2,8 +2,14 @@
 Component({
   properties: {
     content: { type: Array, value: [] },
-    activeMode: { type: String, value: '', observer: '_onModeChange' },
+    activeMode: { type: String, value: '' },
     visible: { type: Boolean, value: false }
+  },
+
+  observers: {
+    'content, activeMode': function() {
+      this._onModeChange();
+    }
   },
 
   data: {

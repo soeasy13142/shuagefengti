@@ -282,6 +282,20 @@ describe('lexer-engine: error edge cases', () => {
     expect(result.errors[0].message).toMatch(/未闭合/);
   });
 
+  test('recognizes char literals, hex, scientific numbers, compound ops and reports unclosed string', () => {
+    const res1 = tokenize('char c = \'a\'; int h = 0x1F; double d = 1.5e-3; x++;');
+    expect(res1.errors).toEqual([]);
+    const types = res1.tokens.map(function(t) { return t.type; });
+    expect(types).toContain('CHAR');
+    expect(types).toContain('OP_INC');
+    expect(res1.tokens.find(function(t) { return t.lexeme === '0x1F'; }).type).toBe('NUMBER');
+    expect(res1.tokens.find(function(t) { return t.lexeme === '1.5e-3'; }).type).toBe('NUMBER');
+
+    const res2 = tokenize('"unclosed string');
+    expect(res2.errors.length).toBe(1);
+    expect(res2.errors[0].message).toContain('未闭合');
+  });
+
   test('custom rules parameter overrides default', () => {
     const customRules = [
       { name: 'FOO', pattern: /^foo/, priority: 1, category: 'keyword' }

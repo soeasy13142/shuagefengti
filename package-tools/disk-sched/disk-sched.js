@@ -38,11 +38,11 @@ Page({
     // 控制
     playing: false,
     diskHelpItems: [
-      '点击「随机生成」快速获取磁道请求序列',
-      '在 4 种算法间切换，观察磁头移动路径的变化',
-      '绿色点表示当前位置，蓝色线条表示磁头轨迹',
-      '总寻道长度和平均寻道长度实时计算并对比',
-      '启动位置（START）可手动输入修改'
+      '点击 🎲 图标快速生成随机磁道请求序列',
+      '在 4 种算法间切换，观察磁头移动路径与寻道长度变化',
+      '橙色箭头 ▼ 表示当前磁头位置，彩色线段表示移动轨迹',
+      '播放或步进完成后自动展示 4 种算法的总寻道长度对比',
+      '可在顶部调整磁头起点（0–199）和初始移动方向'
     ]
   },
 
@@ -69,11 +69,19 @@ Page({
   },
 
   _parseRequests() {
-    const raw = this.data.requestInput;
-    const nums = raw.split(/[,，\s]+/).map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n));
-    if (nums.length === 0) {
+    const raw = this.data.requestInput || '';
+    const tokens = raw.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean);
+    if (tokens.length === 0) {
       this.setData({ errorMessage: '请添加柱面号' });
       return null;
+    }
+    const nums = [];
+    for (const tok of tokens) {
+      if (!/^-?\d+$/.test(tok)) {
+        this.setData({ errorMessage: '柱面号必须为整数: ' + tok });
+        return null;
+      }
+      nums.push(parseInt(tok, 10));
     }
     if (nums.some(n => n < 0)) {
       this.setData({ errorMessage: '柱面号不能为负' });
@@ -110,7 +118,7 @@ Page({
         fromLeft: Math.min(fromLeft, toLeft),
         widthPct,
         color: HEAD_COLORS[i % HEAD_COLORS.length],
-        topOffset: 0
+        topOffset: 44 + (i % 4) * 12
       });
       fromPos = seg.to;
     }
@@ -138,7 +146,7 @@ Page({
 
     const steps = result.steps;
     const totalSeek = result.totalSeek;
-    const avgSeek = steps.length > 0 ? (totalSeek / steps.length).toFixed(1) : '0.0';
+    const avgSeek = requests.length > 0 ? (totalSeek / requests.length).toFixed(1) : '0.0';
 
     this.setData({
       path: result.path,
@@ -188,30 +196,53 @@ Page({
     }
   },
 
+  _emptyRunPatch(startPos) {
+    const start = parseInt(startPos, 10) || 0;
+    return {
+      path: [],
+      steps: [],
+      totalSeek: 0,
+      avgSeek: '0.0',
+      currentStep: null,
+      requestMarkers: [],
+      pathSegments: [],
+      visitedLabels: [],
+      headLeftPct: (start / CYLINDER_MAX) * 100,
+      comparison: [],
+      playing: false
+    };
+  },
+
   // ── Event Handlers ──
 
   onStartInput(e) {
+    this._stopAnim();
     const val = parseInt(e.detail.value, 10);
-    this.setData({ startPos: (isNaN(val) || val < 0) ? 0 : Math.min(val, CYLINDER_MAX) });
+    const startPos = (isNaN(val) || val < 0) ? 0 : Math.min(val, CYLINDER_MAX);
+    this.setData(Object.assign(this._emptyRunPatch(startPos), { startPos, errorMessage: '' }));
   },
 
   onDirectionChange(e) {
+    this._stopAnim();
     const dir = e.currentTarget.dataset.dir;
-    this.setData({ direction: dir });
+    this.setData(Object.assign(this._emptyRunPatch(this.data.startPos), { direction: dir, errorMessage: '' }));
   },
 
   onRequestInput(e) {
-    this.setData({ requestInput: e.detail.value });
+    this._stopAnim();
+    this.setData(Object.assign(this._emptyRunPatch(this.data.startPos), { requestInput: e.detail.value, errorMessage: '' }));
   },
 
   onRandomGenerate() {
+    this._stopAnim();
+    this.setData(this._emptyRunPatch(this.data.startPos));
     this._seedRequests();
   },
 
   onAlgoSelect(e) {
-    if (this.data.playing) return;
+    this._stopAnim();
     const algo = e.currentTarget.dataset.algo;
-    this.setData({ selectedAlgo: algo });
+    this.setData(Object.assign(this._emptyRunPatch(this.data.startPos), { selectedAlgo: algo }));
     // Re-run with new algo if already have valid input
     this._compute(
       parseInt(this.data.startPos, 10) || 0,
@@ -222,19 +253,7 @@ Page({
 
   onReset() {
     this._stopAnim();
-    this.setData({
-      path: [],
-      steps: [],
-      totalSeek: 0,
-      avgSeek: '0.0',
-      currentStep: null,
-      requestMarkers: [],
-      pathSegments: [],
-      visitedLabels: [],
-      headLeftPct: (parseInt(this.data.startPos, 10) || 0) / CYLINDER_MAX * 100,
-      comparison: [],
-      playing: false
-    });
+    this.setData(Object.assign(this._emptyRunPatch(this.data.startPos), { errorMessage: '' }));
   },
 
   onTogglePlay() {
@@ -257,6 +276,7 @@ Page({
       this._resetAnimationState();
     }
 
+    this._stopAnim();
     this.setData({ playing: true });
 
     const delayMs = 600;
@@ -287,6 +307,10 @@ Page({
   },
 
   onStepNext() {
+    if (this.data.playing) {
+      this._stopAnim();
+      this.setData({ playing: false });
+    }
     // If no result yet, compute first
     if (this.data.steps.length === 0) {
       const start = parseInt(this.data.startPos, 10) || 0;

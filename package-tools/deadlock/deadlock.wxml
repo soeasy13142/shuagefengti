@@ -63,11 +63,12 @@
 
       <!-- Process nodes -->
       <view wx:for="{{rag.processes}}" wx:key="id"
-        class="node node-process {{deadlockSet.indexOf(item.id) !== -1 ? 'node-deadlock' : ''}} {{selectedNode === item.id ? 'node-selected' : ''}}"
+        class="node node-process {{deadlockMap[item.id] ? 'node-deadlock' : ''}} {{selectedNode === item.id ? 'node-selected' : ''}}"
         style="left:{{nodePositions[item.id].x}}rpx; top:{{nodePositions[item.id].y}}rpx;"
-        bindtap="onNodeTap" data-id="{{item.id}}"
-        bindtouchstart="onNodeTouchStart" data-id="{{item.id}}"
-        bindtouchmove="onNodeTouchMove" data-id="{{item.id}}"
+        data-id="{{item.id}}"
+        bindtap="onNodeTap"
+        bindtouchstart="onNodeTouchStart"
+        bindtouchmove="onNodeTouchMove"
         bindtouchend="onNodeTouchEnd">
         {{item.name}}
       </view>
@@ -76,9 +77,10 @@
       <view wx:for="{{rag.resources}}" wx:key="id"
         class="node node-resource {{selectedNode === item.id ? 'node-selected' : ''}}"
         style="left:{{nodePositions[item.id].x}}rpx; top:{{nodePositions[item.id].y}}rpx;"
-        bindtap="onNodeTap" data-id="{{item.id}}"
-        bindtouchstart="onNodeTouchStart" data-id="{{item.id}}"
-        bindtouchmove="onNodeTouchMove" data-id="{{item.id}}"
+        data-id="{{item.id}}"
+        bindtap="onNodeTap"
+        bindtouchstart="onNodeTouchStart"
+        bindtouchmove="onNodeTouchMove"
         bindtouchend="onNodeTouchEnd">
         {{item.label}}
       </view>
@@ -104,6 +106,11 @@
       </view>
     </view>
 
+    <!-- Validation Error Banner -->
+    <view class="result-panel" wx:if="{{ragError}}">
+      <view class="result-unsafe">{{ragError}}</view>
+    </view>
+
     <!-- Result Panel -->
     <view class="result-panel" wx:if="{{ragResult !== null}}">
       <view class="result-title">检测结果</view>
@@ -111,13 +118,10 @@
         {{ragResult.hasDeadlock ? '检测到死锁!' : '未检测到死锁'}}
       </view>
       <view class="result-detail" wx:if="{{ragResult.hasDeadlock}}">
-        死锁进程: {{ragResult.deadlockedProcesses.join(', ')}}
+        死锁进程: {{ragDeadlockedText}}
       </view>
-      <view class="result-detail" wx:if="{{ragResult.cycle && ragResult.cycle.length > 0}}">
-        循环路径: {{ragResult.cycle.join(' → ')}}
-      </view>
-      <view class="result-detail" wx:if="{{ragError}}">
-        {{ragError}}
+      <view class="result-detail" wx:if="{{ragCycleText}}">
+        循环路径: {{ragCycleText}}
       </view>
     </view>
   </block>
@@ -155,9 +159,9 @@
     <view class="matrix-section">
       <view class="matrix-label">Max 矩阵</view>
       <view class="matrix-table">
-        <view class="matrix-row" wx:for="{{bankerMax}}" wx:key="index">
-          <view class="matrix-cell input" wx:for="{{item}}" wx:key="this">
-            <input type="text" value="{{item}}" data-row="{{index}}" data-col="{{index2}}"
+        <view class="matrix-row" wx:for="{{bankerMax}}" wx:for-index="rowIdx" wx:for-item="row" wx:key="rowIdx">
+          <view class="matrix-cell input" wx:for="{{row}}" wx:for-index="colIdx" wx:for-item="cell" wx:key="colIdx">
+            <input type="number" value="{{cell}}" data-row="{{rowIdx}}" data-col="{{colIdx}}"
               bindinput="onBankerInput" data-matrix="max" style="width:100%;text-align:center;" />
           </view>
         </view>
@@ -167,9 +171,9 @@
     <view class="matrix-section">
       <view class="matrix-label">Allocation 矩阵</view>
       <view class="matrix-table">
-        <view class="matrix-row" wx:for="{{bankerAllocation}}" wx:key="index">
-          <view class="matrix-cell input" wx:for="{{item}}" wx:key="this">
-            <input type="text" value="{{item}}" data-row="{{index}}" data-col="{{index2}}"
+        <view class="matrix-row" wx:for="{{bankerAllocation}}" wx:for-index="rowIdx" wx:for-item="row" wx:key="rowIdx">
+          <view class="matrix-cell input" wx:for="{{row}}" wx:for-index="colIdx" wx:for-item="cell" wx:key="colIdx">
+            <input type="number" value="{{cell}}" data-row="{{rowIdx}}" data-col="{{colIdx}}"
               bindinput="onBankerInput" data-matrix="allocation" style="width:100%;text-align:center;" />
           </view>
         </view>
@@ -181,7 +185,7 @@
       <view class="matrix-table">
         <view class="matrix-row">
           <view class="matrix-cell input" wx:for="{{bankerAvailable}}" wx:key="index">
-            <input type="text" value="{{item}}" data-col="{{index}}"
+            <input type="number" value="{{item}}" data-col="{{index}}"
               bindinput="onBankerAvailableInput" style="width:100%;text-align:center;" />
           </view>
         </view>
@@ -192,8 +196,8 @@
     <view class="matrix-section" wx:if="{{bankerNeed.length > 0}}">
       <view class="matrix-label">Need 矩阵 (Max − Allocation)</view>
       <view class="matrix-table">
-        <view class="matrix-row" wx:for="{{bankerNeed}}" wx:key="index">
-          <view class="matrix-cell" wx:for="{{item}}" wx:key="this">{{item}}</view>
+        <view class="matrix-row" wx:for="{{bankerNeed}}" wx:for-index="rowIdx" wx:for-item="row" wx:key="rowIdx">
+          <view class="matrix-cell" wx:for="{{row}}" wx:for-index="colIdx" wx:for-item="cell" wx:key="colIdx">{{cell}}</view>
         </view>
       </view>
     </view>
@@ -211,21 +215,22 @@
         {{bankerResult.safe ? '系统处于安全状态' : '系统处于不安全状态'}}
       </view>
       <view class="result-detail" wx:if="{{bankerResult.safe}}">
-        安全序列: {{bankerResult.safeSequence.join(' → ')}}
+        安全序列: {{bankerSafeSequenceText}}
       </view>
-      <view class="step-trace" wx:if="{{bankerResult.steps.length > 0}}">
+      <view class="step-trace" wx:if="{{bankerStepsDisplay.length > 0}}">
         <view class="result-title" style="font-size:28rpx; margin-top:16rpx;">检查过程</view>
         <view class="step-item {{step.needLEWork ? 'step-pass' : 'step-fail'}}"
-          wx:for="{{bankerResult.steps}}" wx:for-index="stepIdx" wx:key="stepIdx">
+          wx:for="{{bankerStepsDisplay}}" wx:for-index="stepIdx" wx:for-item="step" wx:key="stepIdx">
           <view class="step-process">步骤 {{stepIdx + 1}}: {{step.process}}</view>
-          <view class="step-detail">
-            Need: [{{step.need.join(', ')}}] &nbsp; Work: [{{step.work.join(', ')}}]
+          <view class="step-detail step-detail-row">
+            <text>Need: [{{step.needText}}]</text>
+            <text class="step-work-gap">Work: [{{step.workText}}]</text>
           </view>
           <view class="step-detail">
             {{step.needLEWork ? '[满足] Need ≤ Work → 可执行' : '[不满足] Need > Work → 跳过'}}
           </view>
-          <view class="step-detail" wx:if="{{step.newWork}}">
-            执行后 Work: [{{step.newWork.join(', ')}}]
+          <view class="step-detail" wx:if="{{step.newWorkText}}">
+            执行后 Work: [{{step.newWorkText}}]
           </view>
         </view>
       </view>

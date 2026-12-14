@@ -13,6 +13,10 @@ function calculateNeed(max, allocation) {
       throw new Error('Dimension mismatch');
     }
     for (let j = 0; j < max[i].length; j++) {
+      if (!Number.isInteger(max[i][j]) || max[i][j] < 0 ||
+          !Number.isInteger(allocation[i][j]) || allocation[i][j] < 0) {
+        throw new Error('Resource values must be non-negative integers');
+      }
       if (max[i][j] < allocation[i][j]) {
         throw new Error('Max cannot be less than Allocation at [' + i + '][' + j + ']');
       }
@@ -43,6 +47,12 @@ function isSafeState(max, allocation, available) {
     }
     if (allocation[i].length !== available.length) {
       throw new Error('Dimension mismatch');
+    }
+  }
+
+  for (let j = 0; j < available.length; j++) {
+    if (!Number.isInteger(available[j]) || available[j] < 0) {
+      throw new Error('Resource values must be non-negative integers');
     }
   }
 

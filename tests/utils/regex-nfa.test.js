@@ -94,6 +94,17 @@ describe('parseRegex', () => {
 
   test('错误：空选择', () => {
     expect(() => parseRegex('a|')).toThrow('Empty alternation');
+    expect(() => parseRegex('|a')).toThrow('Empty alternation');
+    expect(() => parseRegex('a||b')).toThrow('Empty alternation');
+    expect(() => parseRegex('(a|)')).toThrow('Empty alternation');
+  });
+
+  test('显式连接符 a.b 等价于 ab', () => {
+    const ast = parseRegex('a.b');
+    expect(ast.type).toBe(AST_CONCAT);
+    expect(ast.left).toEqual({ type: AST_LITERAL, char: 'a' });
+    expect(ast.right).toEqual({ type: AST_LITERAL, char: 'b' });
+    expect(() => parseRegex('.a')).toThrow('Unexpected operator');
   });
 
   test('错误：行尾反斜杠', () => {

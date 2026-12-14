@@ -110,7 +110,7 @@ Page({
   },
 
   onScenarioSelect(e) {
-    if (this.data.isPlaying) return;
+    this._stopPlay();
     const id = e.currentTarget.dataset.id;
     this.setData({
       selectedScenario: id,
@@ -133,6 +133,7 @@ Page({
   },
 
   onStartTap() {
+    this._stopPlay();
     const scenario = getScenarioById(this.data.selectedScenario);
     if (!scenario) {
       this.setData({ errorMessage: '场景数据加载失败' });
@@ -160,6 +161,8 @@ Page({
     this._stopPlay();
     this._mappingTable = [];
     this._translationCount = 0;
+    const lanHosts = this.data.lanHosts.map(function(h) { return { ip: h.ip, port: h.port, active: false }; });
+    const wanHosts = this.data.wanHosts.map(function(h) { return { ip: h.ip, port: h.port, active: false }; });
     this.setData({
       steps: [],
       currentStep: 0,
@@ -172,21 +175,19 @@ Page({
       errorMessage: '',
       showSummary: false,
       totalTranslations: 0,
-      activeMappingCount: 0
+      activeMappingCount: 0,
+      lanHosts,
+      wanHosts
     });
-    // Reset host active states
-    const lanHosts = this.data.lanHosts.map(function(h) { return { ip: h.ip, port: h.port, active: false }; });
-    const wanHosts = this.data.wanHosts.map(function(h) { return { ip: h.ip, port: h.port, active: false }; });
-    this.setData({ lanHosts, wanHosts });
   },
 
   onNextStep() {
+    this._stopPlay();
     const { currentStep, steps } = this.data;
     if (steps.length === 0) return;
     if (currentStep < steps.length - 1) {
       this._renderStep(currentStep + 1);
     } else {
-      this._stopPlay();
       this._showSummary();
     }
   },
@@ -227,11 +228,16 @@ Page({
     const translated = step.translated || null;
 
     // 更新活跃主机
+    const isHostActive = function(ip) {
+      return ip === packet.dstIp ||
+        ip === packet.srcIp ||
+        (translated && (ip === translated.srcIp || ip === translated.dstIp));
+    };
     const newLanHosts = this.data.lanHosts.map(function(h) {
-      return { ip: h.ip, port: h.port, active: h.ip === packet.dstIp || h.ip === packet.srcIp };
+      return { ip: h.ip, port: h.port, active: isHostActive(h.ip) };
     });
     const newWanHosts = this.data.wanHosts.map(function(h) {
-      return { ip: h.ip, port: h.port, active: h.ip === packet.dstIp || h.ip === packet.srcIp };
+      return { ip: h.ip, port: h.port, active: isHostActive(h.ip) };
     });
 
     this.setData({
@@ -252,17 +258,18 @@ Page({
 
   _startPlay() {
     if (this._playTimer) return;
-    this.setData({ isPlaying: true });
     const { currentStep, steps } = this.data;
-    // If at end, reset
+    if (steps.length === 0) return;
+    // If at end, restart cleanly from step 0
     if (currentStep >= steps.length - 1) {
       this.onStartTap();
       return;
     }
+    this.setData({ isPlaying: true });
     this._playTimer = setInterval(function() {
       const current = this.data.currentStep;
-      const steps = this.data.steps;
-      if (current >= steps.length - 1) {
+      const allSteps = this.data.steps;
+      if (current >= allSteps.length - 1) {
         this._stopPlay();
         this._showSummary();
         return;

@@ -80,6 +80,7 @@ function tokenize(source, rules) {
         col++;
       }
       pos++;
+      step.endIndex = pos;
       steps.push(step);
       continue;
     }
@@ -90,7 +91,6 @@ function tokenize(source, rules) {
       if (closingIdx === -1) {
         // 未闭合的块注释 — 报错并跳过
         const lexeme = source.slice(pos);
-        // 只贡献到行末
         let lineEndIdx = lexeme.indexOf('\n');
         if (lineEndIdx === -1) {
           lineEndIdx = lexeme.length;
@@ -106,13 +106,16 @@ function tokenize(source, rules) {
         step.error = err;
         step.matchedRule = 'COMMENT_BLOCK';
 
-        // 跳过到行末（或文件末尾）
         pos += errLexeme.length;
         col += errLexeme.length;
+        step.endIndex = pos;
         steps.push(step);
         continue;
       }
     }
+
+    // 切片移出规则内层循环，避免每条规则重复 slice
+    const remaining = source.slice(pos);
 
     // 尝试匹配所有规则，使用最长匹配原则
     let bestMatch = null;
@@ -121,11 +124,9 @@ function tokenize(source, rules) {
 
     for (let i = 0; i < activeRules.length; i++) {
       const rule = activeRules[i];
-      const m = rule.pattern.exec(source.slice(pos));
+      const m = rule.pattern.exec(remaining);
       if (m) {
         const matchLen = m[0].length;
-        // 最长匹配：选择匹配字符最多的规则
-        // 相同长度：选择优先级高的规则
         if (matchLen > bestLen || (matchLen === bestLen && rule.priority > (bestRule ? bestRule.priority : -1))) {
           bestMatch = m;
           bestRule = rule;
@@ -139,7 +140,6 @@ function tokenize(source, rules) {
 
       // 注释不产生 Token，直接跳过
       if (bestRule.category === 'comment') {
-        // 更新位置
         const newlines = countNewlines(lexeme);
         if (newlines > 0) {
           line += newlines;
@@ -149,6 +149,7 @@ function tokenize(source, rules) {
         }
         pos += lexeme.length;
         step.matchedRule = bestRule.name;
+        step.endIndex = pos;
         steps.push(step);
         continue;
       }
@@ -166,7 +167,6 @@ function tokenize(source, rules) {
       step.token = token;
       step.matchedRule = bestRule.name;
 
-      // 更新位置（处理多行 Token，如多行字符串）
       const newlinesInToken = countNewlines(lexeme);
       if (newlinesInToken > 0) {
         line += newlinesInToken;
@@ -175,6 +175,23 @@ function tokenize(source, rules) {
         col += lexeme.length;
       }
       pos += lexeme.length;
+      step.endIndex = pos;
+    } else if (ch === '"') {
+      // 未闭合的字符串常量
+      let lineEndIdx = remaining.indexOf('\n');
+      if (lineEndIdx === -1) lineEndIdx = remaining.length;
+      const err = {
+        line: line,
+        col: col,
+        char: ch,
+        message: '未闭合的字符串常量'
+      };
+      errors.push(err);
+      step.error = err;
+      step.matchedRule = 'STRING';
+      pos += lineEndIdx;
+      col += lineEndIdx;
+      step.endIndex = pos;
     } else {
       // 非法字符
       const err = {
@@ -186,7 +203,6 @@ function tokenize(source, rules) {
       errors.push(err);
       step.error = err;
 
-      // 跳过非法字符
       if (source[pos] === '\n') {
         line++;
         col = 1;
@@ -194,6 +210,7 @@ function tokenize(source, rules) {
         col++;
       }
       pos++;
+      step.endIndex = pos;
     }
 
     steps.push(step);
@@ -203,6 +220,7 @@ function tokenize(source, rules) {
   if (source.length > 0) {
     const finalStep = {
       sourceIndex: source.length,
+      endIndex: source.length,
       buffer: source.slice(-5)
     };
     steps.push(finalStep);

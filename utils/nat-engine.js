@@ -72,11 +72,13 @@ function createMappingEntry(internalIp, internalPort, externalPort, remoteHost, 
  * @returns {{ packet: Packet|null, tableUpdate: TableUpdate|null, error?: string }}
  */
 function snat(packet, portPool, mappingTable, publicIp) {
-  // 先查是否有现有映射
+  // 先查是否有现有活跃且同协议的映射
   const existing = mappingTable.find(function(e) {
     return e.internalIp === packet.srcIp &&
            e.internalPort === packet.srcPort &&
-           e.remoteHost === packet.dstIp;
+           e.remoteHost === packet.dstIp &&
+           e.protocol === packet.protocol &&
+           e.state === 'Active';
   });
 
   if (existing) {
@@ -93,8 +95,10 @@ function snat(packet, portPool, mappingTable, publicIp) {
     };
   }
 
-  // 分配新端口
-  const usedPorts = mappingTable.map(function(e) { return e.externalPort; });
+  // 分配新端口（仅排除活跃条目占用的端口）
+  const usedPorts = mappingTable
+    .filter(function(e) { return e.state === 'Active'; })
+    .map(function(e) { return e.externalPort; });
   const externalPort = allocatePort(portPool, usedPorts);
   if (externalPort === null) {
     return {

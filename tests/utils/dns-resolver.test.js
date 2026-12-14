@@ -84,4 +84,19 @@ describe('resolveSteps - error handling', () => {
     expect(steps.length).toBe(1);
     expect(steps[0].type).toBe('error');
   });
+
+  test('normalizes uppercase/whitespace domains and tracks remaining TTL with RFC 1035 flags', () => {
+    const cache = new LRUCache(50);
+    const firstSteps = resolveSteps({ domain: '  EXAMPLE.COM  ', scenario: 'first', cache, now: 1000 });
+    expect(firstSteps[0].payload.question.qname).toBe('example.com');
+    expect(firstSteps[0].payload.header.rd).toBe(true);
+    expect(firstSteps[1].payload.header.rd).toBe(false);
+    expect(firstSteps[2].payload.header.ra).toBe(false);
+    expect(firstSteps[4].payload.header.ancount).toBe(0);
+    expect(firstSteps[7].payload.header.ra).toBe(true);
+
+    const hitSteps = resolveSteps({ domain: 'Example.Com', scenario: 'cached', cache, now: 1100 });
+    expect(hitSteps[0].type).toBe('cacheHit');
+    expect(hitSteps[0].payload.answer.ttl).toBe(86300);
+  });
 });

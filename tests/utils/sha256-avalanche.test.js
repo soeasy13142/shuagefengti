@@ -1,4 +1,4 @@
-const { sha256 } = require('../../utils/sha256');
+const { sha256, sha256Bytes } = require('../../utils/sha256');
 const {
   flipFirstBit,
   avalancheReport
@@ -115,6 +115,17 @@ describe('avalancheReport with multi-byte UTF-8', () => {
     expect(report.originalHash).not.toBe(report.flippedHash);
     expect(report.diffRatio).toBeGreaterThan(0.3);
     expect(report.diffRatio).toBeLessThanOrEqual(1);
+  });
+
+  test('avalancheReport accepts raw Uint8Array bytes matching sha256Bytes without UTF-8 re-encoding', () => {
+    const flipped = flipFirstBit('你好世界', 'utf-8');
+    const report = avalancheReport(flipped.original, flipped.flipped);
+    expect(report.originalHash).toBe(sha256('你好世界', 'utf-8'));
+    expect(report.flippedHash).toBe(sha256Bytes(flipped.flipped));
+    // Re-encoding Latin-1 flippedStr as UTF-8 would produce a different hash!
+    expect(report.flippedHash).not.toBe(sha256(flipped.flippedStr, 'utf-8'));
+    expect(report.bitDistance).toBeGreaterThanOrEqual(80);
+    expect(report.bitDistance).toBeLessThanOrEqual(180);
   });
 });
 

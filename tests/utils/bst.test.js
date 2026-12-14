@@ -334,6 +334,22 @@ describe('layoutTree', () => {
     const rootNode = layout.nodes.find(function(n) { return n.value === 50; });
     expect(rootNode.y).toBe(0);
   });
+
+  test('重复值节点连边不产生自环', () => {
+    const root = buildTree([50, 50]);
+    const layout = layoutTree(root);
+    expect(layout.nodes.length).toBe(2);
+    expect(layout.edges.length).toBe(1);
+    const e = layout.edges[0];
+    expect(e.x1 !== e.x2 || e.y1 !== e.y2).toBe(true);
+  });
+
+  test('插入步骤记录根到当前节点的累积路径', () => {
+    const root = buildTree([50, 30]);
+    const res = insertNode(root, 20);
+    const insertStep = res.steps.find(function(s) { return s.type === 'insert'; });
+    expect(insertStep.path).toEqual([50, 30, 20]);
+  });
 });
 
 // ======================== cloneTree ========================

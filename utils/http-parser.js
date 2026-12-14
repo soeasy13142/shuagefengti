@@ -1,3 +1,5 @@
+const { utf8Encode } = require('./encoding');
+
 const METHOD_INFO = {
   GET: '读取资源',
   POST: '提交资源或数据',
@@ -61,20 +63,20 @@ function _parseRequestLine(line) {
 }
 
 function _parseStatusLine(line) {
-  const match = line.trim().match(/^(HTTP\/\d\.\d)\s+(\d{3})\s+(.+)$/);
+  const match = line.trim().match(/^(HTTP\/\d\.\d)\s+(\d{3})(?:\s+(.*))?$/);
   if (!match) {
-    return { error: true, message: '状态行格式错误：应为 HTTP/X.X XXX 短语', line: line };
+    return { error: true, message: '状态行格式错误：应为 HTTP/X.X XXX [短语]', line: line };
   }
   const version = match[1];
   const code = match[2];
-  const phrase = match[3];
+  const phrase = (match[3] || '').trim();
   const codeNum = parseInt(code, 10);
   const statusInfo = STATUS_PHRASE_INFO[codeNum];
   return {
     version: { raw: version, info: '超文本传输协议版本' },
     statusCode: {
       code: codeNum,
-      phrase: phrase,
+      phrase: phrase || (statusInfo ? statusInfo.phrase : ''),
       category: code.charAt(0) + 'xx',
       info: statusInfo ? statusInfo.info : '未知状态码'
     },
@@ -82,12 +84,19 @@ function _parseStatusLine(line) {
   };
 }
 
-function _parseHeaders(lines) {
+function _parseHeaders(lines, notes) {
   const headers = [];
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const entry = lines[i];
+    const line = typeof entry === 'string' ? entry : entry.text;
+    const lineNum = typeof entry === 'string' ? i + 2 : entry.lineNum;
     const colonIdx = line.indexOf(':');
-    if (colonIdx === -1) continue;
+    if (colonIdx === -1) {
+      if (notes) {
+        notes.push({ line: lineNum, type: 'warn', message: '第 ' + lineNum + ' 行头部缺少冒号分隔符，已跳过：' + line });
+      }
+      continue;
+    }
     const name = line.slice(0, colonIdx).trim();
     const value = line.slice(colonIdx + 1).trim();
     const known = HEADER_INFO[name.toLowerCase()];
@@ -103,15 +112,11 @@ function _parseHeaders(lines) {
 }
 
 function _extractBody(text) {
-  const bodyStart = text.indexOf('\r\n\r\n');
-  if (bodyStart === -1) {
-    const bodyStartN = text.indexOf('\n\n');
-    if (bodyStartN === -1) return { raw: '', isEmpty: true, length: 0 };
-    const raw = text.slice(bodyStartN + 2);
-    return { raw: raw, isEmpty: raw.length === 0, length: raw.length };
-  }
-  const raw = text.slice(bodyStart + 4);
-  return { raw: raw, isEmpty: raw.length === 0, length: raw.length };
+  const sep = /\r?\n\r?\n/.exec(text);
+  if (!sep) return { raw: '', isEmpty: true, length: 0 };
+  const raw = text.slice(sep.index + sep[0].length);
+  const byteLength = utf8Encode(raw).length;
+  return { raw: raw, isEmpty: byteLength === 0, length: byteLength };
 }
 
 /**
@@ -157,8 +162,14 @@ function _parseBlankLineAndHeaders(lines, errors, notes) {
     }
   }
 
-  const headerLines = lines.slice(1, blankLineIdx === -1 ? lines.length : blankLineIdx).filter(function(l) { return l.trim(); });
-  const headers = _parseHeaders(headerLines);
+  const endIdx = blankLineIdx === -1 ? lines.length : blankLineIdx;
+  const headerLines = [];
+  for (let i = 1; i < endIdx; i++) {
+    if (lines[i].trim()) {
+      headerLines.push({ text: lines[i], lineNum: i + 1 });
+    }
+  }
+  const headers = _parseHeaders(headerLines, notes);
 
   if (blankLineIdx === -1) {
     notes.push({ line: lines.length, type: 'warn', message: '缺少空行分隔头部与报文体（非标准格式）' });
@@ -168,7 +179,7 @@ function _parseBlankLineAndHeaders(lines, errors, notes) {
 }
 
 function _validateHeaders(type, headers, body, notes) {
-  // Check Content-Length mismatch
+  // Check Content-Length mismatch (including non-zero Content-Length with empty body)
   let clHeader = null;
   for (let j = 0; j < headers.length; j++) {
     if (headers[j].name.toLowerCase() === 'content-length') {
@@ -176,10 +187,10 @@ function _validateHeaders(type, headers, body, notes) {
       break;
     }
   }
-  if (clHeader && !body.isEmpty) {
+  if (clHeader) {
     const declared = parseInt(clHeader.value, 10);
     if (!isNaN(declared) && declared !== body.length) {
-      notes.push({ line: 1, type: 'warn', message: 'Content-Length 声明 ' + declared + ' 与实际报文体长度 ' + body.length + ' 不一致' });
+      notes.push({ line: 1, type: 'warn', message: 'Content-Length 声明 ' + declared + ' 与实际报文体长度 ' + body.length + ' 字节不一致' });
     }
   }
 

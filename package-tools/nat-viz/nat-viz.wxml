@@ -86,9 +86,13 @@
     <!-- 转换后报文（NAT 路由器区） -->
     <view wx:if="{{translatedPacket}}" class="translated-block">
       <text class="translated-label">NAT 转换后</text>
-      <view class="packet-row">
+      <view wx:if="{{translatedPacket.srcIp}}" class="packet-row">
         <text class="packet-field">源地址</text>
         <text class="packet-value packet-changed">{{translatedPacket.srcIp}}:{{translatedPacket.srcPort}}</text>
+      </view>
+      <view wx:if="{{translatedPacket.dstIp}}" class="packet-row">
+        <text class="packet-field">目标地址</text>
+        <text class="packet-value packet-changed">{{translatedPacket.dstIp}}:{{translatedPacket.dstPort}}</text>
       </view>
     </view>
     <view class="explanation-block">

@@ -275,31 +275,81 @@ function detectCycle(graph) {
 }
 
 /**
- * Detect deadlock in a RAG
+ * Detect deadlock in a RAG using multi-instance RAG reduction algorithm.
+ * Falls back to WFG cycle extraction on remaining unreduced processes for display.
  * @param {Rag} rag
  * @returns {{ hasDeadlock: boolean, cycle: string[]|null, deadlockedProcesses: string[] }}
  */
 function detectDeadlock(rag) {
-  const wfg = toWaitForGraph(rag);
-  const result = detectCycle(wfg);
-  let deadlocked = [];
-  const processIdMap = {};
-  rag.processes.forEach(function(p) { processIdMap[p.id] = true; });
+  const available = {};
+  rag.resources.forEach(function(r) {
+    available[r.id] = r.total - _sumAllocations(rag, r.id);
+  });
 
-  if (result.hasCycle) {
-    // Collect unique deadlocked process IDs from all cycles
-    const seen = {};
-    result.cycles.forEach(function(cycle) {
-      cycle.forEach(function(n) {
-        if (processIdMap[n]) seen[n] = true;
+  const requestsByProc = {};
+  const allocsByProc = {};
+  rag.processes.forEach(function(p) {
+    requestsByProc[p.id] = [];
+    allocsByProc[p.id] = [];
+  });
+  rag.edges.forEach(function(e) {
+    if (e.type === 'request' && requestsByProc[e.from]) {
+      requestsByProc[e.from].push({ rid: e.to, count: e.count });
+    } else if (e.type === 'allocation' && allocsByProc[e.to]) {
+      allocsByProc[e.to].push({ rid: e.from, count: e.count });
+    }
+  });
+
+  const finished = {};
+  rag.processes.forEach(function(p) { finished[p.id] = false; });
+
+  let progress = true;
+  while (progress) {
+    progress = false;
+    for (let i = 0; i < rag.processes.length; i++) {
+      const pid = rag.processes[i].id;
+      if (finished[pid]) continue;
+      const canFinish = requestsByProc[pid].every(function(req) {
+        return req.count <= (available[req.rid] || 0);
       });
-    });
-    deadlocked = Object.keys(seen).sort();
+      if (canFinish) {
+        finished[pid] = true;
+        allocsByProc[pid].forEach(function(alloc) {
+          available[alloc.rid] = (available[alloc.rid] || 0) + alloc.count;
+        });
+        progress = true;
+      }
+    }
   }
 
+  const deadlocked = rag.processes
+    .filter(function(p) { return !finished[p.id]; })
+    .map(function(p) { return p.id; })
+    .sort();
+
+  if (deadlocked.length === 0) {
+    return {
+      hasDeadlock: false,
+      cycle: null,
+      deadlockedProcesses: []
+    };
+  }
+
+  const deadlockedSet = {};
+  deadlocked.forEach(function(pid) { deadlockedSet[pid] = true; });
+  const subRag = {
+    processes: rag.processes.filter(function(p) { return deadlockedSet[p.id]; }),
+    resources: rag.resources,
+    edges: rag.edges.filter(function(e) {
+      return (e.type === 'request' && deadlockedSet[e.from]) ||
+             (e.type === 'allocation' && deadlockedSet[e.to]);
+    })
+  };
+  const cycleResult = detectCycle(toWaitForGraph(subRag));
+
   return {
-    hasDeadlock: result.hasCycle,
-    cycle: result.cycles.length > 0 ? result.cycles[0] : null,
+    hasDeadlock: true,
+    cycle: cycleResult.cycles.length > 0 ? cycleResult.cycles[0] : null,
     deadlockedProcesses: deadlocked
   };
 }

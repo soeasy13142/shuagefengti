@@ -4,12 +4,14 @@ const {
   computeFOLLOW,
   buildParseTable,
   parseInput,
+  isLL1,
   buildParseTree
 } = require('../../utils/ll1-core');
 
 const PRESETS = [
   {
     label: '表达式文法',
+    defaultInput: 'id + id * id',
     text: [
       'E → T E\'',
       'E\' → + T E\' | ε',
@@ -20,12 +22,14 @@ const PRESETS = [
   },
   {
     label: '括号匹配',
+    defaultInput: '( ) ( )',
     text: [
       'S → ( S ) S | ε'
     ].join('\n')
   },
   {
     label: 'if-else 文法',
+    defaultInput: 'i b t a e a',
     text: [
       'S → i E t S S\' | a',
       'S\' → e S | ε',
@@ -78,12 +82,7 @@ Page({
     // Parse tree
     treeNodes: [],
     treeBuilt: false,
-
-    // Internal (not displayed directly)
-    _grammar: null,
-    _firstResult: null,
-    _followResult: null,
-    _tableResult: null
+    hasConflicts: false
   },
 
   onLoad: function() {
@@ -107,7 +106,9 @@ Page({
     if (preset) {
       this.setData({
         grammarText: preset.text,
+        parseInputText: preset.defaultInput || '',
         errorMessage: '',
+        parseErrorMessage: '',
         activeTab: 1
       });
       this.onComputeTap();
@@ -119,10 +120,13 @@ Page({
   onComputeTap: function() {
     const text = this.data.grammarText;
     if (!text || text.trim().length === 0) {
+      this._grammar = null;
+      this._firstResult = null;
+      this._followResult = null;
+      this._tableResult = null;
       this.setData({
         errorMessage: '请输入文法',
-        parsed: null,
-        _grammar: null
+        parsed: null
       });
       return;
     }
@@ -195,15 +199,23 @@ Page({
         return { nonTerminal: nt, cells: cells };
       });
 
+      // Store Set-containing structures on instance rather than setData
+      this._grammar = grammar;
+      this._firstResult = firstResult;
+      this._followResult = followResult;
+      this._tableResult = tableResult;
+      const hasConflicts = !isLL1(tableResult.conflicts);
+
       // Reset parse animation state
       this.setData({
-        parsed: grammar,
+        parsed: { startSymbol: grammar.startSymbol },
         nonTerminalList: nonTerminalList,
         terminalList: terminalList,
         productionList: productionList,
         hasLeftRecursion: leftRec.hasLeftRecursion,
         leftRecursiveSymbols: leftRec.recursiveSymbols,
         leftRecursiveSymbolsStr: leftRec.recursiveSymbols.join(', '),
+        hasConflicts: hasConflicts,
         firstFollowData: firstFollowData,
         tableColumns: tableColumns,
         tableRows: tableRows,
@@ -214,18 +226,18 @@ Page({
         totalSteps: 0,
         errorMessage: '',
         parseErrorMessage: '',
-        _grammar: grammar,
-        _firstResult: firstResult,
-        _followResult: followResult,
-        _tableResult: tableResult,
         treeNodes: [],
         treeBuilt: false
       });
     } catch (e) {
+      this._grammar = null;
+      this._firstResult = null;
+      this._followResult = null;
+      this._tableResult = null;
       this.setData({
         errorMessage: '解析失败: ' + e.message,
         parsed: null,
-        _grammar: null,
+        hasConflicts: false,
         firstFollowData: [],
         tableColumns: [],
         tableRows: []
@@ -234,6 +246,10 @@ Page({
   },
 
   onClearTap: function() {
+    this._grammar = null;
+    this._firstResult = null;
+    this._followResult = null;
+    this._tableResult = null;
     this.setData({
       grammarText: '',
       parseInputText: '',
@@ -246,6 +262,7 @@ Page({
       hasLeftRecursion: false,
       leftRecursiveSymbols: [],
       leftRecursiveSymbolsStr: '',
+      hasConflicts: false,
       firstFollowData: [],
       tableColumns: [],
       tableRows: [],
@@ -254,10 +271,6 @@ Page({
       currentStep: null,
       parseAccepted: false,
       totalSteps: 0,
-      _grammar: null,
-      _firstResult: null,
-      _followResult: null,
-      _tableResult: null,
       treeNodes: [],
       treeBuilt: false
     });
@@ -273,30 +286,30 @@ Page({
   // ── Parse ──
 
   onParseStringTap: function() {
-    const _grammar = this.data._grammar;
-    const _tableResult = this.data._tableResult;
+    const grammar = this._grammar;
+    const tableResult = this._tableResult;
 
-    if (!_grammar) {
+    if (!grammar || !tableResult) {
       this.setData({ parseErrorMessage: '请先输入并计算文法' });
       return;
     }
 
-    const inputText = this.data.parseInputText.trim();
-    if (inputText.length === 0) {
-      this.setData({ parseErrorMessage: '请输入待分析串' });
+    if (this.data.hasLeftRecursion) {
+      this.setData({ parseErrorMessage: '该文法存在左递归（' + this.data.leftRecursiveSymbolsStr + '），无法进行 LL(1) 串分析，请先消除左递归' });
       return;
     }
 
-    // Split input by whitespace
-    const tokens = inputText.split(/\s+/);
+    const inputText = this.data.parseInputText.trim();
+    // Allow empty string for nullable grammars (ε derivation)
+    const tokens = inputText.length === 0 ? [] : inputText.split(/\s+/);
 
     // Validate tokens against grammar terminals
-    const _validTerminals = {};
-    _grammar.terminals.forEach(function(t) { _validTerminals[t] = true; });
+    const validTerminals = {};
+    grammar.terminals.forEach(function(t) { validTerminals[t] = true; });
 
     const invalidTokens = [];
     for (let i = 0; i < tokens.length; i++) {
-      if (!_validTerminals[tokens[i]]) {
+      if (!validTerminals[tokens[i]]) {
         invalidTokens.push(tokens[i]);
       }
     }
@@ -309,10 +322,10 @@ Page({
     }
 
     try {
-      const parseResult = parseInput(_grammar, _tableResult.table, tokens);
+      const parseResult = parseInput(grammar, tableResult.table, tokens);
 
       // Build parse tree for visualization
-      const treeResult = buildParseTree(parseResult.steps, _grammar);
+      const treeResult = buildParseTree(parseResult.steps, grammar);
 
       this.setData({
         steps: parseResult.steps,

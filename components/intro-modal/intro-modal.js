@@ -24,9 +24,15 @@ Component({
 
   methods: {
     _loadToolData(toolId) {
-      if (!toolId) return;
+      if (!toolId) {
+        this.setData({ tool: null, toolData: null, difficultyLabel: '', difficultyStars: '' });
+        return;
+      }
       const tool = registry.TOOLS.find(function(t) { return t.id === toolId; });
-      if (!tool || !tool.intro) return;
+      if (!tool || !tool.intro) {
+        this.setData({ tool: null, toolData: null, difficultyLabel: '', difficultyStars: '' });
+        return;
+      }
 
       const diff = registry.getDifficultyInfo(tool.difficulty);
       this.setData({

@@ -140,6 +140,17 @@ describe('nfaToDFA', () => {
     expect(dfa.alphabet).toContain('b');
   });
 
+  test('状态数超过 26 个时采用 Excel 风格命名 (Z -> AA, AB...)', () => {
+    const nfa = regexToNFA('(a|b)*a(a|b)(a|b)(a|b)(a|b)');
+    const dfa = nfaToDFA(nfa);
+    expect(dfa.states.length).toBeGreaterThan(26);
+    const ids = dfa.states.map(function(s) { return s.id; });
+    expect(ids[25]).toBe('Z');
+    expect(ids[26]).toBe('AA');
+    expect(ids[27]).toBe('AB');
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   test('状态数过多时抛出错误', () => {
     // Simple regex shouldn't hit the limit, but verify the error path works
     // by checking nfaToDFA throws for extreme cases

@@ -67,6 +67,15 @@ describe('modPow', () => {
     expect(modPow(264, 173, 323)).toBe(42);
   });
   test('2^10 mod 1000 = 24', function() { expect(modPow(2, 10, 1000)).toBe(24); });
+  test('normalizes negative base modulo mod', () => {
+    expect(modPow(-2, 3, 5)).toBe(2);
+    expect(modPow(-3, 2, 7)).toBe(2);
+  });
+  test('mod === 1 returns 0 and non-positive mod throws', () => {
+    expect(modPow(5, 3, 1)).toBe(0);
+    expect(() => modPow(5, 3, 0)).toThrow('Modulus cannot be zero');
+    expect(() => modPow(5, 3, -5)).toThrow('Modulus must be positive');
+  });
 });
 
 describe('phi', () => {

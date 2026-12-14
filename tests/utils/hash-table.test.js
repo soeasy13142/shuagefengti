@@ -86,12 +86,14 @@ describe('htInsert', () => {
     expect(result.table.count).toBe(1);
   });
 
-  test('步骤包含 hash-calc 类型', () => {
+  test('步骤包含 hash-calc 类型且算式显示真实 ASCII 编码总和', () => {
     const table = createHashTable(7);
-    const result = htInsert(table, 'apple', 3);
+    const result = htInsert(table, 'cat', 3);
     const hashCalcStep = result.steps.find(function(s) { return s.type === 'hash-calc'; });
     expect(hashCalcStep).toBeDefined();
-    expect(hashCalcStep.key).toBe('apple');
+    expect(hashCalcStep.key).toBe('cat');
+    // 'c'(99) + 'a'(97) + 't'(116) = 312, 312 % 7 = 4
+    expect(hashCalcStep.description).toContain('312 % 7 = 4');
   });
 
   test('步骤包含 insert 类型', () => {

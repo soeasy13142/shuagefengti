@@ -1,5 +1,5 @@
 /**
- * DHCP 中间人攻击（MITM）模拟
+ * DH 中间人攻击（MITM）模拟
  *
  * 生成完整的 MITM 场景：
  * - Alice 发公钥 A → Eve 拦截 → Eve 替换为 E_a → 转发给 Bob
@@ -18,35 +18,25 @@ const { generateKeypair, computeSharedKey } = require('./dh-core');
  * @param {number} g - 本原根
  * @param {number} alicePriv - Alice 私钥
  * @param {number} bobPriv - Bob 私钥
- * @param {number} evePriv - Eve 私钥
- * @returns {{
- *   alice: { name: string, privateKey: number, publicKey: number, receivedPublicKey: number, sharedKey: number },
- *   bob: { name: string, privateKey: number, publicKey: number, receivedPublicKey: number, sharedKey: number },
- *   eve: { name: string, privateKey: number, publicKey: number, sharedKeyAlice: number, sharedKeyBob: number },
- *   steps: Array<{ step: number, from: string, to: string, type: string, payload: { key?: number, explanation: string }, mitm?: boolean }>
- * }}
+ * @param {number} evePriv - Eve 对 Alice 侧的私钥 e_a
+ * @param {number} [evePrivBob] - Eve 对 Bob 侧的私钥 e_b（缺省自动取与 e_a 不同的合法值）
  */
-function generateMitmScenario(p, g, alicePriv, bobPriv, evePriv) {
-  // 生成各参与者的密钥对
+function generateMitmScenario(p, g, alicePriv, bobPriv, evePriv, evePrivBob) {
   const aliceKey = generateKeypair(p, g, alicePriv);
   const bobKey = generateKeypair(p, g, bobPriv);
-  const eveKey = generateKeypair(p, g, evePriv);
+  const eveKeyAlice = generateKeypair(p, g, evePriv);
+  const resolvedEvePrivBob = evePrivBob !== undefined
+    ? evePrivBob
+    : (evePriv >= p - 2 ? 2 : evePriv + 1);
+  const eveKeyBob = generateKeypair(p, g, resolvedEvePrivBob);
 
-  // Alice 发送公钥 A → Eve 拦截 → 转发 E_a（Eve 的公钥）给 Bob
-  // Alice 以为收到了 Bob 的公钥，实际收到了 E_b（Eve 的另一身份）
-  // Bob 以为收到了 Alice 的公钥，实际收到了 E_a
-
-  // Eve 计算与 Alice 和 Bob 的共享密钥
+  // Eve 与 Alice 用 eveKeyAlice (E_b) 协商，与 Bob 用 eveKeyBob (E_a) 协商
   const eveSharedAlice = computeSharedKey(aliceKey.publicKey, evePriv, p);
-  const eveSharedBob = computeSharedKey(bobKey.publicKey, evePriv, p);
+  const eveSharedBob = computeSharedKey(bobKey.publicKey, resolvedEvePrivBob, p);
 
-  // Alice 计算共享密钥（Eve 冒用 Bob 身份）
-  const aliceShared = computeSharedKey(eveKey.publicKey, alicePriv, p);
+  const aliceShared = computeSharedKey(eveKeyAlice.publicKey, alicePriv, p);
+  const bobShared = computeSharedKey(eveKeyBob.publicKey, bobPriv, p);
 
-  // Bob 计算共享密钥（Eve 冒用 Alice 身份）
-  const bobShared = computeSharedKey(eveKey.publicKey, bobPriv, p);
-
-  // 构建步骤数组
   const steps = [
     {
       step: 1,
@@ -65,7 +55,7 @@ function generateMitmScenario(p, g, alicePriv, bobPriv, evePriv) {
       type: 'mitmIntercept',
       mitm: true,
       payload: {
-        explanation: 'Eve 拦截 Alice 的公钥 A=' + aliceKey.publicKey + '，将自身公钥 E_a=' + eveKey.publicKey + ' 伪装成 Alice 的公钥发给 Bob'
+        explanation: 'Eve 拦截 Alice 的公钥 A=' + aliceKey.publicKey + '，将自身公钥 E_a=' + eveKeyBob.publicKey + ' 伪装成 Alice 的公钥发给 Bob'
       }
     },
     {
@@ -75,8 +65,8 @@ function generateMitmScenario(p, g, alicePriv, bobPriv, evePriv) {
       type: 'sendPublicKey',
       mitm: true,
       payload: {
-        key: eveKey.publicKey,
-        explanation: 'Bob 收到伪装公钥 E_a=' + eveKey.publicKey + '，以为是 Alice 的公钥'
+        key: eveKeyBob.publicKey,
+        explanation: 'Bob 收到伪装公钥 E_a=' + eveKeyBob.publicKey + '，以为是 Alice 的公钥'
       }
     },
     {
@@ -96,7 +86,7 @@ function generateMitmScenario(p, g, alicePriv, bobPriv, evePriv) {
       type: 'mitmIntercept',
       mitm: true,
       payload: {
-        explanation: 'Eve 拦截 Bob 的公钥 B=' + bobKey.publicKey + '，将自身公钥 E_b=' + eveKey.publicKey + ' 伪装成 Bob 的公钥发给 Alice'
+        explanation: 'Eve 拦截 Bob 的公钥 B=' + bobKey.publicKey + '，将自身公钥 E_b=' + eveKeyAlice.publicKey + ' 伪装成 Bob 的公钥发给 Alice'
       }
     },
     {
@@ -106,8 +96,8 @@ function generateMitmScenario(p, g, alicePriv, bobPriv, evePriv) {
       type: 'sendPublicKey',
       mitm: true,
       payload: {
-        key: eveKey.publicKey,
-        explanation: 'Alice 收到伪装公钥 E_b=' + eveKey.publicKey + '，以为是 Bob 的公钥'
+        key: eveKeyAlice.publicKey,
+        explanation: 'Alice 收到伪装公钥 E_b=' + eveKeyAlice.publicKey + '，以为是 Bob 的公钥'
       }
     },
     {
@@ -138,7 +128,7 @@ function generateMitmScenario(p, g, alicePriv, bobPriv, evePriv) {
       mitm: true,
       payload: {
         key: eveSharedAlice,
-        explanation: 'Eve 计算与 Alice 的共享密钥 K_ae = A^e mod p = ' + eveSharedAlice
+        explanation: 'Eve 计算与 Alice 的共享密钥 K_ae = A^e1 mod p = ' + eveSharedAlice
       }
     },
     {
@@ -149,7 +139,7 @@ function generateMitmScenario(p, g, alicePriv, bobPriv, evePriv) {
       mitm: true,
       payload: {
         key: eveSharedBob,
-        explanation: 'Eve 计算与 Bob 的共享密钥 K_be = B^e mod p = ' + eveSharedBob
+        explanation: 'Eve 计算与 Bob 的共享密钥 K_be = B^e2 mod p = ' + eveSharedBob
       }
     }
   ];
@@ -159,20 +149,22 @@ function generateMitmScenario(p, g, alicePriv, bobPriv, evePriv) {
       name: 'Alice',
       privateKey: alicePriv,
       publicKey: aliceKey.publicKey,
-      receivedPublicKey: eveKey.publicKey,
+      receivedPublicKey: eveKeyAlice.publicKey,
       sharedKey: aliceShared
     },
     bob: {
       name: 'Bob',
       privateKey: bobPriv,
       publicKey: bobKey.publicKey,
-      receivedPublicKey: eveKey.publicKey,
+      receivedPublicKey: eveKeyBob.publicKey,
       sharedKey: bobShared
     },
     eve: {
       name: 'Eve',
       privateKey: evePriv,
-      publicKey: eveKey.publicKey,
+      privateKeyBob: resolvedEvePrivBob,
+      publicKey: eveKeyAlice.publicKey,
+      publicKeyBob: eveKeyBob.publicKey,
       sharedKeyAlice: eveSharedAlice,
       sharedKeyBob: eveSharedBob
     },

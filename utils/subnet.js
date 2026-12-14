@@ -118,12 +118,13 @@ function calculateSubnet(ipStr, cidr) {
   const wildcardArr = _not(maskArr);
   const broadcastArr = _or(networkArr, wildcardArr);
 
-  // 首末可用主机
+  // 首末可用主机（/32 单主机取自身，/31 按 RFC 3021 取 network 与 broadcast，<= /30 首+1、末-1）
   const firstHostArr = networkArr.slice();
-  firstHostArr[3] = (firstHostArr[3] | 1) & 0xff;
-
   const lastHostArr = broadcastArr.slice();
-  lastHostArr[3] = (lastHostArr[3] & 0xfe) & 0xff;
+  if (cidr <= 30) {
+    firstHostArr[3] = (firstHostArr[3] + 1) & 0xff;
+    lastHostArr[3] = (lastHostArr[3] - 1) & 0xff;
+  }
 
   // 可用主机数
   const hostBits = 32 - cidr;

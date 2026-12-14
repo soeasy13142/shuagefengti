@@ -1,7 +1,4 @@
 {
   "navigationBarTitleText": "密码工具箱",
-  "navigationBarBackgroundColor": "#faf9f5",
-  "navigationBarTextStyle": "black",
-  "backgroundColor": "#faf9f5",
   "usingComponents": {}
 }

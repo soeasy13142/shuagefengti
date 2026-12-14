@@ -153,13 +153,16 @@ describe('BPlusTree.search', () => {
     expect(tree.search(75).found).toBeNull();
   });
 
-  test('search records path steps', () => {
+  test('search records path steps and pathNodes from root to leaf', () => {
     const tree = new BPlusTree(4);
     [10, 20, 30, 40, 50].forEach(function(k) { tree.insert(k); });
     const result = tree.search(40);
     expect(result.found).toBe(40);
     expect(result.steps.length).toBeGreaterThan(0);
     expect(result.steps.some(function(s) { return s.type === 'compare' || s.type === 'found'; })).toBe(true);
+    expect(result.pathNodes.length).toBe(2);
+    expect(result.pathNodes[0]).toBe(tree.root);
+    expect(result.pathNodes[1].type).toBe('leaf');
   });
 });
 

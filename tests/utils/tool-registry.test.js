@@ -31,6 +31,16 @@ describe('tool-registry', () => {
       const unique = orders.filter(function(v, i, a) { return a.indexOf(v) === i; });
       expect(orders.length).toBe(unique.length);
     });
+
+    test('所有 25 个工具都具备完整的 intro 元数据', () => {
+      TOOLS.forEach(function(tool) {
+        expect(tool.intro).toBeTruthy();
+        expect(typeof tool.intro.valueProp).toBe('string');
+        expect(tool.intro.valueProp.length).toBeGreaterThan(0);
+        expect(Array.isArray(tool.intro.features)).toBe(true);
+        expect(tool.intro.features.length).toBeGreaterThan(0);
+      });
+    });
   });
 
   describe('deadlock', () => {

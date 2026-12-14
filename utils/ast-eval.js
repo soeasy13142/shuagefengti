@@ -109,7 +109,14 @@ function evaluateAST(node) {
       if (rd === 0) {
         return 'Error: division by zero';
       }
-      return Math.floor(ld / rd);
+      return Math.trunc(ld / rd);
+    }
+
+    case 'NEG': {
+      if (node.children.length < 1) { return 0; }
+      const inner = evaluateAST(node.children[0]);
+      if (typeof inner === 'string') { return inner; }
+      return -inner;
     }
 
     case 'PAREN': {
@@ -160,9 +167,12 @@ function annotateTypes(node) {
     case 'DIV':
       newNode.attributes.type = INT_ARROW_TYPE;
       break;
+    case 'NEG':
+      newNode.attributes.type = 'int → int';
+      break;
     case 'PAREN':
       if (newNode.children.length > 0) {
-        newNode.attributes.type = newNode.children[0].attributes.type || 'int';
+        newNode.attributes.type = 'int';
       }
       break;
     default:
@@ -209,7 +219,7 @@ function applySdtStep(node, stepIndex) {
     }
     if (n.type === 'NUM' || n.type === 'ID' || n.type === 'ADD' ||
         n.type === 'SUB' || n.type === 'MUL' || n.type === 'DIV' ||
-        n.type === 'PAREN') {
+        n.type === 'NEG' || n.type === 'PAREN') {
       evalNodes.push(n);
     }
   }

@@ -203,10 +203,10 @@ describe('generateDataScenario', () => {
     expect(s.segments.every(seg => seg.lost === false)).toBe(true);
   });
 
-  test('loss 场景：4 个报文段，1 个丢失', () => {
+  test('loss 场景：5 个报文段，1 个丢失以产生 3 个重复 ACK', () => {
     const s = generateDataScenario('loss');
     expect(s.type).toBe('loss');
-    expect(s.segments).toHaveLength(4);
+    expect(s.segments).toHaveLength(5);
     expect(s.segments.filter(seg => seg.lost)).toHaveLength(1);
     expect(s.segments[1].lost).toBe(true);
   });
@@ -234,14 +234,16 @@ describe('getDataTransferSteps', () => {
     expect(steps).toHaveLength(8);
   });
 
-  test('loss 场景：包含超时重传步骤', () => {
+  test('loss 场景：包含 3 次重复 ACK 与快重传步骤，且首次 ACK 推进 base', () => {
     const scenario = generateDataScenario('loss');
     const steps = getDataTransferSteps(scenario);
     const names = steps.map(s => s.name);
 
     expect(names).toContain('发送报文段（丢失！）');
-    expect(names).toContain('超时重传');
-    expect(names.some(n => n.indexOf('重复确认') >= 0)).toBe(true);
+    expect(names).toContain('快重传（Fast Retransmit）');
+    expect(names.filter(n => n.indexOf('重复确认') >= 0)).toHaveLength(3);
+    const firstAck = steps.find(s => s.name === '接收确认（ACK）');
+    expect(firstAck.senderWindow.base).toBe(200);
   });
 
   test('loss 场景：步骤数 > normal 场景', () => {
@@ -266,18 +268,19 @@ describe('getDataTransferSteps', () => {
     });
   });
 
-  test('滑动窗口 base 值在 ACK 后递增', () => {
+  test('滑动窗口 base 值在每次累积 ACK 后严格等于 ackNum，且 nextSeq 保持 500', () => {
     const steps = getDataTransferSteps(generateDataScenario('normal'));
     const ackSteps = steps.filter(s => s.name === '接收确认（ACK）');
 
-    for (let i = 1; i < ackSteps.length; i++) {
-      expect(ackSteps[i].senderWindow.base).toBeGreaterThanOrEqual(ackSteps[i - 1].senderWindow.base);
-    }
+    expect(ackSteps.map(s => s.senderWindow.base)).toEqual([200, 300, 400, 500]);
+    ackSteps.forEach(s => {
+      expect(s.senderWindow.nextSeq).toBe(500);
+    });
   });
 
-  test('超时重传步骤有 examTip', () => {
+  test('快重传步骤有 examTip', () => {
     const steps = getDataTransferSteps(generateDataScenario('loss'));
-    const retransmit = steps.find(s => s.name === '超时重传');
+    const retransmit = steps.find(s => s.name === '快重传（Fast Retransmit）');
     expect(retransmit).toBeDefined();
     expect(typeof retransmit.examTip).toBe('string');
   });

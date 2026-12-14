@@ -33,6 +33,16 @@ describe('decomposeAddress', () => {
   test('negative address throws error', () => {
     expect(() => decomposeAddress(-1, 256)).toThrow('地址不能为负');
   });
+
+  test('non-integer address throws error', () => {
+    expect(() => decomposeAddress(12.5, 256)).toThrow('地址必须为非负整数');
+  });
+
+  test('large address >= 0x80000000 produces positive pageNumber (no signed 32-bit overflow)', () => {
+    const result = decomposeAddress(0x80000123, 256);
+    expect(result.pageNumber).toBe(0x800001);
+    expect(result.offset).toBe(0x23);
+  });
 });
 
 describe('queryPageTable', () => {
@@ -146,5 +156,18 @@ describe('pagingTransform', () => {
     expect(result.steps[0].frameNumber).toBe(0); // first frame
     expect(result.steps[0].evictedPage).toBeNull();
     expect(result.stats.totalFaults).toBe(1);
+  });
+
+  test('initializes loadCounter above max existing loaded value', () => {
+    const initial = [
+      { pageNumber: 0, frameNumber: 0, valid: true, accessed: false, loaded: 10 },
+      { pageNumber: 1, frameNumber: 1, valid: true, accessed: false, loaded: 20 }
+    ];
+    const result = pagingTransform([0x0200, 0x0300], 256, initial, 'fifo', 2,
+      lruReplacement, fifoReplacement);
+    // Step 0 evicts page 0 (loaded=10), inserts page 2 with loaded=21
+    expect(result.steps[0].evictedPage).toBe(0);
+    // Step 1 evicts page 1 (loaded=20), NOT newly loaded page 2 (loaded=21)
+    expect(result.steps[1].evictedPage).toBe(1);
   });
 });

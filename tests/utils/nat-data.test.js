@@ -55,6 +55,19 @@ describe('SCENARIOS', () => {
     expect(result.valid).toBe(true);
     expect(result.errors.length).toBe(0);
   });
+
+  test('single-host router steps store pre-NAT packet and post-NAT translated fields', () => {
+    const scenario = getScenarioById('single-host');
+    const outRouter = scenario.steps.find(function(s) { return s.step === 2; });
+    expect(outRouter.packet.srcIp).toBe('192.168.1.2');
+    expect(outRouter.translated.srcIp).toBe('203.0.113.1');
+    expect(outRouter.translated.srcPort).toBe(50000);
+
+    const inRouter = scenario.steps.find(function(s) { return s.step === 5; });
+    expect(inRouter.packet.dstIp).toBe('203.0.113.1');
+    expect(inRouter.translated.dstIp).toBe('192.168.1.2');
+    expect(inRouter.translated.dstPort).toBe(40000);
+  });
 });
 
 describe('SCENARIO_LABELS', () => {

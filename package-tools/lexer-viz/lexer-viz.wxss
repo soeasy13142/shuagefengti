@@ -156,8 +156,8 @@
 }
 
 .warn-band {
-  background: #fdf6ec;
-  border-left: 6rpx solid #e67e22;
+  background: var(--cat-soft-4);
+  border-left: 6rpx solid var(--cat-accent-4);
   border-radius: 12rpx;
   padding: 16rpx 20rpx;
   margin-bottom: 20rpx;
@@ -165,7 +165,7 @@
 
 .warn-text {
   font-size: 24rpx;
-  color: #c0392b;
+  color: var(--wrong);
 }
 
 /* ======================== 源码视图 ======================== */
@@ -225,7 +225,8 @@
 }
 
 .hl-unprocessed {
-  color: #b0aea8;
+  color: var(--ink-subtle);
+  opacity: 0.65;
 }
 
 /* 光标闪烁 */
@@ -326,7 +327,7 @@
 
 .token-pos {
   font-size: 18rpx;
-  color: #b0aea8;
+  color: var(--ink-subtle);
   margin-top: 4rpx;
 }
 
@@ -357,7 +358,7 @@
   display: flex;
   padding: 16rpx 20rpx;
   font-size: 24rpx;
-  border-bottom: 2rpx solid var(--surface-2);
+  border-bottom: 2rpx solid var(--hairline);
 }
 
 .symbol-row:last-child {
@@ -386,7 +387,8 @@
 
 /* ======================== 错误输出 ======================== */
 .error-band {
-  background: #fdf0ef;
+  background: rgba(230, 67, 64, 0.14);
+  border: 1rpx solid var(--wrong);
   border-radius: 24rpx;
   padding: 24rpx;
   margin-bottom: 20rpx;
@@ -401,7 +403,7 @@
 
 .error-pos {
   font-size: 22rpx;
-  color: #c0392b;
+  color: var(--wrong);
   font-weight: 600;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   min-width: 80rpx;
@@ -409,7 +411,7 @@
 
 .error-msg {
   font-size: 24rpx;
-  color: #c0392b;
+  color: var(--wrong);
 }
 
 /* ======================== Token 详情模态框 ======================== */
@@ -452,7 +454,7 @@
 .modal-row {
   display: flex;
   padding: 10rpx 0;
-  border-bottom: 2rpx solid var(--surface-2);
+  border-bottom: 2rpx solid var(--hairline);
 }
 
 .modal-row:last-child {

@@ -38,7 +38,7 @@
 .error-text {
   display: block;
   margin-top: 12rpx;
-  color: #c0392b;
+  color: var(--wrong);
   font-size: 24rpx;
 }
 
@@ -122,7 +122,7 @@
   padding: 16rpx 24rpx;
   font-size: 28rpx;
   text-align: center;
-  border: 2rpx solid #d5cfc5;
+  border: 2rpx solid var(--hairline);
   line-height: 1.4;
 }
 
@@ -136,7 +136,7 @@
 /* ── Tab 栏 ── */
 .tab-bar {
   display: flex;
-  border-bottom: 2rpx solid #d5cfc5;
+  border-bottom: 2rpx solid var(--hairline);
   margin-bottom: 20rpx;
 }
 
@@ -186,57 +186,62 @@
   width: 56rpx;
   height: 56rpx;
   border-radius: 50%;
-  background: #faf9f5;
-  border: 3rpx solid #8a8580;
+  background: var(--surface-2);
+  border: 3rpx solid var(--ink-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .state-accept {
-  border: 3rpx solid #8a8580;
-  box-shadow: 0 0 0 8rpx #faf9f5, 0 0 0 11rpx #8a8580;
+  border: 6rpx double var(--correct);
 }
 
 .state-start {
-  border-color: #cc785c;
-  box-shadow: 0 0 0 8rpx #faf9f5, 0 0 0 11rpx #cc785c;
+  background: var(--cat-soft-2);
+  border-color: var(--accent);
 }
 
 .state-label {
   font-size: 22rpx;
   font-weight: 600;
-  color: #141413;
+  color: var(--ink);
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
 .state-tag {
   font-size: 20rpx;
-  color: #6c6a64;
+  color: var(--ink-mute);
+}
+
+.state-tag-accept {
+  color: var(--correct);
 }
 
 /* ── 转移表 ── */
 .transition-table {
   background: var(--surface-2);
   border-radius: 12rpx;
+  border: 1rpx solid var(--hairline);
   overflow: hidden;
 }
 
 .tt-row {
   display: flex;
   padding: 10rpx 16rpx;
-  border-bottom: 1rpx solid #d5cfc5;
+  border-bottom: 1rpx solid var(--hairline);
   align-items: center;
 }
 
 .tt-header {
-  background: #d5cfc5;
+  background: var(--surface);
   font-weight: 600;
 }
 
 .tt-cell {
   font-size: 22rpx;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
+  color: var(--ink);
 }
 
 .tt-cell-from {
@@ -247,7 +252,7 @@
 .tt-cell-arrow {
   width: 40rpx;
   text-align: center;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .tt-cell-input {
@@ -259,7 +264,7 @@
 .tt-cell-arrow2 {
   width: 40rpx;
   text-align: center;
-  color: #6c6a64;
+  color: var(--ink-mute);
 }
 
 .tt-cell-to {
@@ -268,7 +273,7 @@
 }
 
 .eps-input {
-  color: #8a8580;
+  color: var(--ink-subtle);
   font-style: italic;
 }
 
@@ -348,24 +353,26 @@
 }
 
 .tt-grid-header .tt-grid-cell {
-  background: #d5cfc5;
+  background: var(--surface-2);
   font-weight: 600;
+  color: var(--ink);
 }
 
 .tt-grid-start {
-  background: #f0e6d8;
+  background: var(--cat-soft-2);
 }
 
 .tt-grid-highlight {
-  background: #e8dcd0;
+  background: var(--cat-soft-3);
 }
 
 .tt-grid-cell {
   display: table-cell;
   padding: 8rpx 12rpx;
-  border: 1rpx solid #d5cfc5;
+  border: 1rpx solid var(--hairline);
   text-align: center;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
+  color: var(--ink);
   min-width: 60rpx;
 }
 
@@ -383,12 +390,12 @@
 }
 
 .tt-grid-yes {
-  color: #27ae60;
+  color: var(--correct);
   font-weight: 600;
 }
 
 .tt-grid-none {
-  color: #d5cfc5;
+  color: var(--ink-subtle);
 }
 
 /* ── 模拟运行 ── */
@@ -427,11 +434,11 @@
 }
 
 .sim-accepted {
-  color: #27ae60;
+  color: var(--correct);
 }
 
 .sim-rejected {
-  color: #c0392b;
+  color: var(--wrong);
 }
 
 .sim-path {
@@ -450,20 +457,24 @@
 }
 
 .sim-dead {
-  color: #c0392b;
+  color: var(--wrong);
   font-weight: 600;
 }
 
 /* ── 状态图 ── */
+.diagram-scroll {
+  width: 100%;
+  margin: 12rpx 0 16rpx;
+}
+
 .diagram-canvas {
   position: relative;
-  width: 100%;
-  height: 350rpx;
+  min-width: 100%;
+  height: 360rpx;
   overflow: hidden;
-  background: #faf9f5;
+  background: var(--surface-2);
   border-radius: 12rpx;
-  margin: 12rpx 0 16rpx;
-  border: 1rpx solid #d5cfc5;
+  border: 1rpx solid var(--hairline);
 }
 
 .diagram-state {
@@ -471,8 +482,8 @@
   width: 56rpx;
   height: 56rpx;
   border-radius: 50%;
-  background: #faf9f5;
-  border: 3rpx solid #8a8580;
+  background: var(--surface);
+  border: 3rpx solid var(--ink-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -481,22 +492,36 @@
 }
 
 .diagram-state.state-accept {
-  border: 3rpx solid #8a8580;
-  box-shadow: 0 0 0 8rpx #faf9f5, 0 0 0 11rpx #8a8580;
+  border: 6rpx double var(--correct);
 }
 
 .diagram-state.state-start {
-  border-color: #cc785c;
-  box-shadow: 0 0 0 8rpx #faf9f5, 0 0 0 11rpx #cc785c;
+  background: var(--cat-soft-2);
+  border-color: var(--accent);
 }
 
 .diagram-state.state-highlighted {
-  background: #cc785c;
-  border-color: #cc785c;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .diagram-state.state-highlighted .state-label {
-  color: #faf9f5;
+  color: var(--on-accent);
+}
+
+.self-loop-badge {
+  position: absolute;
+  top: -34rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 18rpx;
+  font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
+  color: var(--accent);
+  background: var(--surface-2);
+  padding: 2rpx 8rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid var(--hairline);
+  white-space: nowrap;
 }
 
 /* Arrow group (wrapper for line + head + label) */
@@ -572,9 +597,9 @@
   position: absolute;
   font-size: 20rpx;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
-  color: #6c6a64;
+  color: var(--ink-mute);
   z-index: 3;
-  background: #faf9f5;
+  background: var(--surface-2);
   padding: 2rpx 6rpx;
   border-radius: 6rpx;
   transform: translate(-50%, -50%);
@@ -585,7 +610,7 @@
 }
 
 .arrow-label.eps-label {
-  color: #8a8580;
+  color: var(--ink-subtle);
   font-style: italic;
 }
 
@@ -601,7 +626,7 @@
 
 .step-btn {
   background: var(--surface-2);
-  border: 2rpx solid #d5cfc5;
+  border: 2rpx solid var(--hairline);
   border-radius: 12rpx;
   padding: 10rpx 24rpx;
   font-size: 24rpx;

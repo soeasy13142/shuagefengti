@@ -10,8 +10,11 @@ Page({
   data: {
     // 配置
     pageSize: 256,
+    pageSizeIndex: 2,
     frameCount: 4,
+    frameCountIndex: 2,
     algorithm: 'lru',
+    algorithmLabel: 'LRU',
     addressInput: '',
 
     // pageSizes / frameCounts for picker
@@ -48,8 +51,8 @@ Page({
         title: '内存分页操作速查',
         summary: [
           '▸ 调整页大小和帧数来配置内存参数',
-          '▸ 输入逻辑地址序列（逗号分隔的十进制数）',
-          '▸ 点击「开始模拟」观看地址转换过程'
+          '▸ 输入逻辑地址序列（空格或逗号分隔的十六进制数，如 0x003F）',
+          '▸ 点击「播放」或「步进」观看地址转换过程'
         ],
         details: [
           '• 逻辑地址分解为：页号(高位) + 页内偏移(低位)',
@@ -57,7 +60,7 @@ Page({
           '• 缺页中断：目标页不在内存中时触发',
           '• 置换算法：LRU（最近最少使用）或 FIFO（先进先出）',
           '• 缺页率实时计算：缺页次数 / 总访问次数',
-          '• 切换「步进模式」可逐条执行地址转换'
+          '• 点击「步进」可逐条执行地址转换，也可点击下方时间轴跳转'
         ]
       }
     ]
@@ -97,9 +100,17 @@ Page({
     for (const t of tokens) {
       const trimmed = t.trim();
       if (!trimmed) continue;
+      if (trimmed.startsWith('-')) {
+        this.setData({ errorMessage: '地址不能为负' });
+        return null;
+      }
+      if (!/^(0x)?[0-9a-f]+$/i.test(trimmed)) {
+        this.setData({ errorMessage: '无法解析十六进制地址: ' + trimmed });
+        return null;
+      }
       const parsed = parseInt(trimmed, 16);
-      if (isNaN(parsed)) {
-        this.setData({ errorMessage: '无法解析地址: ' + trimmed });
+      if (!Number.isSafeInteger(parsed) || parsed < 0) {
+        this.setData({ errorMessage: '地址超出安全整数范围: ' + trimmed });
         return null;
       }
       addrs.push(parsed);
@@ -238,39 +249,8 @@ Page({
     }
   },
 
-  onMemHelpToggle: function(e) {
-    this.setData({ helpVisible: e.detail.visible });
-  },
-
-  // ── Event Handlers ──
-
-  onPageSizeChange(e) {
-    const idx = parseInt(e.detail.value, 10);
-    this.setData({ pageSize: PAGE_SIZES[idx] });
-  },
-
-  onFrameCountChange(e) {
-    const idx = parseInt(e.detail.value, 10);
-    this.setData({ frameCount: FRAME_COUNTS[idx] });
-  },
-
-  onAlgoChange(e) {
-    if (this.data.playing) return;
-    const algo = e.currentTarget.dataset.algo;
-    this.setData({ algorithm: algo });
-  },
-
-  onAddressInput(e) {
-    this.setData({ addressInput: e.detail.value });
-  },
-
-  onRandomGenerate() {
-    this._seedAddresses();
-  },
-
-  onReset() {
-    this._stopAnim();
-    this.setData({
+  _emptyRunPatch() {
+    return {
       steps: [],
       totalFaults: 0,
       faultRatePct: '0%',
@@ -284,9 +264,72 @@ Page({
       currentStepEvicted: null,
       currentPhysicalHex: '',
       addressLabels: [],
-      playing: false,
+      playing: false
+    };
+  },
+
+  onMemHelpToggle: function(e) {
+    if (this._helpCloseTimer) {
+      clearTimeout(this._helpCloseTimer);
+      this._helpCloseTimer = null;
+    }
+    this.setData({ helpVisible: e.detail.visible });
+  },
+
+  // ── Event Handlers ──
+
+  onPageSizeChange(e) {
+    this._stopAnim();
+    const idx = parseInt(e.detail.value, 10);
+    if (idx < 0 || idx >= PAGE_SIZES.length) return;
+    this.setData(Object.assign(this._emptyRunPatch(), {
+      pageSize: PAGE_SIZES[idx],
+      pageSizeIndex: idx,
       errorMessage: ''
-    });
+    }));
+  },
+
+  onFrameCountChange(e) {
+    this._stopAnim();
+    const idx = parseInt(e.detail.value, 10);
+    if (idx < 0 || idx >= FRAME_COUNTS.length) return;
+    this.setData(Object.assign(this._emptyRunPatch(), {
+      frameCount: FRAME_COUNTS[idx],
+      frameCountIndex: idx,
+      errorMessage: ''
+    }));
+  },
+
+  onAlgoChange(e) {
+    this._stopAnim();
+    const algo = e.currentTarget.dataset.algo;
+    if (algo !== 'lru' && algo !== 'fifo') return;
+    this.setData(Object.assign(this._emptyRunPatch(), {
+      algorithm: algo,
+      algorithmLabel: algo.toUpperCase(),
+      errorMessage: ''
+    }));
+  },
+
+  onAddressInput(e) {
+    this._stopAnim();
+    this.setData(Object.assign(this._emptyRunPatch(), {
+      addressInput: e.detail.value,
+      errorMessage: ''
+    }));
+  },
+
+  onRandomGenerate() {
+    this._stopAnim();
+    this.setData(this._emptyRunPatch());
+    this._seedAddresses();
+  },
+
+  onReset() {
+    this._stopAnim();
+    this.setData(Object.assign(this._emptyRunPatch(), {
+      errorMessage: ''
+    }));
   },
 
   onTogglePlay() {
@@ -308,6 +351,7 @@ Page({
       this.setData({ currentStep: null });
     }
 
+    this._stopAnim();
     this.setData({ playing: true });
 
     const delayMs = 800;

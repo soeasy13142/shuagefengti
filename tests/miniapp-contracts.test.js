@@ -24,6 +24,18 @@ const subPages = (appJson.subPackages || []).flatMap((sp) =>
 const allPages = [...mainPages, ...subPages];
 const registeredRoutes = new Set(allPages.map((p) => `/${p}`));
 
+const DEPRECATED_QUIZ_PAGES = new Set([
+  'pages/quiz-list/quiz-list',
+  'pages/import-preview/import-preview',
+  'pages/quiz/quiz',
+  'pages/result/result',
+  'pages/records/records',
+  'pages/record-detail/record-detail',
+  'pages/wrong-questions/wrong-questions',
+  'pages/dashboard/dashboard'
+]);
+const activePages = allPages.filter((p) => !DEPRECATED_QUIZ_PAGES.has(p));
+
 function stripJsComments(code) {
   return code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 }
@@ -207,5 +219,136 @@ describe('MiniProgram structural contracts', () => {
       }
     }
     expect(broken).toEqual([]);
+  });
+
+  test('active WXML must not call unsupported JS prototype methods inside {{...}}', () => {
+    const METHOD_RE = /\.(?:toUpperCase|toLowerCase|join|indexOf|slice|split|repeat|trim|replace|startsWith|endsWith|includes|map|filter)\s*\(/;
+    const MUSTACHE_RE = /\{\{([\s\S]*?)\}\}/g;
+    const wxmlFiles = [
+      ...activePages.map((p) => path.join(ROOT, `${p}.wxml`)),
+      ...walkFiles(path.join(ROOT, 'components'), (f) => f.endsWith('.wxml'))
+    ];
+    const violations = [];
+    for (const wf of wxmlFiles) {
+      const content = fs.readFileSync(wf, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+      let m;
+      while ((m = MUSTACHE_RE.exec(content)) !== null) {
+        if (METHOD_RE.test(m[1])) {
+          violations.push(`${path.relative(ROOT, wf)}: {{${m[1].trim()}}}`);
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  test('active page JSON files inherit dark-mode theme colors instead of hardcoding static colors', () => {
+    const violations = [];
+    for (const p of activePages) {
+      const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, `${p}.json`), 'utf8'));
+      for (const key of ['navigationBarBackgroundColor', 'backgroundColor', 'navigationBarTextStyle']) {
+        if (typeof cfg[key] === 'string' && !cfg[key].startsWith('@')) {
+          violations.push(`${p}.json -> ${key}: "${cfg[key]}"`);
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  test('every tool in tool-data.js defines intro metadata for <intro-modal>', () => {
+    const missing = TOOLS.filter(
+      (t) => !t.intro || !t.intro.valueProp || !Array.isArray(t.intro.features) || t.intro.features.length === 0
+    ).map((t) => t.id);
+    expect(missing).toEqual([]);
+  });
+
+  test('active pages register all used custom components and follow <intro-modal> contract', () => {
+    const KNOWN_COMPONENTS = [
+      'intro-modal',
+      'tool-help-panel',
+      'inline-collapse',
+      'quick-tip-bubble',
+      'loading-skeleton'
+    ];
+    const validToolIds = new Set(TOOLS.map((t) => t.id));
+    const toolsWithIntro = new Set(TOOLS.filter((t) => t.intro && t.intro.valueProp).map((t) => t.id));
+    const globalUsing = appJson.usingComponents || {};
+    const violations = [];
+
+    for (const [compName, compPath] of Object.entries(globalUsing)) {
+      const resolved = compPath.startsWith('/')
+        ? path.join(ROOT, compPath.slice(1))
+        : path.resolve(ROOT, compPath);
+      if (!fs.existsSync(`${resolved}.json`) || !fs.existsSync(`${resolved}.wxml`)) {
+        violations.push(`app.json usingComponents["${compName}"] -> missing "${compPath}"`);
+      }
+    }
+
+    for (const p of activePages) {
+      const wxml = fs.readFileSync(path.join(ROOT, `${p}.wxml`), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+      const jsCode = stripJsComments(fs.readFileSync(path.join(ROOT, `${p}.js`), 'utf8'));
+      const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, `${p}.json`), 'utf8'));
+      const pageUsing = cfg.usingComponents || {};
+      const using = { ...globalUsing, ...pageUsing };
+
+      for (const [compName, compPath] of Object.entries(pageUsing)) {
+        const resolved = compPath.startsWith('/')
+          ? path.join(ROOT, compPath.slice(1))
+          : path.resolve(path.dirname(path.join(ROOT, `${p}.json`)), compPath);
+        if (!fs.existsSync(`${resolved}.json`) || !fs.existsSync(`${resolved}.wxml`)) {
+          violations.push(`${p}.json usingComponents["${compName}"] -> missing "${compPath}"`);
+        }
+      }
+
+      for (const tag of KNOWN_COMPONENTS) {
+        const tagRe = new RegExp(`<${tag}\\b([\\s\\S]*?)>`, 'g');
+        let m;
+        while ((m = tagRe.exec(wxml)) !== null) {
+          if (!using[tag]) {
+            violations.push(`${p}.json missing usingComponents["${tag}"]`);
+          }
+          if (tag === 'intro-modal') {
+            const attrs = m[1];
+            if (/\bintro(?:Content|-content)\s*=/.test(attrs)) {
+              violations.push(`${p}.wxml <intro-modal> uses deprecated introContent`);
+            }
+            const idMatch = attrs.match(/\b(?:toolId|tool-id)\s*=\s*"([^"]+)"/);
+            if (!idMatch) {
+              violations.push(`${p}.wxml <intro-modal> missing toolId`);
+            } else {
+              const tid = idMatch[1].trim();
+              if (tid.includes('{{')) {
+                const varMatch = tid.match(/^\{\{\s*([a-zA-Z0-9_$]+)\s*\}\}$/);
+                if (!varMatch || !new RegExp(`\\b${varMatch[1]}\\b`).test(jsCode)) {
+                  violations.push(`${p}.wxml <intro-modal> unbound toolId "${tid}"`);
+                }
+              } else if (!validToolIds.has(tid)) {
+                violations.push(`${p}.wxml <intro-modal> unknown toolId "${tid}"`);
+              } else if (!toolsWithIntro.has(tid)) {
+                violations.push(`${p}.wxml <intro-modal> toolId "${tid}" missing intro in tool-data.js`);
+              }
+            }
+            if (!/\bbind:?enter\s*=/.test(attrs)) {
+              violations.push(`${p}.wxml <intro-modal> missing bind:enter handler`);
+            }
+          }
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  test('active WXSS files do not use box-shadow (flat dual-theme design rule)', () => {
+    const wxssFiles = [
+      ...activePages.map((p) => path.join(ROOT, `${p}.wxss`)),
+      ...walkFiles(path.join(ROOT, 'components'), (f) => f.endsWith('.wxss'))
+    ];
+    const violations = [];
+    for (const wf of wxssFiles) {
+      const css = fs.readFileSync(wf, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      if (/\bbox-shadow\s*:/i.test(css)) {
+        violations.push(path.relative(ROOT, wf));
+      }
+    }
+    expect(violations).toEqual([]);
   });
 });

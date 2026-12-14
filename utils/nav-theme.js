@@ -17,13 +17,18 @@ function currentTheme() {
 }
 
 // 按当前主题强制设置导航栏颜色；未知主题默认浅色。
-function apply() {
+function apply(themeOverride) {
   try {
-    const colors = NAV[currentTheme()] || NAV.light;
+    if (typeof getCurrentPages === 'function' && getCurrentPages().length === 0) {
+      return;
+    }
+    const theme = (themeOverride && NAV[themeOverride]) ? themeOverride : currentTheme();
+    const colors = NAV[theme] || NAV.light;
     wx.setNavigationBarColor({
       frontColor: colors.frontColor,
       backgroundColor: colors.backgroundColor,
-      animation: { duration: 0, timingFunc: 'linear' }
+      animation: { duration: 0, timingFunc: 'linear' },
+      fail() {}
     });
   } catch (e) {
     // 静默降级：不支持时忽略

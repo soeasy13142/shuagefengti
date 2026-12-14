@@ -272,6 +272,17 @@ Parser.prototype.parseF = function() {
     return idNode;
   }
 
+  if (tok.type === 'SUB') {
+    this._consume();
+    const stepIdxNeg = this.steps.length;
+    const operand = this.parseF();
+    const negNode = createNode('NEG', '-', [operand]);
+    negNode.production = 'F → - F';
+    negNode.stepCreated = stepIdxNeg;
+    this.steps.push({ action: 'parse', description: '应用 F → - F', nodeId: negNode.id });
+    return negNode;
+  }
+
   if (tok.type === 'LPAREN') {
     this._consume();
     const stepIdx3 = this.steps.length;

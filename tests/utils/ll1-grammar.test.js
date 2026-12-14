@@ -129,4 +129,20 @@ describe('detectLeftRecursion', function() {
     expect(result.recursiveSymbols).toContain('A');
     expect(result.recursiveSymbols).toContain('B');
   });
+
+  test('detects indirect left recursion', function() {
+    const g = parseGrammar('S → A a | b\nA → S c | d');
+    const result = detectLeftRecursion(g);
+    expect(result.hasLeftRecursion).toBe(true);
+    expect(result.recursiveSymbols).toContain('S');
+    expect(result.recursiveSymbols).toContain('A');
+  });
+
+  test('throws descriptive error on empty LHS and splits unmatched paren terminals', function() {
+    expect(function() { parseGrammar('→ a'); }).toThrow(/左部为空/);
+    const g = parseGrammar('A → ( B | c');
+    expect(g.productions).toHaveLength(2);
+    expect(g.productions[0].rhs).toEqual(['(', 'B']);
+    expect(g.productions[1].rhs).toEqual(['c']);
+  });
 });

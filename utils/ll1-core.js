@@ -8,6 +8,7 @@
 const EPSILON = 'ε';
 const END_MARKER = '$';
 const MAX_ITERATIONS = 100;
+const MAX_STEPS = 500;
 
 /**
  * Compute FIRST sets for all symbols in grammar.
@@ -221,6 +222,32 @@ function computeFOLLOW(grammar, firstResult) {
 }
 
 /**
+ * Record one production in table[lhs][col], deduplicating conflicts and skipping self-matches.
+ * @param {Object} table
+ * @param {Object} conflicts
+ * @param {string} lhs
+ * @param {string} col
+ * @param {Object} prod
+ */
+function _recordTableCell(table, conflicts, lhs, col, prod) {
+  const existing = table[lhs][col];
+  if (existing === null) {
+    table[lhs][col] = prod;
+    return;
+  }
+  if (existing === prod) {
+    return;
+  }
+  const list = conflicts[lhs][col];
+  if (list.indexOf(existing) === -1) {
+    list.push(existing);
+  }
+  if (list.indexOf(prod) === -1) {
+    list.push(prod);
+  }
+}
+
+/**
  * Fill parse table entry for one production.
  * @param {Object} prod - Production object
  * @param {Object} table - Parse table (mutated in-place)
@@ -236,23 +263,12 @@ function _fillParseTableEntry(prod, table, conflicts, FIRST, FOLLOW, nonTerminal
 
   firstRHS.forEach(function(a) {
     if (a === EPSILON) return;
-
-    if (table[lhs][a] === null) {
-      table[lhs][a] = prod;
-    } else {
-      conflicts[lhs][a].push(table[lhs][a]);
-      conflicts[lhs][a].push(prod);
-    }
+    _recordTableCell(table, conflicts, lhs, a, prod);
   });
 
   if (firstRHS.has(EPSILON)) {
     FOLLOW[lhs].forEach(function(b) {
-      if (table[lhs][b] === null) {
-        table[lhs][b] = prod;
-      } else {
-        conflicts[lhs][b].push(table[lhs][b]);
-        conflicts[lhs][b].push(prod);
-      }
+      _recordTableCell(table, conflicts, lhs, b, prod);
     });
   }
 }
@@ -374,7 +390,22 @@ function parseInput(grammar, table, input) {
     production: null
   });
 
+  let stepCount = 0;
+
   while (true) {
+    if (stepCount >= MAX_STEPS) {
+      steps.push({
+        stack: [].concat(stack),
+        input: [].concat(inputBuf),
+        output: [].concat(output),
+        action: 'error',
+        production: null,
+        error: '分析步数超过上限（' + MAX_STEPS + ' 步），可能存在左递归或环状文法导致无限推导'
+      });
+      break;
+    }
+    stepCount++;
+
     const top = stack[stack.length - 1];
     const lookahead = inputBuf[0];
 
@@ -538,6 +569,9 @@ function buildParseTree(steps, grammar) {
  * @returns {Object|null}
  */
 function _findLeftmostUnexpanded(node) {
+  if (!node.isNonTerminal) {
+    return null;
+  }
   if (node.children.length === 0) {
     return node;
   }
@@ -578,14 +612,13 @@ function _flattenTree(node) {
  * @param {boolean[]} ancestorIsLast - Track whether each ancestor is the last child
  */
 function _flattenNode(node, result, ancestorIsLast) {
-  // Build prefix string
+  // Build prefix string: depth 0 (root) has no prefix; deeper nodes render ancestor guides + branch
   let prefix = '';
-  for (let i = 0; i < ancestorIsLast.length; i++) {
-    if (i === ancestorIsLast.length - 1) {
-      prefix += node.isLastChild ? '└── ' : '├── ';
-    } else {
+  if (node.depth > 0) {
+    for (let i = 0; i < ancestorIsLast.length; i++) {
       prefix += ancestorIsLast[i] ? '    ' : '│   ';
     }
+    prefix += node.isLastChild ? '└── ' : '├── ';
   }
 
   result.push({
@@ -597,10 +630,11 @@ function _flattenNode(node, result, ancestorIsLast) {
     prefix: prefix
   });
 
-  const newAncestorIsLast = ancestorIsLast.concat([node.isLastChild]);
+  // Root does not add a guide column for its children; non-root nodes do
+  const childAncestorIsLast = node.depth === 0 ? [] : ancestorIsLast.concat([node.isLastChild]);
 
   for (let i = 0; i < node.children.length; i++) {
-    _flattenNode(node.children[i], result, newAncestorIsLast);
+    _flattenNode(node.children[i], result, childAncestorIsLast);
   }
 }
 
@@ -612,5 +646,6 @@ module.exports = {
   isLL1: isLL1,
   buildParseTree: buildParseTree,
   EPSILON: EPSILON,
-  END_MARKER: END_MARKER
+  END_MARKER: END_MARKER,
+  MAX_STEPS: MAX_STEPS
 };

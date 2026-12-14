@@ -157,20 +157,22 @@ BPlusTree.prototype._findChildIndex = function(internal, key) {
 /**
  * Search for key.
  * @param {number} key
- * @returns {{ found: number|null, steps: Array }}
+ * @returns {{ found: number|null, steps: Array, pathNodes: Array }}
  */
 BPlusTree.prototype.search = function(key) {
   const steps = [];
-  const found = this._search(this.root, key, steps);
+  const pathNodes = [];
+  const found = this._search(this.root, key, steps, pathNodes);
   steps.push({
     type: found === null ? 'not-found' : 'found',
     found: found,
     explanation: found === null ? '未找到 key ' + key : '找到 key ' + found
   });
-  return { found: found, steps: steps };
+  return { found: found, steps: steps, pathNodes: pathNodes };
 };
 
-BPlusTree.prototype._search = function(node, key, steps) {
+BPlusTree.prototype._search = function(node, key, steps, pathNodes) {
+  pathNodes.push(node);
   if (isLeaf(node)) {
     steps.push({
       type: 'findLeaf',
@@ -188,21 +190,28 @@ BPlusTree.prototype._search = function(node, key, steps) {
     childIndex: childIdx,
     explanation: '比较 ' + key + ' 与 [' + node.keys.join(',') + ']，走到子节点 #' + childIdx
   });
-  return this._search(node.children[childIdx], key, steps);
+  return this._search(node.children[childIdx], key, steps, pathNodes);
 };
 
 /**
  * Range query [lo, hi] (both inclusive).
  * @param {number} lo
  * @param {number} hi
- * @returns {{ result: number[], leaves: object[], steps: Array, error?: string }}
+ * @returns {{ result: number[], leaves: object[], pathNodes: object[], steps: Array, error?: string }}
  */
 BPlusTree.prototype.rangeQuery = function(lo, hi) {
   if (lo > hi) {
-    return { result: [], leaves: [], steps: [{ type: 'error', explanation: 'lo 必须 ≤ hi' }], error: 'lo must be <= hi' };
+    return {
+      result: [],
+      leaves: [],
+      pathNodes: [],
+      steps: [{ type: 'error', explanation: '下界 lo 不能大于上界 hi' }],
+      error: '范围下界 lo 不能大于上界 hi'
+    };
   }
   const steps = [];
-  const startLeaf = this._findLeaf(this.root, lo);
+  const pathNodes = [];
+  const startLeaf = this._findLeaf(this.root, lo, pathNodes);
   steps.push({
     type: 'findLeaf',
     leafKeys: startLeaf.keys.slice(),
@@ -227,7 +236,7 @@ BPlusTree.prototype.rangeQuery = function(lo, hi) {
           addedCount: addedThisLeaf,
           explanation: '在叶子 [' + cursor.keys.join(',') + '] 中收集 ' + addedThisLeaf + ' 个 key，当前 key 超过 hi=' + hi + '，停止'
         });
-        return { result: result, leaves: visitedLeaves, steps: steps };
+        return { result: result, leaves: visitedLeaves, pathNodes: pathNodes, steps: steps };
       }
     }
     steps.push({
@@ -242,13 +251,14 @@ BPlusTree.prototype.rangeQuery = function(lo, hi) {
     cursor = cursor.next;
   }
   steps.push({ type: 'done', explanation: '范围查询完成，共 ' + result.length + ' 个 key' });
-  return { result: result, leaves: visitedLeaves, steps: steps };
+  return { result: result, leaves: visitedLeaves, pathNodes: pathNodes, steps: steps };
 };
 
-BPlusTree.prototype._findLeaf = function(node, key) {
+BPlusTree.prototype._findLeaf = function(node, key, pathNodes) {
+  if (pathNodes) pathNodes.push(node);
   if (isLeaf(node)) return node;
   const childIdx = this._findChildIndex(node, key);
-  return this._findLeaf(node.children[childIdx], key);
+  return this._findLeaf(node.children[childIdx], key, pathNodes);
 };
 
 module.exports = { BPlusTree: BPlusTree };

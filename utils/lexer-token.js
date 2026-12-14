@@ -36,11 +36,12 @@ const TOKEN_RULES = [
   { name: 'KW_CONST',  pattern: /^const\b/,   priority: 3, category: 'keyword' },
   { name: 'KW_STRUCT', pattern: /^struct\b/,  priority: 3, category: 'keyword' },
 
-  // ── 字符串常量（优先级 2） ──
-  { name: 'STRING',    pattern: /^"(?:[^"\\]|\\.)*"/, priority: 2, category: 'literal' },
+  // ── 字符串与字符常量（优先级 2） ──
+  { name: 'STRING',    pattern: /^"(?:[^"\\\n]|\\.)*"/, priority: 2, category: 'literal' },
+  { name: 'CHAR',      pattern: /^'(?:[^'\\\n]|\\.)'/,  priority: 2, category: 'literal' },
 
-  // ── 数字（优先级 2） ──
-  { name: 'NUMBER',    pattern: /^\d+(?:\.\d+)?/,     priority: 2, category: 'literal' },
+  // ── 数字（优先级 2）：支持十六进制、小数、科学计数法 ──
+  { name: 'NUMBER',    pattern: /^(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/, priority: 2, category: 'literal' },
 
   // ── 运算符（优先级 2），多字符在前以满足最长匹配 ──
   { name: 'OP_GE',     pattern: /^>=/,  priority: 2, category: 'operator' },
@@ -49,6 +50,10 @@ const TOKEN_RULES = [
   { name: 'OP_NE',     pattern: /^!=/,  priority: 2, category: 'operator' },
   { name: 'OP_AND',    pattern: /^&&/,  priority: 2, category: 'operator' },
   { name: 'OP_OR',     pattern: /^\|\|/, priority: 2, category: 'operator' },
+  { name: 'OP_INC',    pattern: /^\+\+/, priority: 2, category: 'operator' },
+  { name: 'OP_DEC',    pattern: /^--/,  priority: 2, category: 'operator' },
+  { name: 'OP_PLUSEQ', pattern: /^\+=/, priority: 2, category: 'operator' },
+  { name: 'OP_MINUSEQ', pattern: /^-=/, priority: 2, category: 'operator' },
   { name: 'OP_PLUS',   pattern: /^\+/,  priority: 2, category: 'operator' },
   { name: 'OP_MINUS',  pattern: /^-/,   priority: 2, category: 'operator' },
   { name: 'OP_MUL',    pattern: /^\*/,  priority: 2, category: 'operator' },
@@ -98,7 +103,7 @@ function classifyToken(type) {
   if (!type) return null;
   if (type.startsWith('KW_')) return 'keyword';
   if (type === 'ID') return 'identifier';
-  if (type === 'NUMBER' || type === 'STRING') return 'literal';
+  if (type === 'NUMBER' || type === 'STRING' || type === 'CHAR') return 'literal';
   if (type.startsWith('OP_')) return 'operator';
   if (type.startsWith('SEP_')) return 'separator';
   if (type.startsWith('COMMENT_')) return 'comment';

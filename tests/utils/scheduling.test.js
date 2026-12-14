@@ -101,7 +101,7 @@ describe('sjf (non-preemptive)', () => {
 });
 
 describe('rr (Round-Robin)', () => {
-  test('quantum=2: each process gets 2-unit slices, last slice may be smaller', () => {
+  test('quantum=2: each process gets 2-unit slices, new arrivals admitted before expired slice re-queues', () => {
     const ps = [
       { pid: 'P1', arrival: 0, burst: 5 },
       { pid: 'P2', arrival: 1, burst: 3 },
@@ -109,15 +109,28 @@ describe('rr (Round-Robin)', () => {
     ];
     expect(rr(ps, 2)).toEqual([
       { pid: 'P1', start: 0, end: 2 },
-      { pid: 'P1', start: 2, end: 4 },
-      { pid: 'P2', start: 4, end: 6 },
-      { pid: 'P3', start: 6, end: 8 },
-      { pid: 'P1', start: 8, end: 9 },
-      { pid: 'P2', start: 9, end: 10 },
-      { pid: 'P3', start: 10, end: 12 },
+      { pid: 'P2', start: 2, end: 4 },
+      { pid: 'P3', start: 4, end: 6 },
+      { pid: 'P1', start: 6, end: 8 },
+      { pid: 'P2', start: 8, end: 9 },
+      { pid: 'P3', start: 9, end: 11 },
+      { pid: 'P1', start: 11, end: 12 },
       { pid: 'P3', start: 12, end: 14 },
       { pid: 'P3', start: 14, end: 16 }
     ]);
+  });
+
+  test('defends against duplicate PIDs without infinite loops in sjf/rr/mfq', () => {
+    const dup = [
+      { pid: 'P1', arrival: 0, burst: 3 },
+      { pid: 'P1', arrival: 1, burst: 2 }
+    ];
+    const sjfRes = sjf(dup);
+    const rrRes = rr(dup, 2);
+    const mfqRes = mfq(dup);
+    expect(sjfRes[sjfRes.length - 1].end).toBe(5);
+    expect(rrRes[rrRes.length - 1].end).toBe(5);
+    expect(mfqRes[mfqRes.length - 1].end).toBe(5);
   });
 
   test('single process: runs straight through', () => {

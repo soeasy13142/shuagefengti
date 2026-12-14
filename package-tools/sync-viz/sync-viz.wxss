@@ -134,14 +134,13 @@
 }
 
 .buffer-slot-empty {
-  background: #faf9f5;
+  background: var(--surface-2);
   border: 2rpx dashed var(--hairline);
 }
 
 .buffer-slot-filled {
-  background: #e8dccb;
-  border: 2rpx solid #cc785c;
-  box-shadow: 0 0 0 2rpx rgba(204, 120, 92, 0.15);
+  background: var(--cat-soft-2);
+  border: 2rpx solid var(--accent);
 }
 
 .buffer-item {
@@ -151,7 +150,7 @@
 
 .buffer-empty-indicator {
   font-size: 24rpx;
-  color: #d4cfc2;
+  color: var(--ink-subtle);
 }
 
 .slot-index {
@@ -159,7 +158,7 @@
   bottom: 4rpx;
   right: 8rpx;
   font-size: 16rpx;
-  color: #8e8b82;
+  color: var(--ink-subtle);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
@@ -172,7 +171,7 @@
   display: flex;
   align-items: center;
   gap: 8rpx;
-  margin-bottom: 4rpx;
+  margin-bottom: 6rpx;
   height: 36rpx;
 }
 
@@ -180,21 +179,31 @@
   font-size: 20rpx;
   color: var(--ink-mute);
   flex-shrink: 0;
-  width: 96rpx;
+  width: 108rpx;
+  font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
+}
+
+.pointer-track {
+  flex: 1;
+  position: relative;
+  height: 36rpx;
 }
 
 .pointer-arrow {
-  font-size: 24rpx;
-  color: #cc785c;
-  transition: margin-left 0.3s ease;
+  position: absolute;
+  top: 4rpx;
+  transform: translateX(-50%);
+  font-size: 22rpx;
+  color: var(--accent);
+  transition: left 0.3s ease;
 }
 
 .consumer-arrow {
-  color: #8d99ae;
+  color: var(--cat-accent-1);
 }
 
 .pointer-arrow-blocked {
-  color: #8e8b82 !important;
+  color: var(--ink-mute) !important;
   animation: hourglass-pulse 1.2s ease-in-out infinite;
 }
 
@@ -219,13 +228,13 @@
 }
 
 .producer-waiting {
-  background: #fde8d6;
-  color: var(--accent-press);
+  background: var(--cat-soft-2);
+  color: var(--accent);
 }
 
 .consumer-waiting {
-  background: #d6e4f0;
-  color: #4a6fa5;
+  background: var(--cat-soft-1);
+  color: var(--cat-accent-1);
 }
 
 /* ======================== 信号量 ======================== */
@@ -269,7 +278,8 @@
 
 .semaphore-track {
   height: 24rpx;
-  background: var(--surface-2);
+  background: var(--bg);
+  border: 2rpx solid var(--hairline);
   border-radius: 12rpx;
   overflow: hidden;
 }
@@ -355,13 +365,13 @@
 }
 
 .log-producer {
-  background: rgba(252, 232, 218, 0.5);
+  background: var(--cat-soft-2);
   border-left: 4rpx solid var(--accent);
 }
 
 .log-consumer {
-  background: rgba(214, 228, 240, 0.4);
-  border-left: 4rpx solid #8d99ae;
+  background: var(--cat-soft-1);
+  border-left: 4rpx solid var(--cat-accent-1);
 }
 
 .log-time {
@@ -381,7 +391,7 @@
 }
 
 .log-action-blocked {
-  color: #8b6914;
+  color: var(--wrong);
   font-weight: 600;
 }
 
@@ -394,16 +404,16 @@
   font-size: 18rpx;
   padding: 2rpx 8rpx;
   border-radius: 6rpx;
-  background: #fff3cd;
-  color: #856404;
+  background: rgba(231, 76, 60, 0.16);
+  color: var(--wrong);
 }
 
 .log-woken-badge {
   font-size: 18rpx;
   padding: 2rpx 8rpx;
   border-radius: 6rpx;
-  background: #d4edda;
-  color: #27ae60;
+  background: rgba(39, 174, 96, 0.16);
+  color: var(--correct);
 }
 
 /* ======================== 控制栏 ======================== */
@@ -441,7 +451,7 @@
 
 .ctrl-play:active { background: var(--accent-press); }
 
-.ctrl-play .ctrl-icon { color: #fff; font-size: 32rpx; }
+.ctrl-play .ctrl-icon { color: var(--on-accent); font-size: 32rpx; }
 
 .ctrl-icon {
   font-size: 28rpx;
@@ -485,5 +495,5 @@
 
 .speed-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }

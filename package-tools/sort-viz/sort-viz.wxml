@@ -32,7 +32,7 @@
         <view
           class="bar-wrapper {{item.color}}"
           wx:for="{{bars}}"
-          wx:key="value"
+          wx:key="id"
           style="left: {{item.left}}rpx; width: {{barCount <= 10 ? 52 : (barCount <= 15 ? 38 : 28)}}rpx;"
         >
           <text class="bar-value">{{item.value}}</text>

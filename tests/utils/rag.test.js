@@ -309,4 +309,42 @@ describe('detectDeadlock', () => {
     expect(result.hasDeadlock).toBe(true);
     expect(result.deadlockedProcesses).toEqual(['P1', 'P2', 'P3']);
   });
+
+  test('multi-instance resource with reducible process is NOT deadlocked despite WFG cycle', () => {
+    // R1 has 2 instances (allocated to P1 and P3), R2 has 1 instance (allocated to P2)
+    // P1 requests R2, P2 requests R1 -> WFG has cycle P1<->P2, but P3 has no requests and frees R1
+    let rag = createRag();
+    rag = addProcess(rag, 'P1', 'P1');
+    rag = addProcess(rag, 'P2', 'P2');
+    rag = addProcess(rag, 'P3', 'P3');
+    rag = addResource(rag, 'R1', 'R1', 2);
+    rag = addResource(rag, 'R2', 'R2', 1);
+    rag = addEdge(rag, 'R1', 'P1', 'allocation', 1);
+    rag = addEdge(rag, 'R1', 'P3', 'allocation', 1);
+    rag = addEdge(rag, 'P1', 'R2', 'request', 1);
+    rag = addEdge(rag, 'R2', 'P2', 'allocation', 1);
+    rag = addEdge(rag, 'P2', 'R1', 'request', 1);
+
+    const result = detectDeadlock(rag);
+    expect(result.hasDeadlock).toBe(false);
+    expect(result.deadlockedProcesses).toEqual([]);
+  });
+
+  test('external process waiting on deadlocked cycle is also marked deadlocked', () => {
+    let rag = createRag();
+    rag = addProcess(rag, 'P1', 'P1');
+    rag = addProcess(rag, 'P2', 'P2');
+    rag = addProcess(rag, 'P3', 'P3');
+    rag = addResource(rag, 'R1', 'R1', 1);
+    rag = addResource(rag, 'R2', 'R2', 1);
+    rag = addEdge(rag, 'P1', 'R1', 'request', 1);
+    rag = addEdge(rag, 'R1', 'P2', 'allocation', 1);
+    rag = addEdge(rag, 'P2', 'R2', 'request', 1);
+    rag = addEdge(rag, 'R2', 'P1', 'allocation', 1);
+    rag = addEdge(rag, 'P3', 'R1', 'request', 1);
+
+    const result = detectDeadlock(rag);
+    expect(result.hasDeadlock).toBe(true);
+    expect(result.deadlockedProcesses).toEqual(['P1', 'P2', 'P3']);
+  });
 });

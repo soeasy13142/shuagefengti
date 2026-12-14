@@ -1,9 +1,7 @@
 {
   "navigationBarTitleText": "SHA-256 演示",
-  "navigationBarBackgroundColor": "#faf9f5",
-  "navigationBarTextStyle": "black",
-  "backgroundColor": "#faf9f5",
   "usingComponents": {
-    "inline-collapse": "/components/inline-collapse/inline-collapse"
+    "inline-collapse": "/components/inline-collapse/inline-collapse",
+    "intro-modal": "/components/intro-modal/intro-modal"
   }
 }

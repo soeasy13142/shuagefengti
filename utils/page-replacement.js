@@ -36,14 +36,20 @@ function lruReplacement(pageTable, accessHistory, frameCount) {
   }
 
   // 所有帧都用满了：找 LRU 页面
-  // 对每个有效页，找它最后一次出现的位置
+  // 对每个有效页，找它最后一次出现的位置；未在历史中出现（-1）时按 loaded 升序打破平局
   let leastRecentPage = null;
   let leastRecentIndex = Infinity;
+  let leastRecentLoaded = Infinity;
 
   for (const entry of validPages) {
     const lastIdx = accessHistory.lastIndexOf(entry.pageNumber);
-    if (lastIdx < leastRecentIndex) {
+    const loadedVal = typeof entry.loaded === 'number' ? entry.loaded : Infinity;
+    if (
+      lastIdx < leastRecentIndex ||
+      (lastIdx === leastRecentIndex && loadedVal < leastRecentLoaded)
+    ) {
       leastRecentIndex = lastIdx;
+      leastRecentLoaded = loadedVal;
       leastRecentPage = entry.pageNumber;
     }
   }

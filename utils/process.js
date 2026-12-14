@@ -82,10 +82,38 @@ function randomProcesses(n) {
   return out;
 }
 
+/**
+ * 生成不与现有进程冲突的下一个 PID（取现有 P<n> 最大编号 + 1）
+ * @param {Array<{ pid: string }>} existing
+ * @returns {string}
+ */
+function nextProcessPid(existing) {
+  const used = new Set();
+  let maxNum = 0;
+  if (Array.isArray(existing)) {
+    for (const p of existing) {
+      if (!p || typeof p.pid !== 'string') continue;
+      const trimmed = p.pid.trim();
+      used.add(trimmed);
+      const match = /^P(\d+)$/.exec(trimmed);
+      if (match) {
+        const num = Number(match[1]);
+        if (num > maxNum) maxNum = num;
+      }
+    }
+  }
+  let candidateNum = maxNum + 1;
+  while (used.has('P' + candidateNum)) {
+    candidateNum++;
+  }
+  return 'P' + candidateNum;
+}
+
 module.exports = {
   PALETTE,
   pidColor,
   validateProcess,
   randomProcesses,
+  nextProcessPid,
   MAX_PROCESSES
 };

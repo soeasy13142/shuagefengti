@@ -17,7 +17,7 @@
           <text class="ip-guide-text">下方自动显示分片结果和偏移量计算</text>
         </view>
       </view>
-      <text class="ip-guide-dismiss">我知道了 ✓</text>
+      <text class="ip-guide-dismiss" bindtap="onIpGuideDismiss">我知道了 ✓</text>
     </view>
   </view>
 
@@ -28,14 +28,14 @@
     <!-- 报文大小滑块 -->
     <view class="slider-row">
       <text class="slider-label">报文大小</text>
-      <slider class="warm-slider" min="100" max="10000" value="{{datagramSize}}" step="100" bindchanging="onSizeSliding" bindchange="onSizeChange" backgroundColor="#e6dfd8" activeColor="#cc785c" block-size="16" />
+      <slider class="warm-slider" min="100" max="10000" value="{{datagramSize}}" step="100" bindchanging="onSizeSliding" bindchange="onSizeChange" backgroundColor="rgba(128,128,128,0.25)" activeColor="#cc785c" block-size="16" />
       <text class="slider-value">{{datagramSize}} 字节</text>
     </view>
 
     <!-- MTU 滑块 -->
     <view class="slider-row">
       <text class="slider-label">MTU</text>
-      <slider class="warm-slider" min="68" max="2000" value="{{mtu}}" step="50" bindchanging="onMtuSliding" bindchange="onMtuChange" backgroundColor="#e6dfd8" activeColor="#cc785c" block-size="16" />
+      <slider class="warm-slider" min="68" max="2000" value="{{mtu}}" step="50" bindchanging="onMtuSliding" bindchange="onMtuChange" backgroundColor="rgba(128,128,128,0.25)" activeColor="#cc785c" block-size="16" />
       <text class="slider-value">{{mtu}} 字节</text>
     </view>
 
@@ -111,7 +111,7 @@
       <text class="calc-toggle">{{showCalc ? '▲' : '▼'}}</text>
     </view>
     <view wx:if="{{showCalc}}" class="calc-body">
-      <text class="calc-note">每片可携带最多 {{payloadPerFragment}} 字节（MTU {{mtu}} - IP 头 {{headerSize}}）</text>
+      <text class="calc-note">每片最大数据载荷 {{payloadPerFragment}} 字节（floor((MTU {{mtu}} - IP 头 {{headerSize}}) / 8) × 8，8 字节对齐）</text>
       <view wx:for="{{fragments}}" wx:key="index" class="calc-line">
         <text class="calc-line-text">分片 {{item.index}}：字节 {{item.dataStart}}~{{item.dataEnd}} → 偏移 {{item.offset}}（{{item.dataStart}} / 8）</text>
       </view>
@@ -146,7 +146,7 @@
 
     <!-- 进度条 -->
     <view class="reassemble-progress">
-      <progress percent="{{reassemblePercent}}" stroke-width="6" color="#cc785c" backgroundColor="#e6dfd8" />
+      <progress percent="{{reassemblePercent}}" stroke-width="6" color="#cc785c" backgroundColor="rgba(128,128,128,0.25)" />
     </view>
 
     <!-- 当前合并步骤详情 -->

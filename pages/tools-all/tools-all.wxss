@@ -6,7 +6,7 @@
 
 .page {
   min-height: 100vh;
-  background: #faf9f5;
+  background: var(--bg);
   padding-bottom: env(safe-area-inset-bottom);
   padding-top: 24rpx;
 }
@@ -27,14 +27,14 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   font-size: 26rpx;
   font-weight: 500;
-  color: #6c6a64;
+  color: var(--ink-mute);
   border-bottom: 4rpx solid transparent;
   transition: color 0.2s, border-bottom-color 0.2s;
 }
 
 .category-tab.active {
-  color: #cc785c;
-  border-bottom-color: #cc785c;
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 /* ── 分类标题 ── */
@@ -43,7 +43,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 24rpx;
   font-weight: 500;
-  color: #8e8b82;
+  color: var(--ink-subtle);
   letter-spacing: 1rpx;
   margin-bottom: 16rpx;
   padding-left: 4rpx;
@@ -54,7 +54,6 @@
   margin-bottom: 32rpx;
 }
 
-
 /* ── 全空状态 ── */
 .empty-cat {
   padding: 64rpx 0;
@@ -64,5 +63,5 @@
 .empty-cat-text {
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   font-size: 26rpx;
-  color: #8e8b82;
+  color: var(--ink-subtle);
 }

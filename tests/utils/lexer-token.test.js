@@ -170,6 +170,7 @@ describe('lexer-token: classifyToken()', () => {
   test('classifies literal types', () => {
     expect(classifyToken('NUMBER')).toBe('literal');
     expect(classifyToken('STRING')).toBe('literal');
+    expect(classifyToken('CHAR')).toBe('literal');
   });
 
   test('classifies operator types', () => {

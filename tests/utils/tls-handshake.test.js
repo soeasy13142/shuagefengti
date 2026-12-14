@@ -79,6 +79,24 @@ describe('generateSteps - full handshake', () => {
       expect(s.type).toBe('handshake');
     });
   });
+
+  test('follows TLS 1.3 RFC 8446: no Change Cipher Spec and valid colon-hex derived keys', () => {
+    const hexBytePattern = /^([0-9a-f]{2}:)*[0-9a-f]{2}$/;
+    const fullSteps = generateSteps('full');
+    expect(fullSteps.some(s => s.payload.label === 'Change Cipher Spec')).toBe(false);
+    expect(fullSteps[2].type).toBe('keyDerive');
+    expect(fullSteps[2].from).toBe('-');
+    expect(fullSteps[2].to).toBe('-');
+    Object.values(fullSteps[2].derivedKeys).forEach(v => {
+      expect(v).toMatch(hexBytePattern);
+    });
+
+    const pskSteps = generateSteps('psk');
+    const pskKey = pskSteps.find(s => s.type === 'keyDerive');
+    Object.values(pskKey.derivedKeys).forEach(v => {
+      expect(v).toMatch(hexBytePattern);
+    });
+  });
 });
 
 describe('generateSteps - psk handshake', () => {

@@ -29,7 +29,7 @@
   font-size: 26rpx;
   font-weight: 500;
   color: var(--ink-mute);
-  background: #f5f0e8;
+  background: var(--surface-2);
   transition: all 0.25s ease;
 }
 
@@ -70,7 +70,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 20rpx;
   font-weight: 500;
-  color: #3d3d3a;
+  color: var(--ink);
   margin-bottom: 6rpx;
   white-space: nowrap;
   transition: color 0.2s ease;
@@ -131,7 +131,7 @@
   display: block;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 24rpx;
-  color: #3d3d3a;
+  color: var(--ink);
   line-height: 1.6;
   margin-bottom: 14rpx;
 }
@@ -166,7 +166,7 @@
   min-width: 72rpx;
   height: 60rpx;
   border-radius: 999rpx;
-  background: #f5f0e8;
+  background: var(--surface-2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -174,7 +174,7 @@
 }
 
 .ctrl-btn:active {
-  background: var(--surface-2);
+  background: var(--hairline);
 }
 
 .ctrl-play {
@@ -201,7 +201,7 @@
 .ctrl-play .ctrl-icon,
 .ctrl-play .ctrl-text {
   font-size: 24rpx;
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .ctrl-text {
@@ -291,7 +291,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 26rpx;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .quick-row {
@@ -309,15 +309,15 @@
 
 .quick-btn {
   padding: 14rpx 28rpx;
-  background: #f5f0e8;
+  background: var(--surface-2);
   border-radius: 999rpx;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 24rpx;
-  color: #3d3d3a;
+  color: var(--ink);
 }
 
 .quick-btn:active {
-  background: var(--surface-2);
+  background: var(--hairline);
   color: var(--accent);
 }
 

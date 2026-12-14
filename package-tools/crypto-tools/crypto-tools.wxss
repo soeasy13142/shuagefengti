@@ -112,11 +112,11 @@
 .btn-secondary {
   background-color: var(--surface-2);
   color: var(--ink);
-  border: 2rpx solid #d6d2c8;
+  border: 2rpx solid var(--hairline);
 }
 
 .btn-secondary:active {
-  background-color: #e8e2d6;
+  background-color: var(--bg);
 }
 
 /* ── 预设文本选择器 ── */
@@ -200,7 +200,7 @@
   display: flex;
   font-size: 24rpx;
   line-height: 1.6;
-  border-bottom: 1rpx solid #e8e2d6;
+  border-bottom: 1rpx solid var(--hairline);
 }
 
 .brute-item:last-child {
@@ -229,51 +229,57 @@
 .freq-row {
   display: flex;
   align-items: center;
-  margin-bottom: 8rpx;
-  height: 36rpx;
+  margin-bottom: 10rpx;
+  gap: 8rpx;
 }
 
 .freq-letter {
-  width: 40rpx;
+  width: 36rpx;
   font-size: 22rpx;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
   text-align: center;
   flex-shrink: 0;
 }
 
+.freq-bars {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
 .freq-bar-bg {
-  width: 480rpx;
-  height: 24rpx;
-  background-color: #e8e2d6;
-  border-radius: 12rpx;
-  margin: 0 8rpx;
+  width: 100%;
+  height: 14rpx;
+  background-color: var(--surface);
+  border-radius: 7rpx;
   overflow: hidden;
-  flex-shrink: 0;
 }
 
 .freq-bar {
   height: 100%;
-  border-radius: 12rpx;
-  background-color: #cc785c;
+  border-radius: 7rpx;
+  background-color: var(--accent);
   min-width: 2rpx;
   transition: width 0.3s;
 }
 
 .freq-std-bg {
   background-color: transparent;
-  border: 1rpx solid #d6d2c8;
+  border: 1rpx solid var(--hairline);
 }
 
 .freq-std-bar {
-  background-color: #b8b4a8;
-  opacity: 0.6;
+  background-color: var(--ink-subtle);
+  opacity: 0.7;
 }
 
 .freq-pct {
   font-size: 20rpx;
   color: var(--ink-mute);
-  width: 80rpx;
+  width: 78rpx;
   text-align: right;
   flex-shrink: 0;
 }
@@ -300,12 +306,19 @@
 }
 
 .legend-input {
-  background-color: #cc785c;
+  background-color: var(--accent);
 }
 
 .legend-std {
-  background-color: #b8b4a8;
-  opacity: 0.6;
+  background-color: var(--ink-subtle);
+  opacity: 0.7;
+}
+
+.trunc-hint {
+  display: block;
+  font-size: 22rpx;
+  color: var(--ink-mute);
+  margin-bottom: 12rpx;
 }
 
 /* ── 维吉尼亚偏移对照表 ── */
@@ -341,7 +354,7 @@
   font-weight: 500;
   color: var(--ink-mute);
   padding-bottom: 8rpx;
-  border-bottom: 2rpx solid #e8e2d6;
+  border-bottom: 2rpx solid var(--hairline);
   margin-bottom: 4rpx;
 }
 
@@ -350,7 +363,7 @@
   font-size: 24rpx;
   color: var(--ink);
   padding: 4rpx 0;
-  border-bottom: 1rpx solid #f0ece2;
+  border-bottom: 1rpx solid var(--hairline);
 }
 
 .step-col {
@@ -378,20 +391,21 @@
 .structure-cell {
   width: 44rpx;
   height: 44rpx;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 24rpx;
-  color: #b8b4a8;
-  border: 1rpx solid #e8e2d6;
+  color: var(--ink-subtle);
+  border: 1rpx solid var(--hairline);
   border-radius: 4rpx;
   margin-right: 2rpx;
 }
 
 .structure-cell-filled {
-  color: #141413;
-  border-color: #cc785c;
-  background-color: rgba(204, 120, 92, 0.08);
+  color: var(--ink);
+  border-color: var(--accent);
+  background-color: var(--cat-soft-2);
   font-weight: 600;
 }
 
