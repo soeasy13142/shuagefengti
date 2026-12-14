@@ -3,11 +3,11 @@
   <view class="config-band">
     <text class="band-label">NAT 模拟器</text>
     <view class="config-row">
-      <view class="scenario-tabs">
+      <scroll-view scroll-x enable-flex class="scenario-tabs">
         <view wx:for="{{scenarios}}" wx:key="id" class="scenario-tab {{selectedScenario === item.id ? 'scenario-active' : ''}}" data-id="{{item.id}}" bindtap="onScenarioSelect">
           <text>{{item.label}}</text>
         </view>
-      </view>
+      </scroll-view>
     </view>
     <view class="action-row">
       <button class="btn-primary" bindtap="onStartTap" hover-class="btn-hover">▶ 开始</button>
@@ -32,7 +32,7 @@
 
     <!-- 区域间箭头 -->
     <view class="zone-arrow">
-      <text class="arrow-symbol">{{currentZone === 'lan' || currentZone === 'router' ? (currentDirection === 'outbound' ? '▶' : '◀') : ''}}</text>
+      <text class="arrow-symbol">{{currentZone === 'lan' || currentZone === 'router' ? (currentDirection === 'outbound' ? '▼' : '▲') : ''}}</text>
     </view>
 
     <!-- NAT 路由器 Router -->
@@ -48,7 +48,7 @@
     </view>
 
     <view class="zone-arrow">
-      <text class="arrow-symbol">{{currentZone === 'router' || currentZone === 'wan' ? (currentDirection === 'outbound' ? '▶' : '◀') : ''}}</text>
+      <text class="arrow-symbol">{{currentZone === 'router' || currentZone === 'wan' ? (currentDirection === 'outbound' ? '▼' : '▲') : ''}}</text>
     </view>
 
     <!-- 外网 WAN -->
@@ -107,7 +107,7 @@
   <!-- NAT 映射表 -->
   <view class="table-band" wx:if="{{mappingTable.length > 0}}">
     <text class="band-label">NAT 映射表</text>
-    <scroll-view class="table-scroll" scroll-x enable-flex>
+    <scroll-view class="table-scroll" scroll-x>
       <view class="table-container">
         <view class="table-row table-header">
           <text class="table-cell col-protocol">协议</text>

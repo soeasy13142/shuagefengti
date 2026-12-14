@@ -8,7 +8,6 @@ page {
   font-family: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 40rpx;
   font-weight: 400;
-  letter-spacing: -3rpx;
   color: var(--ink);
   padding: 32rpx 32rpx 24rpx;
 }
@@ -78,17 +77,13 @@ page {
   box-sizing: border-box;
 }
 
-.field-input::placeholder {
+.field-placeholder {
   color: var(--ink-subtle);
   font-size: 26rpx;
 }
 
 .field-input.error {
   border-color: var(--wrong);
-}
-
-.field-input:focus {
-  border-color: var(--accent);
 }
 
 .field-error {
@@ -173,10 +168,13 @@ page {
   color: var(--on-accent);
   height: 88rpx;
   line-height: 88rpx;
+  padding: 0;
   text-align: center;
   border-radius: 20rpx;
   font-size: 30rpx;
   font-weight: 500;
+  letter-spacing: 0;
+  box-sizing: border-box;
 }
 
 .btn-primary:active {
@@ -190,9 +188,11 @@ page {
   border: 2rpx solid var(--hairline);
   height: 88rpx;
   line-height: 84rpx;
+  padding: 0;
   text-align: center;
   border-radius: 20rpx;
   font-size: 30rpx;
+  letter-spacing: 0;
   box-sizing: border-box;
 }
 
@@ -232,12 +232,16 @@ page {
 }
 
 .preview-body {
+  width: 100%;
+  height: 560rpx;
   padding: 24rpx;
-  max-height: 600rpx;
-  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .preview-code {
+  display: inline-block;
+  padding-right: 24rpx;
+  padding-bottom: 24rpx;
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 22rpx;
   line-height: 1.8;
@@ -262,6 +266,7 @@ page {
 }
 
 .tips-title {
+  display: block;
   font-size: 24rpx;
   font-weight: 600;
   color: var(--ink);
@@ -269,6 +274,7 @@ page {
 }
 
 .tips-item {
+  display: block;
   font-size: 22rpx;
   color: var(--ink-mute);
   line-height: 1.6;

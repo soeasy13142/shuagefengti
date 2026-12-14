@@ -29,12 +29,14 @@
   <!-- 原始报文展示 -->
   <view wx:if="{{rawInput && parsed}}" class="raw-band">
     <text class="section-label">原始报文</text>
-    <view class="raw-block">
-      <view wx:for="{{rawLines}}" wx:key="num" class="raw-line {{item.hasError ? 'line-error' : ''}}">
-        <text class="raw-line-num">{{item.num}}</text>
-        <text class="raw-line-text">{{item.text}}</text>
+    <scroll-view scroll-x class="raw-block">
+      <view class="raw-lines">
+        <view wx:for="{{rawLines}}" wx:key="num" class="raw-line {{item.hasError ? 'line-error' : ''}}">
+          <text class="raw-line-num">{{item.num}}</text>
+          <text class="raw-line-text">{{item.text}}</text>
+        </view>
       </view>
-    </view>
+    </scroll-view>
   </view>
 
   <!-- 空状态 -->
@@ -124,11 +126,11 @@
   <!-- 状态码速查 -->
   <view class="status-band">
     <text class="section-label">状态码速查</text>
-    <view class="status-tabs">
+    <scroll-view scroll-x enable-flex class="status-tabs">
       <view wx:for="{{statusCategories}}" wx:key="cat" class="status-tab {{activeStatusCat === item.cat ? 'status-tab-active' : ''}}" bindtap="onStatusCatTap" data-cat="{{item.cat}}">
         <text>{{item.label}}</text>
       </view>
-    </view>
+    </scroll-view>
     <view wx:if="{{activeStatusCodes.length > 0}}" class="status-list">
       <view wx:for="{{activeStatusCodes}}" wx:key="code" class="status-item">
         <view class="status-header">

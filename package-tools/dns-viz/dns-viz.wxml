@@ -20,7 +20,7 @@
              placeholder="example.com"
              value="{{domain}}"
              bindinput="onDomainInput" />
-      <picker mode="selector" range="{{scenarios}}" value="{{scenarioIndex}}" bindchange="onScenarioChange">
+      <picker class="scenario-picker-wrap" mode="selector" range="{{scenarios}}" value="{{scenarioIndex}}" bindchange="onScenarioChange">
         <view class="scenario-picker">
           <text>{{scenarios[scenarioIndex]}}</text>
           <text class="picker-arrow">▾</text>

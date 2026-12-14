@@ -8,16 +8,16 @@
 // ======================== 常量 ========================
 
 const TCP_STATES = {
-  CLOSED:      { label: 'CLOSED',      color: '#9ca3af' },
-  LISTEN:      { label: 'LISTEN',      color: '#60a5fa' },
-  SYN_SENT:    { label: 'SYN_SENT',    color: '#f59e0b' },
-  SYN_RCVD:    { label: 'SYN_RCVD',    color: '#f59e0b' },
-  ESTABLISHED: { label: 'ESTABLISHED', color: '#34d399' },
-  FIN_WAIT_1:  { label: 'FIN_WAIT_1',  color: '#f97316' },
-  FIN_WAIT_2:  { label: 'FIN_WAIT_2',  color: '#f97316' },
-  TIME_WAIT:   { label: 'TIME_WAIT',   color: '#ef4444' },
-  CLOSE_WAIT:  { label: 'CLOSE_WAIT',  color: '#8b5cf6' },
-  LAST_ACK:    { label: 'LAST_ACK',    color: '#ef4444' }
+  CLOSED:      { label: 'CLOSED',      color: '#4b5563' },
+  LISTEN:      { label: 'LISTEN',      color: '#2563eb' },
+  SYN_SENT:    { label: 'SYN_SENT',    color: '#b45309' },
+  SYN_RCVD:    { label: 'SYN_RCVD',    color: '#b45309' },
+  ESTABLISHED: { label: 'ESTABLISHED', color: '#047857' },
+  FIN_WAIT_1:  { label: 'FIN_WAIT_1',  color: '#c2410c' },
+  FIN_WAIT_2:  { label: 'FIN_WAIT_2',  color: '#c2410c' },
+  TIME_WAIT:   { label: 'TIME_WAIT',   color: '#dc2626' },
+  CLOSE_WAIT:  { label: 'CLOSE_WAIT',  color: '#7c3aed' },
+  LAST_ACK:    { label: 'LAST_ACK',    color: '#be185d' }
 };
 
 const TCP_FLAGS = {

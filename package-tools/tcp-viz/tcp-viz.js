@@ -40,9 +40,9 @@ Page({
     currentStep: null,
     visibleArrows: [],
     clientStateLabel: 'CLOSED',
-    clientStateColor: '#9ca3af',
+    clientStateColor: TCP_STATES.CLOSED.color,
     serverStateLabel: 'LISTEN',
-    serverStateColor: '#60a5fa',
+    serverStateColor: TCP_STATES.LISTEN.color,
     flagItems: [],
     showKnowledge: false,
     knowledgeItems: KNOWLEDGE_ITEMS,
@@ -265,6 +265,6 @@ Page({
         state = stateChange.to;
       }
     }
-    return TCP_STATES[state] || { label: state, color: '#9ca3af' };
+    return TCP_STATES[state] || { label: state, color: TCP_STATES.CLOSED.color };
   }
 });

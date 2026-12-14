@@ -4,9 +4,9 @@
     <text class="band-label">TLS 1.3 握手可视化</text>
     <view class="config-row">
       <text class="config-label">场景</text>
-      <picker mode="selector" range="{{scenarioNames}}" value="{{scenarioIndex}}" bindchange="onScenarioChange">
+      <picker class="scenario-picker-wrap" mode="selector" range="{{scenarioNames}}" value="{{scenarioIndex}}" bindchange="onScenarioChange">
         <view class="scenario-picker">
-          <text>{{scenarioNames[scenarioIndex]}}</text>
+          <text class="scenario-picker-text">{{scenarioNames[scenarioIndex]}}</text>
           <text class="picker-arrow">▾</text>
         </view>
       </picker>
@@ -81,9 +81,9 @@
     <!-- 证书链 -->
     <view wx:if="{{currentStepObj.payload.extra && currentStepObj.payload.extra.certChain}}" class="cert-chain">
       <text class="cert-chain-label">证书链</text>
-      <view wx:for="{{currentStepObj.payload.extra.certChain}}" wx:key="index" class="cert-item">
-        <text class="cert-indent">{{item.indentStr}}└─ </text>
-        <text class="cert-subject">{{item.subject}}</text>
+      <view wx:for="{{currentStepObj.payload.extra.certChain}}" wx:key="index" class="cert-item" style="padding-left: {{index * 24}}rpx;">
+        <text class="cert-indent" space="nbsp">└─ </text>
+        <text class="cert-subject">{{item}}</text>
       </view>
     </view>
 

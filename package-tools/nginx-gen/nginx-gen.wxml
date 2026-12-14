@@ -11,6 +11,7 @@
       <text class="field-label">域名<text class="field-required">*</text></text>
       <input class="field-input {{errors.serverName ? 'error' : ''}}"
         placeholder="example.com"
+        placeholder-class="field-placeholder"
         value="{{form.serverName}}"
         data-field="serverName"
         bindinput="onInputChange" />
@@ -24,7 +25,7 @@
     </view>
     <view class="field-group" wx:if="{{portIndex === 2}}">
       <text class="field-label">自定义端口<text class="field-required">*</text></text>
-      <input class="field-input {{errors.listenPort ? 'error' : ''}}" placeholder="8443" value="{{customPort}}" bindinput="onCustomPortInput" />
+      <input class="field-input {{errors.listenPort ? 'error' : ''}}" placeholder="8443" placeholder-class="field-placeholder" value="{{customPort}}" bindinput="onCustomPortInput" />
       <text class="field-error" wx:if="{{errors.listenPort}}">{{errors.listenPort}}</text>
     </view>
     <view class="toggle-row" wx:if="{{portIndex === 2}}">
@@ -39,6 +40,7 @@
       <text class="field-label">SSL 证书路径<text class="field-required">*</text></text>
       <input class="field-input {{errors.sslCertPath ? 'error' : ''}}"
         placeholder="/etc/letsencrypt/live/example.com/fullchain.pem"
+        placeholder-class="field-placeholder"
         value="{{form.sslCertPath}}"
         data-field="sslCertPath"
         bindinput="onInputChange" />
@@ -48,6 +50,7 @@
       <text class="field-label">SSL 密钥路径<text class="field-required">*</text></text>
       <input class="field-input {{errors.sslKeyPath ? 'error' : ''}}"
         placeholder="/etc/letsencrypt/live/example.com/privkey.pem"
+        placeholder-class="field-placeholder"
         value="{{form.sslKeyPath}}"
         data-field="sslKeyPath"
         bindinput="onInputChange" />
@@ -67,6 +70,7 @@
       <text class="field-label">Root 目录</text>
       <input class="field-input {{errors.rootDir ? 'error' : ''}}"
         placeholder="/var/www/html"
+        placeholder-class="field-placeholder"
         value="{{form.rootDir}}"
         data-field="rootDir"
         bindinput="onInputChange" />
@@ -76,6 +80,7 @@
       <text class="field-label">索引文件</text>
       <input class="field-input {{errors.indexFiles ? 'error' : ''}}"
         placeholder="index.html index.htm"
+        placeholder-class="field-placeholder"
         value="{{form.indexFiles}}"
         data-field="indexFiles"
         bindinput="onInputChange" />
@@ -85,6 +90,7 @@
       <text class="field-label">反向代理 URL</text>
       <input class="field-input {{errors.proxyPass ? 'error' : ''}}"
         placeholder="http://localhost:3000"
+        placeholder-class="field-placeholder"
         value="{{form.proxyPass}}"
         data-field="proxyPass"
         bindinput="onInputChange" />
@@ -124,6 +130,7 @@
       <text class="field-label">SSL 协议</text>
       <input class="field-input {{errors.sslProtocols ? 'error' : ''}}"
         placeholder="TLSv1.2 TLSv1.3"
+        placeholder-class="field-placeholder"
         value="{{form.sslProtocols}}"
         data-field="sslProtocols"
         bindinput="onInputChange" />
@@ -133,6 +140,7 @@
       <text class="field-label">SSL Ciphers（留空=使用预设）</text>
       <input class="field-input {{errors.sslCiphers ? 'error' : ''}}"
         placeholder="留空自动"
+        placeholder-class="field-placeholder"
         value="{{form.sslCiphers}}"
         data-field="sslCiphers"
         bindinput="onInputChange" />
@@ -158,6 +166,7 @@
       <text class="field-label">Client Max Body Size</text>
       <input class="field-input {{errors.clientMaxBodySize ? 'error' : ''}}"
         placeholder="10m"
+        placeholder-class="field-placeholder"
         value="{{form.clientMaxBodySize}}"
         data-field="clientMaxBodySize"
         bindinput="onInputChange" />
@@ -207,6 +216,7 @@
       <text class="field-label">Access Log 路径</text>
       <input class="field-input {{errors.accessLogPath ? 'error' : ''}}"
         placeholder="留空=不输出"
+        placeholder-class="field-placeholder"
         value="{{form.accessLogPath}}"
         data-field="accessLogPath"
         bindinput="onInputChange" />
@@ -216,6 +226,7 @@
       <text class="field-label">Error Log 路径</text>
       <input class="field-input {{errors.errorLogPath ? 'error' : ''}}"
         placeholder="留空=不输出"
+        placeholder-class="field-placeholder"
         value="{{form.errorLogPath}}"
         data-field="errorLogPath"
         bindinput="onInputChange" />
@@ -244,9 +255,9 @@
     <text class="preview-title">nginx server block</text>
     <text class="preview-badge">复制即用</text>
   </view>
-  <view class="preview-body">
+  <scroll-view class="preview-body" scroll-x scroll-y>
     <text class="preview-code">{{generatedConfig}}</text>
-  </view>
+  </scroll-view>
 </view>
 
 <!-- ── Tips ── -->

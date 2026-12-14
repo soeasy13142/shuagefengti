@@ -12,7 +12,6 @@
   font-family: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 32rpx;
   font-weight: 400;
-  letter-spacing: -3rpx;
   color: var(--ink);
   margin-bottom: 8rpx;
 }
@@ -98,34 +97,51 @@
   gap: 16rpx;
 }
 
-.btn-primary {
+button.btn-primary {
   flex: 1;
+  width: auto;
+  min-height: 0;
+  margin: 0;
   background: var(--accent);
   color: var(--on-accent);
   border-radius: 12rpx;
   padding: 20rpx;
   font-size: 28rpx;
-  border: none;
+  line-height: 1.4;
+  border: 2rpx solid transparent;
   text-align: center;
+  box-sizing: border-box;
+  white-space: nowrap;
 }
 
-.btn-primary:active {
+button.btn-primary:active {
   background: var(--accent-press);
 }
 
-.btn-secondary {
+button.btn-secondary {
   flex: 0 0 auto;
+  width: auto;
+  min-height: 0;
+  margin: 0;
   background: var(--surface-2);
   color: var(--ink);
   border-radius: 12rpx;
   padding: 20rpx 32rpx;
   font-size: 28rpx;
+  line-height: 1.4;
   border: 2rpx solid var(--hairline);
   text-align: center;
+  box-sizing: border-box;
+  white-space: nowrap;
 }
 
-.btn-secondary:active {
+button.btn-secondary:active {
   background: var(--surface-2);
+}
+
+button.btn-primary::after,
+button.btn-secondary::after {
+  border: none;
 }
 
 .btn-hover {
@@ -141,13 +157,19 @@
 }
 
 .raw-block {
+  width: 100%;
   background: var(--surface-2);
   border-radius: 12rpx;
   padding: 16rpx;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 22rpx;
   line-height: 1.8;
-  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+.raw-lines {
+  display: inline-block;
+  min-width: 100%;
 }
 
 .raw-line {
@@ -206,7 +228,6 @@
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 28rpx;
   color: var(--ink);
-  letter-spacing: -2rpx;
   margin-bottom: 16rpx;
 }
 
@@ -241,12 +262,17 @@
   font-size: 26rpx;
   color: var(--ink);
   font-weight: 600;
+  word-break: break-all;
+  overflow-wrap: break-word;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .field-info {
   font-size: 22rpx;
   color: var(--ink-mute);
   flex: 1;
+  min-width: 0;
 }
 
 .mono {
@@ -282,6 +308,10 @@
   font-weight: 600;
   color: var(--ink);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
+  word-break: break-all;
+  overflow-wrap: break-word;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .header-value {
@@ -289,6 +319,9 @@
   color: var(--ink-mute);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   word-break: break-all;
+  overflow-wrap: break-word;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .header-badge {
@@ -352,12 +385,18 @@
 
 .status-tabs {
   display: flex;
+  flex-direction: row;
+  align-items: center;
   gap: 12rpx;
+  width: 100%;
+  height: 68rpx;
   margin-bottom: 16rpx;
-  overflow-x: auto;
+  white-space: nowrap;
 }
 
 .status-tab {
+  display: inline-flex;
+  align-items: center;
   padding: 10rpx 24rpx;
   border-radius: 999rpx;
   background: var(--surface-2);
@@ -365,6 +404,7 @@
   font-size: 24rpx;
   font-weight: 600;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .status-tab-active {
@@ -396,7 +436,6 @@
   font-weight: 700;
   color: var(--ink);
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
-  letter-spacing: -2rpx;
 }
 
 .status-phrase {

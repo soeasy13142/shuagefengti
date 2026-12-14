@@ -141,9 +141,11 @@ Page({
     }
 
     const id = result.id;
-    const mfSummary = result.fragments
-      .map(function(f) { return f.mf ? '1' : '0'; })
-      .join(' → ');
+    const mfSummary = result.fragments.length > 5
+      ? '1 → 1 → … → 1 → 0（共 ' + result.fragments.length + ' 片）'
+      : result.fragments
+        .map(function(f) { return f.mf ? '1' : '0'; })
+        .join(' → ');
 
     this.setData({
       fragments: result.fragments,

@@ -12,7 +12,6 @@
   font-family: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 32rpx;
   font-weight: 400;
-  letter-spacing: -3rpx;
   color: var(--ink);
   margin-bottom: 16rpx;
 }
@@ -38,13 +37,17 @@
 
 .scenario-tabs {
   display: flex;
+  flex-direction: row;
+  align-items: center;
   gap: 12rpx;
-  overflow-x: auto;
+  width: 100%;
+  height: 72rpx;
   white-space: nowrap;
 }
 
 .scenario-tab {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   padding: 14rpx 24rpx;
   border-radius: 999rpx;
   background: var(--surface-2);
@@ -52,6 +55,7 @@
   font-size: 24rpx;
   font-weight: 600;
   flex-shrink: 0;
+  white-space: nowrap;
   transition: all 0.25s ease;
 }
 
@@ -66,13 +70,28 @@
   margin-top: 16rpx;
 }
 
-.btn-primary {
+button.btn-primary,
+button.btn-secondary {
   flex: 1;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  line-height: 1.4;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+button.btn-primary::after,
+button.btn-secondary::after {
+  border: none;
+}
+
+button.btn-primary {
   background: var(--accent);
   color: var(--on-accent);
-  border: none;
+  border: 2rpx solid transparent;
   border-radius: 999rpx;
-  padding: 20rpx 0;
+  padding: 18rpx 0;
   font-size: 28rpx;
   font-weight: 600;
   text-align: center;
@@ -83,8 +102,7 @@
   opacity: 0.8;
 }
 
-.btn-secondary {
-  flex: 1;
+button.btn-secondary {
   background: var(--surface-2);
   color: var(--ink-mute);
   border: 2rpx solid var(--hairline);
@@ -322,8 +340,8 @@
 
 .table-container {
   display: table;
-  width: 100%;
-  min-width: 600rpx;
+  width: 780rpx;
+  min-width: 100%;
   border-collapse: collapse;
 }
 
@@ -346,13 +364,15 @@
   color: var(--ink);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   vertical-align: middle;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 
-.col-protocol { width: 60rpx; }
-.col-internal { width: 160rpx; }
-.col-port { width: 100rpx; }
-.col-remote { width: 160rpx; }
-.col-status { width: 80rpx; }
+.col-protocol { width: 80rpx; }
+.col-internal { width: 180rpx; }
+.col-port { width: 110rpx; }
+.col-remote { width: 190rpx; }
+.col-status { width: 110rpx; }
 
 .status-active {
   color: var(--correct);
@@ -452,7 +472,7 @@
 
 .summary-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16rpx;
 }
 
@@ -469,7 +489,6 @@
   font-weight: 700;
   color: var(--ink);
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
-  letter-spacing: -2rpx;
 }
 
 .summary-label {

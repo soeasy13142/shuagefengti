@@ -10,7 +10,6 @@
   display: block;
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 32rpx;
-  letter-spacing: -3rpx;
   color: var(--ink);
   margin-bottom: 16rpx;
 }
@@ -31,11 +30,19 @@
 
 .domain-input {
   flex: 1;
+  min-width: 0;
+  height: 76rpx;
+  line-height: 76rpx;
   background-color: var(--surface-2);
   border-radius: 12rpx;
-  padding: 16rpx 24rpx;
+  padding: 0 24rpx;
   font-size: 28rpx;
   color: var(--ink);
+  box-sizing: border-box;
+}
+
+.scenario-picker-wrap {
+  flex-shrink: 0;
 }
 
 .scenario-picker {
@@ -47,6 +54,9 @@
   gap: 8rpx;
   font-size: 26rpx;
   color: var(--ink);
+  flex-shrink: 0;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 
 .picker-arrow {
@@ -58,24 +68,41 @@
   gap: 16rpx;
 }
 
-.btn-primary {
+button.btn-primary {
   flex: 1;
+  width: auto;
+  min-height: 0;
+  margin: 0;
   background-color: var(--accent);
   color: var(--on-accent);
   border-radius: 12rpx;
   padding: 20rpx;
   font-size: 28rpx;
+  line-height: 1.4;
   border: none;
+  box-sizing: border-box;
+  white-space: nowrap;
 }
 
-.btn-secondary {
+button.btn-secondary {
   flex: 1;
+  width: auto;
+  min-height: 0;
+  margin: 0;
   background-color: var(--surface-2);
   color: var(--ink);
   border-radius: 12rpx;
   padding: 20rpx;
   font-size: 28rpx;
+  line-height: 1.4;
   border: 1rpx solid var(--hairline);
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+button.btn-primary::after,
+button.btn-secondary::after {
+  border: none;
 }
 
 .btn-hover {
@@ -98,6 +125,7 @@
 
 .lane {
   background-color: var(--surface-2);
+  border: 2rpx solid transparent;
   border-radius: 16rpx;
   padding: 20rpx 24rpx;
   margin-bottom: 8rpx;
@@ -136,11 +164,19 @@
   gap: 12rpx;
 }
 
+.control-band button.btn-secondary {
+  flex: 1 1 auto;
+  padding: 16rpx 10rpx;
+  font-size: 24rpx;
+}
+
 .step-counter {
-  flex: 1;
+  flex: 0 0 auto;
+  min-width: 72rpx;
   text-align: center;
   font-size: 26rpx;
   color: var(--ink-mute);
+  white-space: nowrap;
 }
 
 .detail-band {
@@ -216,7 +252,9 @@
   width: 56rpx;
   height: 56rpx;
   background: var(--surface);
+  border: 2rpx solid var(--hairline);
   border-radius: 50%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -12,7 +12,6 @@
   font-family: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 32rpx;
   font-weight: 400;
-  letter-spacing: -3rpx;
   color: var(--ink);
   margin-bottom: 20rpx;
 }
@@ -22,7 +21,6 @@
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 28rpx;
   font-weight: 400;
-  letter-spacing: -2rpx;
   color: var(--ink);
   margin-bottom: 16rpx;
 }
@@ -62,7 +60,8 @@
   font-size: 22rpx;
   color: var(--ink-mute);
   flex-shrink: 0;
-  width: 110rpx;
+  width: 140rpx;
+  white-space: nowrap;
   text-align: right;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
@@ -109,40 +108,55 @@
   flex-wrap: wrap;
 }
 
-.btn-primary {
+button.btn-primary,
+button.btn-secondary {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  line-height: 1.4;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+button.btn-primary::after,
+button.btn-secondary::after {
+  border: none;
+}
+
+button.btn-primary {
   flex: 1;
   min-width: 150rpx;
   background: var(--accent);
   color: var(--on-accent);
   border-radius: 12rpx;
-  padding: 20rpx;
+  padding: 20rpx 16rpx;
   font-size: 28rpx;
   border: none;
   text-align: center;
 }
 
-.btn-primary:active {
+button.btn-primary:active {
   background: var(--accent-press);
 }
 
-.btn-primary[disabled] {
+.action-band button.btn-primary[disabled] {
   background: var(--surface-2);
   color: var(--ink-mute);
   opacity: 0.55;
 }
 
-.btn-secondary {
+button.btn-secondary {
+  flex: 0 0 auto;
   background: var(--surface-2);
   color: var(--ink);
   border-radius: 12rpx;
-  padding: 20rpx;
+  padding: 20rpx 28rpx;
   font-size: 28rpx;
   border: none;
-  min-width: 120rpx;
   text-align: center;
 }
 
-.btn-secondary:active {
+button.btn-secondary:active {
   background: var(--surface-2);
 }
 
@@ -200,6 +214,7 @@
 
 .fragment-card {
   background: var(--surface-2);
+  border: 2rpx solid transparent;
   border-radius: 16rpx;
   padding: 20rpx;
   transition: all 0.3s ease;
@@ -234,7 +249,7 @@
 
 .fragment-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8rpx 16rpx;
 }
 
@@ -323,7 +338,7 @@
 
 .summary-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12rpx;
 }
 
@@ -347,6 +362,7 @@
   color: var(--ink);
   margin-bottom: 4rpx;
   font-weight: 600;
+  word-break: break-word;
 }
 
 .summary-note {

@@ -26,12 +26,28 @@ describe('TCP_STATES', () => {
     });
   });
 
-  test('ESTABLISHED 状态为绿色', () => {
-    expect(TCP_STATES.ESTABLISHED.color).toBe('#34d399');
+  test('ESTABLISHED 状态为深绿（WCAG AA 对比度）', () => {
+    expect(TCP_STATES.ESTABLISHED.color).toBe('#047857');
   });
 
-  test('TIME_WAIT 状态为红色', () => {
-    expect(TCP_STATES.TIME_WAIT.color).toBe('#ef4444');
+  test('TIME_WAIT 状态为深红（WCAG AA 对比度）', () => {
+    expect(TCP_STATES.TIME_WAIT.color).toBe('#dc2626');
+  });
+
+  test('所有状态徽章色与白色文字对比度均达到 WCAG AA (>= 4.5:1)', () => {
+    const contrastWithWhite = (hex) => {
+      const n = parseInt(hex.slice(1), 16);
+      const channels = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      const lum = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+      return 1.05 / (lum + 0.05);
+    };
+
+    Object.entries(TCP_STATES).forEach(([, state]) => {
+      expect(contrastWithWhite(state.color)).toBeGreaterThanOrEqual(4.5);
+    });
   });
 });
 

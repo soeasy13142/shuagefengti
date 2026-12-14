@@ -8,15 +8,17 @@
 /* ======================== 模式选择 ======================== */
 .mode-tabs {
   display: flex;
-  gap: 12rpx;
+  gap: 10rpx;
   margin-bottom: 24rpx;
+  padding-right: 68rpx;
+  box-sizing: border-box;
   overflow-x: auto;
   white-space: nowrap;
 }
 
 .mode-tab {
   display: inline-block;
-  padding: 14rpx 28rpx;
+  padding: 14rpx 18rpx;
   border-radius: 999rpx;
   background: var(--surface);
   color: var(--ink-mute);
@@ -246,6 +248,8 @@
   padding: 6rpx 16rpx;
   background: var(--surface-2);
   border-radius: 999rpx;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .detail-title {
@@ -387,8 +391,10 @@
 /* ======================== 控制栏 ======================== */
 .control-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16rpx;
+  justify-content: center;
+  gap: 12rpx 16rpx;
   background: var(--surface);
   border-radius: 24rpx;
   padding: 20rpx 24rpx;
@@ -404,6 +410,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 16rpx;
+  box-sizing: border-box;
   transition: background 0.2s ease;
 }
 
@@ -440,11 +447,12 @@
 }
 
 .speed-area {
-  flex: 1;
+  flex: 1 0 100%;
   display: flex;
   align-items: center;
   gap: 12rpx;
-  margin-left: 8rpx;
+  margin-left: 0;
+  margin-top: 8rpx;
 }
 
 .speed-label {
@@ -527,7 +535,9 @@
   width: 56rpx;
   height: 56rpx;
   background: var(--surface);
+  border: 2rpx solid var(--hairline);
   border-radius: 50%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;

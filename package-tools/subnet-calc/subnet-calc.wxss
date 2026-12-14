@@ -165,19 +165,22 @@
   display: flex;
   flex-wrap: wrap;
   flex: 1;
+  min-width: 0;
+  max-width: 574rpx;
 }
 
 .bit-cell {
-  width: 36rpx;
-  height: 36rpx;
+  width: 30rpx;
+  height: 32rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', 'Noto Sans Mono', monospace;
-  font-size: 20rpx;
+  font-size: 18rpx;
   font-weight: 600;
   margin: 2rpx;
   border-radius: 6rpx;
+  box-sizing: border-box;
 }
 
 .bit-network {
@@ -191,7 +194,7 @@
 }
 
 .bit-gap {
-  margin-right: 12rpx;
+  margin-right: 10rpx;
 }
 
 .binary-legend {
@@ -428,24 +431,27 @@
   display: flex;
   flex-wrap: wrap;
   flex: 1;
+  min-width: 0;
+  max-width: 574rpx;
 }
 
 .and-bit {
-  width: 36rpx;
-  height: 36rpx;
+  width: 30rpx;
+  height: 32rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', 'Noto Sans Mono', monospace;
-  font-size: 20rpx;
+  font-size: 18rpx;
   font-weight: 600;
   margin: 2rpx;
   border-radius: 6rpx;
+  box-sizing: border-box;
   transition: all 0.2s ease;
 }
 
 .and-bit-gap {
-  margin-right: 12rpx;
+  margin-right: 10rpx;
 }
 
 .and-bit-dim {
@@ -514,11 +520,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16rpx;
+  flex-wrap: wrap;
+  gap: 12rpx;
 }
 
 .and-ctrl-btn {
-  padding: 12rpx 24rpx;
+  padding: 12rpx 16rpx;
   background: var(--surface-2);
   border: 2rpx solid var(--hairline);
   border-radius: 999rpx;
@@ -527,6 +534,8 @@
   color: var(--ink);
   min-width: 72rpx;
   text-align: center;
+  box-sizing: border-box;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
@@ -537,8 +546,8 @@
 .and-play-btn {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
-  padding: 12rpx 32rpx;
+  color: var(--on-accent);
+  padding: 12rpx 24rpx;
 }
 
 .and-play-btn:active {
@@ -553,7 +562,9 @@
   width: 56rpx;
   height: 56rpx;
   background: var(--surface);
+  border: 2rpx solid var(--hairline);
   border-radius: 50%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
