@@ -14,16 +14,16 @@
  */
 
 /** 节点宽度 (rpx) */
-const NODE_WIDTH = 132;
+const NODE_WIDTH = 172;
 
 /** 节点高度 (rpx) */
-const NODE_HEIGHT = 112;
+const NODE_HEIGHT = 144;
 
 /** 兄弟节点水平间距 (rpx) */
-const H_GAP = 60;
+const H_GAP = 28;
 
-/** 父子节点垂直间距 (rpx) */
-const V_GAP = 80;
+/** 父子节点垂直间距 (rpx，层级步长 = NODE_HEIGHT + V_GAP = 196) */
+const V_GAP = 52;
 
 /**
  * @typedef {Object} LayoutResult
@@ -58,7 +58,7 @@ function layoutTree(root, options) {
   return {
     nodePositions: finalPositions,
     edges: edges,
-    width: Math.ceil(totalWidth + nodeWidth / 2),
+    width: Math.ceil(totalWidth),
     height: Math.ceil(totalHeight)
   };
 }
@@ -223,37 +223,35 @@ function _resolveOverlaps(node, depth, positions, nodeWidth, nodeHeight, hGap) {
  */
 function _calculateBounds(positions, nodeWidth, nodeHeight) {
   const keys = Object.keys(positions);
+  if (keys.length === 0) {
+    return { positions: {}, width: 0, height: 0 };
+  }
 
-  // Calculate total width and height
-  let totalWidth = 0;
+  // Calculate exact horizontal bounds and total height
+  let leftmostX = Infinity;
+  let rightmostX = -Infinity;
   let totalHeight = 0;
   for (let p = 0; p < keys.length; p++) {
     const pos = positions[keys[p]];
+    const leftEdge = pos.x - nodeWidth / 2;
     const rightEdge = pos.x + nodeWidth / 2;
     const bottomEdge = pos.y + nodeHeight;
-    if (rightEdge > totalWidth) { totalWidth = rightEdge; }
+    if (leftEdge < leftmostX) { leftmostX = leftEdge; }
+    if (rightEdge > rightmostX) { rightmostX = rightEdge; }
     if (bottomEdge > totalHeight) { totalHeight = bottomEdge; }
   }
 
-  // Get leftmost edge for offset
-  let leftmostX = Infinity;
-  for (let q = 0; q < keys.length; q++) {
-    const leftEdge = positions[keys[q]].x - nodeWidth / 2;
-    if (leftEdge < leftmostX) { leftmostX = leftEdge; }
-  }
-
-  // Offset all positions to be non-negative (immutable: create new position objects)
+  // Always normalize horizontal coordinates so leftmost node edge sits at x = 0 (immutable)
   let finalPositions = positions;
-  if (leftmostX < 0) {
+  if (leftmostX !== 0) {
     finalPositions = {};
     for (let r = 0; r < keys.length; r++) {
       const key = keys[r];
       finalPositions[key] = { ...positions[key], x: positions[key].x - leftmostX };
     }
-    totalWidth -= leftmostX;
   }
 
-  return { positions: finalPositions, width: totalWidth, height: totalHeight };
+  return { positions: finalPositions, width: rightmostX - leftmostX, height: totalHeight };
 }
 
 /**

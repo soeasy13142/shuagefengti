@@ -56,7 +56,7 @@
       <!-- 状态图 -->
       <text class="section-label">NFA 状态图</text>
       <scroll-view class="diagram-scroll" scroll-x>
-        <view class="diagram-canvas" style="width: {{nfaCanvasW}}rpx;">
+        <view class="diagram-canvas" style="width: {{nfaCanvasW}}rpx; height: {{nfaCanvasH}}rpx;">
           <view wx:for="{{nfaArrows}}" wx:key="key" class="arrow-group">
             <view class="arrow-line {{item.isEpsilon ? 'eps-arrow' : ''}} {{item.isHighlight ? 'arrow-highlight' : ''}}"
                   style="left: {{item.x}}rpx; top: {{item.y}}rpx; width: {{item.len}}rpx; transform: rotate({{item.deg}}deg);">
@@ -171,7 +171,7 @@
       <!-- DFA 状态图 -->
       <text class="section-label">DFA 状态图</text>
       <scroll-view class="diagram-scroll" scroll-x>
-        <view class="diagram-canvas" style="width: {{dfaCanvasW}}rpx;">
+        <view class="diagram-canvas" style="width: {{dfaCanvasW}}rpx; height: {{dfaCanvasH}}rpx;">
           <view wx:for="{{dfaArrows}}" wx:key="key" class="arrow-group">
             <view class="arrow-line {{item.isEpsilon ? 'eps-arrow' : ''}} {{item.isHighlight ? 'arrow-highlight' : ''}}"
                   style="left: {{item.x}}rpx; top: {{item.y}}rpx; width: {{item.len}}rpx; transform: rotate({{item.deg}}deg);">

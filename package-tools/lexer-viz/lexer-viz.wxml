@@ -15,7 +15,7 @@
     </view>
 
     <view class="input-row">
-      <textarea class="code-input" placeholder="在此输入类 C 语言代码&#10;例如：int main() { return 0; }" value="{{rawInput}}" bindinput="onCodeInput" maxlength="5000" auto-height />
+      <textarea class="code-input" placeholder="在此输入类 C 语言代码&#10;例如：int main() { return 0; }" value="{{rawInput}}" bindinput="onCodeInput" maxlength="5000" />
     </view>
 
     <view class="action-row">
@@ -39,11 +39,11 @@
   <!-- 源码视图 -->
   <view wx:if="{{hasResult && sourceLines.length > 0}}" class="source-band">
     <text class="section-label">源码视图</text>
-    <view class="source-block">
+    <scroll-view scroll-x class="source-block">
       <view class="source-line" wx:for="{{sourceLines}}" wx:key="idx">
         <text wx:for="{{item.segments}}" wx:for-item="seg" wx:for-index="sidx" wx:key="sidx" class="{{seg.className}}">{{seg.text}}</text>
       </view>
-    </view>
+    </scroll-view>
 
     <!-- 状态信息栏 -->
     <view class="status-bar">

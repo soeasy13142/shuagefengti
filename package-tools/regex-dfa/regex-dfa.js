@@ -29,6 +29,7 @@ Page({
     nfaDiagramStates: [],
     nfaArrows: [],
     nfaCanvasW: 640,
+    nfaCanvasH: 360,
 
     dfa: null,
     dfaStatesList: [],
@@ -38,6 +39,7 @@ Page({
     dfaDiagramStates: [],
     dfaArrows: [],
     dfaCanvasW: 640,
+    dfaCanvasH: 360,
 
     subsetSteps: [],
 
@@ -118,6 +120,7 @@ Page({
       nfaDiagramStates: [],
       nfaArrows: [],
       nfaCanvasW: 640,
+      nfaCanvasH: 360,
       dfa: null,
       dfaStatesList: [],
       dfaAlphabet: [],
@@ -126,6 +129,7 @@ Page({
       dfaDiagramStates: [],
       dfaArrows: [],
       dfaCanvasW: 640,
+      dfaCanvasH: 360,
       subsetSteps: [],
       simResult: null,
       simError: ''
@@ -303,6 +307,7 @@ Page({
         nfaDiagramStates: initNfaStates,
         nfaArrows: initNfaArrows,
         nfaCanvasW: nfaLayoutRes.width,
+        nfaCanvasH: nfaLayoutRes.height,
         dfa: { start: dfa.start, alphabet: dfa.alphabet },
         dfaStatesList: dfaStatesList,
         dfaAlphabet: dfa.alphabet,
@@ -311,6 +316,7 @@ Page({
         dfaDiagramStates: initDfaStates,
         dfaArrows: initDfaArrows,
         dfaCanvasW: dfaLayoutRes.width,
+        dfaCanvasH: dfaLayoutRes.height,
         subsetSteps: initSubsetSteps,
         activeStep: 1,
         simResult: null,
@@ -557,21 +563,29 @@ Page({
 
   _layoutToPositions: function(layers, _stateCount) {
     const DIAGRAM_W = Math.max(640, (layers.length + 1) * 140);
-    const DIAGRAM_H = 320;
+    let maxLayerSize = 1;
+    for (let i = 0; i < layers.length; i++) {
+      if (layers[i].length > maxLayerSize) {
+        maxLayerSize = layers[i].length;
+      }
+    }
+    const canvasH = Math.max(360, maxLayerSize * 130 + 60);
+    const yStep = Math.max(120, Math.floor((canvasH - 80) / maxLayerSize));
     const positions = {};
     const numLayers = layers.length;
 
     for (let li = 0; li < numLayers; li++) {
       const layer = layers[li];
       const x = DIAGRAM_W * (li + 1) / (numLayers + 1);
-      const yStep = DIAGRAM_H / (layer.length + 1);
+      const totalSpan = (layer.length - 1) * yStep;
+      const startY = Math.max(80, Math.round((canvasH - totalSpan) / 2));
       for (let si = 0; si < layer.length; si++) {
-        const y = yStep * (si + 1);
+        const y = startY + si * yStep;
         positions[layer[si]] = { x: Math.round(x), y: Math.round(y) };
       }
     }
 
-    return { positions: positions, width: DIAGRAM_W };
+    return { positions: positions, width: DIAGRAM_W, height: canvasH };
   },
 
   _statesWithPositions: function(stateList, positions, transitions) {
@@ -598,15 +612,37 @@ Page({
   },
 
   _buildArrows: function(transitions, positions) {
-    const STATE_R = 33;
-    const arrows = [];
+    const STATE_R = 35;
+    const HEAD_LEN = 12;
+    const BIDIR_OFFSET = 12;
+    const LABEL_OFFSET = 18;
 
+    // 1. Group same-direction transitions (from -> to) into a single arrow
+    const groupMap = {};
+    const groupOrder = [];
     for (let ti = 0; ti < transitions.length; ti++) {
       const t = transitions[ti];
-      if (t.from === t.to) continue; // skip self-loops for diagram simplicity
+      if (t.from === t.to) continue; // skip self-loops (rendered as badge on state)
 
-      const src = positions[t.from];
-      const dst = positions[t.to];
+      const dirKey = t.from + '->' + t.to;
+      if (!groupMap[dirKey]) {
+        groupMap[dirKey] = {
+          from: t.from,
+          to: t.to,
+          inputs: []
+        };
+        groupOrder.push(dirKey);
+      }
+      if (groupMap[dirKey].inputs.indexOf(t.input) === -1) {
+        groupMap[dirKey].inputs.push(t.input);
+      }
+    }
+
+    const arrows = [];
+    for (let gi = 0; gi < groupOrder.length; gi++) {
+      const g = groupMap[groupOrder[gi]];
+      const src = positions[g.from];
+      const dst = positions[g.to];
       if (!src || !dst) continue;
 
       const dx = dst.x - src.x;
@@ -615,34 +651,61 @@ Page({
       if (dist < 1) continue;
 
       const angle = Math.atan2(dy, dx);
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const nx = -sin;
+      const ny = cos;
 
-      // Adjust for multiple arrows between same pair
-      const startX = src.x + STATE_R * Math.cos(angle);
-      const startY = src.y + STATE_R * Math.sin(angle);
-      const endX = dst.x - STATE_R * Math.cos(angle);
-      const endY = dst.y - STATE_R * Math.sin(angle);
+      // 2. Offset bidirectional pairs perpendicular to edge for clean separation
+      const isBidir = Boolean(groupMap[g.to + '->' + g.from]);
+      const shiftX = isBidir ? nx * BIDIR_OFFSET : 0;
+      const shiftY = isBidir ? ny * BIDIR_OFFSET : 0;
 
-      const lineLen = Math.sqrt((endX - startX) * (endX - startX) + (endY - startY) * (endY - startY));
-      if (lineLen < 5) continue;
+      const startX = src.x + STATE_R * cos + shiftX;
+      const startY = src.y + STATE_R * sin + shiftY;
+      const endX = dst.x - (STATE_R + HEAD_LEN) * cos + shiftX;
+      const endY = dst.y - (STATE_R + HEAD_LEN) * sin + shiftY;
+
+      const segDx = endX - startX;
+      const segDy = endY - startY;
+      const dot = segDx * cos + segDy * sin;
+      const lineLen = dot > 0 ? Math.sqrt(segDx * segDx + segDy * segDy) : 0;
+      if (lineLen < 2) continue;
 
       const midX = (startX + endX) / 2;
       const midY = (startY + endY) / 2;
 
+      let labelX;
+      let labelY;
+      if (isBidir) {
+        labelX = midX + nx * LABEL_OFFSET;
+        labelY = midY + ny * LABEL_OFFSET;
+      } else if (Math.abs(cos) >= Math.abs(sin)) {
+        labelX = midX;
+        labelY = midY - LABEL_OFFSET;
+      } else {
+        labelX = midX + nx * LABEL_OFFSET;
+        labelY = midY + ny * LABEL_OFFSET;
+      }
+
+      const inputLabel = g.inputs.join(', ');
+      const isEpsilon = g.inputs.every(function(ch) { return ch === 'ε'; });
+
       arrows.push({
-        key: t.from + '->' + t.to + '-' + t.input,
-        from: t.from,
-        to: t.to,
-        input: t.input,
-        isEpsilon: t.input === 'ε',
+        key: g.from + '->' + g.to + '-' + inputLabel,
+        from: g.from,
+        to: g.to,
+        input: inputLabel,
+        isEpsilon: isEpsilon,
         isHighlight: false,
         x: Math.round(startX),
-        y: Math.round(startY),
+        y: Math.round(startY - 1.5),
         len: Math.round(lineLen),
         deg: angle * 180 / Math.PI,
         headX: Math.round(endX),
-        headY: Math.round(endY),
-        labelX: Math.round(midX),
-        labelY: Math.round(midY - 20)
+        headY: Math.round(endY - 6),
+        labelX: Math.round(labelX),
+        labelY: Math.round(labelY)
       });
     }
 

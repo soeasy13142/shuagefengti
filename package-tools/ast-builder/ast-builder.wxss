@@ -102,28 +102,48 @@
   flex-wrap: wrap;
 }
 
-.btn-primary {
-  flex: 1;
-  min-width: 120rpx;
-  height: 64rpx;
-  line-height: 64rpx;
+button.btn-primary,
+button.btn-secondary {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+  letter-spacing: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+button.btn-primary::after,
+button.btn-secondary::after {
+  border: none;
+}
+
+button.btn-primary {
+  flex: 1.5;
+  min-width: 180rpx;
+  height: 68rpx;
+  line-height: 1;
   background: var(--accent);
   color: var(--on-accent);
   font-size: 26rpx;
   border-radius: 12rpx;
   text-align: center;
   padding: 0 16rpx;
+  border: none;
 }
 
 .btn-hover {
   background: var(--accent-press);
 }
 
-.btn-secondary {
+button.btn-secondary {
   flex: 1;
-  min-width: 100rpx;
-  height: 64rpx;
-  line-height: 64rpx;
+  min-width: 108rpx;
+  height: 68rpx;
+  line-height: 1;
   background: var(--surface-2);
   color: var(--ink);
   font-size: 24rpx;
@@ -219,6 +239,8 @@
   font-size: 24rpx;
   color: var(--ink);
   flex: 1;
+  min-width: 0;
+  word-break: break-all;
 }
 
 .step-pending .step-desc {
@@ -243,10 +265,20 @@
   color: var(--ink);
   font-size: 22rpx;
   line-height: 1.5;
+  word-break: break-all;
+}
+
+.tree-canvas-pad {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 100%;
+  padding: 32rpx;
+  box-sizing: border-box;
 }
 
 .tree-wrap {
   position: relative;
+  flex-shrink: 0;
 }
 
 .ast-edge {
@@ -271,9 +303,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6rpx;
+  padding: 8rpx;
   box-sizing: border-box;
-  border: 2rpx solid #8a8580;
+  border: 2rpx solid var(--hairline);
   overflow: hidden;
 }
 
@@ -286,27 +318,43 @@
   font-weight: 600;
   color: #faf9f5;
   letter-spacing: 1rpx;
+  line-height: 1.2;
 }
 
 .node-lexeme {
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-weight: 700;
   color: #faf9f5;
   font-family: 'Courier New', 'Noto Sans Mono', monospace;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .node-val {
   font-size: 18rpx;
   color: #faf9f5;
-  opacity: 0.9;
+  opacity: 0.95;
   margin-top: 2rpx;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .node-typeattr {
   font-size: 16rpx;
   color: #faf9f5;
-  opacity: 0.7;
-  margin-top: 1rpx;
+  opacity: 0.95;
+  margin-top: 2rpx;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ======================== SDT 规则 ======================== */
@@ -363,6 +411,7 @@
   text-align: center;
   padding: 16rpx 0;
   font-family: 'Courier New', 'Noto Sans Mono', monospace;
+  word-break: break-all;
 }
 
 .result-error {

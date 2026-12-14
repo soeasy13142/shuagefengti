@@ -75,8 +75,7 @@
 
 .code-input {
   width: 100%;
-  min-height: 160rpx;
-  max-height: 400rpx;
+  height: 240rpx;
   background: var(--surface-2);
   border-radius: 12rpx;
   padding: 20rpx 24rpx;
@@ -93,14 +92,32 @@
   flex-wrap: wrap;
 }
 
-.btn-primary {
+button.btn-primary,
+button.btn-step,
+button.btn-secondary {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+button.btn-primary::after,
+button.btn-step::after,
+button.btn-secondary::after,
+button.modal-close::after {
+  border: none;
+}
+
+button.btn-primary {
   flex: 1;
   min-width: 120rpx;
   background: var(--accent);
   color: var(--on-accent);
   border-radius: 12rpx;
-  padding: 20rpx;
-  font-size: 28rpx;
+  padding: 18rpx 20rpx;
+  font-size: 26rpx;
   border: none;
   text-align: center;
 }
@@ -109,33 +126,35 @@
   opacity: 0.7;
 }
 
-.btn-step {
+button.btn-step {
   flex: 0 0 auto;
   background: #5a7d9a;
   color: var(--on-accent);
   border-radius: 12rpx;
-  padding: 20rpx 28rpx;
+  padding: 18rpx 24rpx;
   font-size: 26rpx;
   border: none;
   text-align: center;
 }
 
-.btn-step[disabled] {
+button.btn-step[disabled] {
   opacity: 0.4;
+  background: #5a7d9a;
+  color: var(--on-accent);
 }
 
-.btn-secondary {
+button.btn-secondary {
   flex: 0 0 auto;
   background: var(--surface-2);
   color: var(--ink);
   border-radius: 12rpx;
-  padding: 20rpx 28rpx;
+  padding: 18rpx 24rpx;
   font-size: 26rpx;
   border: 2rpx solid var(--hairline);
   text-align: center;
 }
 
-.btn-secondary:active {
+button.btn-secondary:active {
   background: var(--surface-2);
 }
 
@@ -177,19 +196,21 @@
 }
 
 .source-block {
+  width: 100%;
+  box-sizing: border-box;
   background: var(--surface-2);
   border-radius: 12rpx;
   padding: 20rpx;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 24rpx;
   line-height: 1.8;
-  overflow-x: auto;
   min-height: 80rpx;
   white-space: pre;
 }
 
 .source-line {
   display: block;
+  min-height: 1.8em;
   white-space: pre;
 }
 
@@ -204,11 +225,11 @@
 }
 
 .hl-literal {
-  color: #6b8c3e;
+  color: #506e2a;
 }
 
 .hl-operator {
-  color: #996644;
+  color: #7d4e2d;
 }
 
 .hl-separator {
@@ -263,12 +284,15 @@
 }
 
 .token-scroll {
+  width: 100%;
+  box-sizing: border-box;
   white-space: nowrap;
   padding-bottom: 12rpx;
 }
 
 .token-flow {
-  display: flex;
+  display: inline-flex;
+  width: max-content;
   gap: 12rpx;
   align-items: stretch;
 }
@@ -299,11 +323,11 @@
 }
 
 .token-card.hl-literal {
-  border-left-color: #6b8c3e;
+  border-left-color: #506e2a;
 }
 
 .token-card.hl-operator {
-  border-left-color: #996644;
+  border-left-color: #7d4e2d;
 }
 
 .token-card.hl-separator {
@@ -347,6 +371,8 @@
 
 .symbol-header {
   display: flex;
+  align-items: baseline;
+  gap: 12rpx;
   background: var(--surface);
   padding: 16rpx 20rpx;
   font-size: 22rpx;
@@ -356,6 +382,8 @@
 
 .symbol-row {
   display: flex;
+  align-items: baseline;
+  gap: 12rpx;
   padding: 16rpx 20rpx;
   font-size: 24rpx;
   border-bottom: 2rpx solid var(--hairline);
@@ -367,6 +395,8 @@
 
 .symbol-col-name {
   flex: 2;
+  min-width: 0;
+  word-break: break-all;
   font-weight: 600;
   color: var(--ink);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
@@ -374,14 +404,23 @@
 
 .symbol-col-occur {
   flex: 3;
+  min-width: 0;
+  word-break: break-all;
   color: var(--ink-mute);
   font-size: 22rpx;
 }
 
 .symbol-col-count {
-  flex: 1;
+  flex: 0 0 84rpx;
   text-align: right;
   color: var(--accent);
+  font-weight: 600;
+}
+
+.symbol-header .symbol-col-name,
+.symbol-header .symbol-col-occur,
+.symbol-header .symbol-col-count {
+  color: var(--ink-mute);
   font-weight: 600;
 }
 
@@ -436,6 +475,7 @@
   max-width: 90%;
   max-height: 80vh;
   overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .modal-title {
@@ -469,6 +509,9 @@
 
 .modal-value {
   flex: 1;
+  min-width: 0;
+  word-break: break-all;
+  overflow-wrap: anywhere;
   font-size: 26rpx;
   color: var(--ink);
   font-weight: 600;
@@ -478,6 +521,27 @@
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
-.modal-close {
-  margin-top: 8rpx;
+button.modal-close {
+  width: 100%;
+  min-height: 0;
+  margin: 8rpx 0 0;
+  box-sizing: border-box;
+}
+
+@media (prefers-color-scheme: dark) {
+  .hl-literal {
+    color: #9ed15f;
+  }
+
+  .hl-operator {
+    color: #e3a876;
+  }
+
+  .token-card.hl-literal {
+    border-left-color: #9ed15f;
+  }
+
+  .token-card.hl-operator {
+    border-left-color: #e3a876;
+  }
 }

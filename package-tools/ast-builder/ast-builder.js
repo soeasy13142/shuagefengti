@@ -2,7 +2,7 @@ const { parseExpression, _resetIdCounter } = require('../../utils/ast-parser');
 const {
   evaluateAST, annotateTypes, getSdtRules, applySdtStep
 } = require('../../utils/ast-eval');
-const { layoutTree, NODE_WIDTH, NODE_HEIGHT } = require('../../utils/ast-draw');
+const { layoutTree, NODE_WIDTH, NODE_HEIGHT, H_GAP, V_GAP } = require('../../utils/ast-draw');
 
 const PRESETS = [
   { label: '简单加法', expr: '3 + 4' },
@@ -14,27 +14,40 @@ const PRESETS = [
 
 const PRESET_LABELS = PRESETS.map(function(p) { return p.label; });
 
-/** Node type to color mapping */
+/** Node type to color mapping (WCAG AA >= 4.5:1 against #faf9f5) */
 const NODE_COLORS = {
-  NUM: '#6b8c3e',
-  ID: '#996644',
-  PAREN: '#5a7d9a',
-  NEG: '#8c6294',
-  ADD: '#cc785c',
-  SUB: '#cc785c',
-  MUL: '#cc785c',
-  DIV: '#cc785c'
+  NUM: '#4f6d2c',
+  ID: '#7d4e2d',
+  PAREN: '#2e6b7e',
+  NEG: '#744c7c',
+  ADD: '#a9583e',
+  SUB: '#a9583e',
+  MUL: '#a9583e',
+  DIV: '#a9583e'
 };
 
 function getNodeColor(type) {
-  return NODE_COLORS[type] || '#8a8580';
+  return NODE_COLORS[type] || '#5e5a56';
+}
+
+function formatNodeVal(val) {
+  if (val === undefined) { return undefined; }
+  if (typeof val === 'string') {
+    if (val.indexOf('division by zero') !== -1) {
+      return 'ERR (÷0)';
+    }
+    if (val.indexOf('Error') === 0) {
+      return 'ERR';
+    }
+  }
+  return '= ' + val;
 }
 
 const LAYOUT_OPTS = {
   nodeWidth: NODE_WIDTH,
   nodeHeight: NODE_HEIGHT,
-  hGap: 60,
-  vGap: 80
+  hGap: H_GAP,
+  vGap: V_GAP
 };
 
 Page({
@@ -341,6 +354,7 @@ Page({
     function flatten(n, depth) {
       if (!n) { return; }
       const pos = positions[n.id] || { x: 0, y: 0, w: NODE_WIDTH, h: NODE_HEIGHT };
+      const rawVal = n.attributes ? n.attributes.val : undefined;
       flat.push({
         id: n.id,
         type: n.type,
@@ -350,7 +364,8 @@ Page({
         y: pos.y,
         w: pos.w,
         h: pos.h,
-        val: n.attributes ? n.attributes.val : undefined,
+        val: rawVal,
+        valDisplay: formatNodeVal(rawVal),
         typeAttr: n.attributes ? n.attributes.type : undefined,
         isLeaf: n.children.length === 0,
         color: getNodeColor(n.type)

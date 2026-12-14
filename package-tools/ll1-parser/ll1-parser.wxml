@@ -55,11 +55,13 @@
     </inline-collapse>
 
   <!-- Tab Bar -->
-  <view wx:if="{{parsed}}" class="tab-bar">
-    <view wx:for="{{tabs}}" wx:for-index="tabIdx" wx:key="*this" class="tab-item {{activeTab === tabIdx ? 'tab-active' : ''}}" bindtap="onTabTap" data-index="{{tabIdx}}">
-      <text>{{item}}</text>
+  <scroll-view wx:if="{{parsed}}" scroll-x class="tab-bar">
+    <view class="tab-bar-inner">
+      <view wx:for="{{tabs}}" wx:for-index="tabIdx" wx:key="*this" class="tab-item {{activeTab === tabIdx ? 'tab-active' : ''}}" bindtap="onTabTap" data-index="{{tabIdx}}">
+        <text>{{item}}</text>
+      </view>
     </view>
-  </view>
+  </scroll-view>
 
   <!-- Tab 1: Grammar Overview -->
   <view wx:if="{{parsed && activeTab === 0}}" class="tab-content">
@@ -106,12 +108,12 @@
     <view class="table-card">
       <view class="ff-table">
         <view class="ff-row ff-header">
-          <text class="ff-cell ff-cell-header">非终结符</text>
+          <text class="ff-cell ff-cell-header ff-col-nt">非终结符</text>
           <text class="ff-cell ff-cell-header">FIRST</text>
           <text class="ff-cell ff-cell-header">FOLLOW</text>
         </view>
         <view wx:for="{{firstFollowData}}" wx:key="nonTerminal" class="ff-row">
-          <text class="ff-cell ff-cell-nt">{{item.nonTerminal}}</text>
+          <text class="ff-cell ff-cell-nt ff-col-nt">{{item.nonTerminal}}</text>
           <text class="ff-cell ff-cell-value">{{item.firstStr}}</text>
           <text class="ff-cell ff-cell-value">{{item.followStr}}</text>
         </view>
@@ -126,25 +128,25 @@
       <text class="info-hint">行 = 非终结符，列 = 终结符（含 $）。err = 该格子无产生式（语法错误），红色 = LL(1) 冲突</text>
     </view>
 
-    <view class="table-scroll">
+    <scroll-view class="table-scroll" scroll-x>
       <view class="parse-table">
         <!-- Header row -->
         <view class="pt-row">
-          <text class="pt-cell pt-cell-header pt-row-header"></text>
+          <view class="pt-cell pt-cell-header pt-row-header"><text></text></view>
           <view wx:for="{{tableColumns}}" wx:for-item="col" wx:key="*this" class="pt-cell pt-cell-header">
             <text>{{col}}</text>
           </view>
         </view>
         <!-- Data rows -->
         <view wx:for="{{tableRows}}" wx:for-item="row" wx:key="nonTerminal" class="pt-row">
-          <text class="pt-cell pt-cell-header pt-row-header">{{row.nonTerminal}}</text>
+          <view class="pt-cell pt-cell-header pt-row-header"><text>{{row.nonTerminal}}</text></view>
           <view wx:for="{{row.cells}}" wx:for-item="cell" wx:key="terminal" class="pt-cell {{cell.cellClass}}">
             <text wx:if="{{cell.prodStr}}">{{cell.prodStr}}</text>
             <text wx:else class="cell-err-text">err</text>
           </view>
         </view>
       </view>
-    </view>
+    </scroll-view>
   </view>
 
   <!-- Tab 4: Parse Animation -->
@@ -166,12 +168,14 @@
       <!-- Stack view -->
       <view class="state-card">
         <text class="state-card-title">栈（栈顶 → 栈底）</text>
-        <view class="stack-render">
-          <view wx:if="{{currentStep.stack.length === 0}}" class="stack-empty">（空）</view>
-          <view wx:for="{{currentStep.stack}}" wx:for-item="sym" wx:for-index="symIdx" wx:key="symIdx" class="stack-item {{sym === '$' ? 'stack-end' : ''}}">
-            <text>{{sym}}</text>
+        <scroll-view scroll-y class="stack-render">
+          <view class="stack-inner">
+            <view wx:if="{{currentStep.stack.length === 0}}" class="stack-empty">（空）</view>
+            <view wx:for="{{currentStep.stack}}" wx:for-item="sym" wx:for-index="symIdx" wx:key="symIdx" class="stack-item {{sym === '$' ? 'stack-end' : ''}}">
+              <text>{{sym}}</text>
+            </view>
           </view>
-        </view>
+        </scroll-view>
       </view>
 
       <!-- Input buffer -->
@@ -187,12 +191,14 @@
       <!-- Output -->
       <view class="state-card">
         <text class="state-card-title">产生式序列</text>
-        <view class="output-render">
-          <view wx:if="{{currentStep.output.length === 0}}" class="output-empty">（尚无产生式）</view>
-          <view wx:for="{{currentStep.output}}" wx:for-item="prod" wx:for-index="prodIdx" wx:key="prodIdx" class="output-item">
-            <text>{{prod}}</text>
+        <scroll-view scroll-y class="output-render">
+          <view class="output-inner">
+            <view wx:if="{{currentStep.output.length === 0}}" class="output-empty">（尚无产生式）</view>
+            <view wx:for="{{currentStep.output}}" wx:for-item="prod" wx:for-index="prodIdx" wx:key="prodIdx" class="output-item">
+              <text>{{prod}}</text>
+            </view>
           </view>
-        </view>
+        </scroll-view>
       </view>
 
       <!-- Action -->
@@ -223,12 +229,14 @@
       <text wx:elif="{{treeNodes.length === 0}}" class="info-hint">树结构中包含 ε 产生式，仅展开非空子节点</text>
     </view>
 
-    <view wx:if="{{treeBuilt && treeNodes.length > 0}}" class="tree-container">
-      <view wx:for="{{treeNodes}}" wx:for-item="node" wx:key="index" class="tree-node">
-        <text class="tree-prefix">{{node.prefix}}</text>
-        <text class="{{node.isNonTerminal ? 'tree-nt' : 'tree-t'}}">{{node.symbol}}</text>
+    <scroll-view wx:if="{{treeBuilt && treeNodes.length > 0}}" scroll-x class="tree-container">
+      <view class="tree-inner">
+        <view wx:for="{{treeNodes}}" wx:for-item="node" wx:key="index" class="tree-node">
+          <text class="tree-prefix">{{node.prefix}}</text>
+          <text class="{{node.isNonTerminal ? 'tree-nt' : 'tree-t'}}">{{node.symbol}}</text>
+        </view>
       </view>
-    </view>
+    </scroll-view>
   </view>
 
   <!-- Empty state when no grammar parsed -->

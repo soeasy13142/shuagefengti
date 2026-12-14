@@ -102,9 +102,11 @@
 
 .parse-input {
   width: 100%;
+  height: 76rpx;
+  line-height: 76rpx;
   background: var(--surface-2);
   border-radius: 12rpx;
-  padding: 18rpx 20rpx;
+  padding: 0 20rpx;
   font-size: 24rpx;
   color: var(--ink);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
@@ -117,34 +119,52 @@
   flex-wrap: wrap;
 }
 
-.btn-primary {
+button.btn-primary,
+button.btn-secondary,
+button.btn-step {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+  letter-spacing: 0;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+button.btn-primary::after,
+button.btn-secondary::after,
+button.btn-step::after {
+  border: none;
+}
+
+button.btn-primary {
   flex: 1;
-  min-width: 200rpx;
+  min-width: 220rpx;
   background: var(--accent);
   color: var(--on-accent);
   border-radius: 12rpx;
-  padding: 20rpx;
+  padding: 18rpx 20rpx;
   font-size: 26rpx;
   border: none;
   text-align: center;
 }
 
-.btn-primary:active {
+button.btn-primary:active {
   background: var(--accent-press);
 }
 
-.btn-secondary {
+button.btn-secondary {
   flex: 0 1 auto;
   background: var(--surface-2);
   color: var(--ink);
   border-radius: 12rpx;
-  padding: 20rpx 28rpx;
+  padding: 18rpx 24rpx;
   font-size: 26rpx;
   border: 2rpx solid var(--hairline);
   text-align: center;
 }
 
-.btn-secondary:active {
+button.btn-secondary:active {
   background: var(--surface-2);
 }
 
@@ -154,18 +174,30 @@
 
 /* ======================== Tab Bar ======================== */
 .tab-bar {
-  display: flex;
+  width: 100%;
   background: var(--surface);
   border-radius: 24rpx;
   padding: 8rpx;
   margin-bottom: 20rpx;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.tab-bar-inner {
+  display: inline-flex;
+  min-width: 100%;
   gap: 8rpx;
+  box-sizing: border-box;
 }
 
 .tab-item {
-  flex: 1;
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 14rpx 8rpx;
+  white-space: nowrap;
+  padding: 14rpx 18rpx;
   font-size: 24rpx;
   color: var(--ink-mute);
   border-radius: 16rpx;
@@ -319,8 +351,16 @@
 .ff-cell {
   flex: 1;
   padding: 12rpx 14rpx;
-  min-width: 120rpx;
+  min-width: 0;
+  box-sizing: border-box;
   word-break: break-all;
+}
+
+.ff-col-nt {
+  flex: 0 0 140rpx;
+  width: 140rpx;
+  min-width: 140rpx;
+  box-sizing: border-box;
 }
 
 .ff-cell-header {
@@ -332,8 +372,6 @@
   font-weight: 600;
   color: var(--accent);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
-  min-width: 80rpx;
-  flex: 0 0 auto;
 }
 
 .ff-cell-value {
@@ -343,14 +381,16 @@
 
 /* ======================== Parse Table ======================== */
 .table-scroll {
-  overflow-x: auto;
+  width: 100%;
+  box-sizing: border-box;
   background: var(--surface);
   border-radius: 24rpx;
   padding: 12rpx;
 }
 
 .parse-table {
-  min-width: 500rpx;
+  display: inline-block;
+  min-width: 100%;
   font-size: 20rpx;
 }
 
@@ -364,9 +404,10 @@
 }
 
 .pt-cell {
-  flex: 1;
-  min-width: 100rpx;
+  flex: 1 0 128rpx;
+  min-width: 128rpx;
   padding: 10rpx 8rpx;
+  box-sizing: border-box;
   text-align: center;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   word-break: break-all;
@@ -382,8 +423,10 @@
 }
 
 .pt-row-header {
-  min-width: 60rpx;
-  flex: 0 0 auto;
+  flex: 0 0 110rpx;
+  width: 110rpx;
+  min-width: 110rpx;
+  box-sizing: border-box;
   color: var(--accent);
 }
 
@@ -417,23 +460,25 @@
   flex-wrap: wrap;
 }
 
-.btn-step {
+button.btn-step {
   flex: 0 1 auto;
   background: var(--accent);
   color: var(--on-accent);
   border-radius: 12rpx;
-  padding: 14rpx 24rpx;
+  padding: 12rpx 20rpx;
   font-size: 24rpx;
   border: none;
   text-align: center;
 }
 
-.btn-step:active {
+button.btn-step:active {
   background: var(--accent-press);
 }
 
-.btn-step[disabled] {
+button.btn-step[disabled] {
   opacity: 0.4;
+  background: var(--surface-2);
+  color: var(--ink-subtle);
 }
 
 .step-indicator {
@@ -475,11 +520,15 @@
 
 /* Stack: column-reverse puts top of stack (last item) on top, $ at bottom */
 .stack-render {
+  width: 100%;
+  height: 240rpx;
+  box-sizing: border-box;
+}
+
+.stack-inner {
   display: flex;
   flex-direction: column-reverse;
   gap: 6rpx;
-  max-height: 300rpx;
-  overflow-y: auto;
 }
 
 .stack-item {
@@ -529,11 +578,15 @@
 
 /* Output */
 .output-render {
+  width: 100%;
+  height: 240rpx;
+  box-sizing: border-box;
+}
+
+.output-inner {
   display: flex;
   flex-direction: column;
   gap: 4rpx;
-  max-height: 300rpx;
-  overflow-y: auto;
 }
 
 .output-item {
@@ -614,13 +667,19 @@
 
 /* ======================== Parse Tree Tab ======================== */
 .tree-container {
+  width: 100%;
+  box-sizing: border-box;
   background: var(--surface);
   border-radius: 24rpx;
   padding: 24rpx;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 24rpx;
   line-height: 1.8;
-  overflow-x: auto;
+}
+
+.tree-inner {
+  display: inline-block;
+  min-width: 100%;
 }
 
 .tree-node {

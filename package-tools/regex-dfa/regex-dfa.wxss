@@ -84,7 +84,9 @@
 .regex-input {
   background: var(--surface-2);
   border-radius: 12rpx;
-  padding: 14rpx 20rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 20rpx;
   font-size: 28rpx;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   color: var(--ink);
@@ -98,7 +100,25 @@
   margin-top: 16rpx;
 }
 
-.btn-primary {
+button.btn-primary,
+button.btn-secondary,
+button.btn-sm,
+button.step-btn {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+  font-weight: 500;
+}
+
+button.btn-primary::after,
+button.btn-secondary::after,
+button.btn-sm::after,
+button.step-btn::after {
+  border: none;
+}
+
+button.btn-primary {
   flex: 1;
   background: var(--accent);
   color: var(--on-accent);
@@ -114,7 +134,7 @@
   opacity: 0.85;
 }
 
-.btn-secondary {
+button.btn-secondary {
   flex: 1;
   background: transparent;
   color: var(--ink-mute);
@@ -126,9 +146,11 @@
   line-height: 1.4;
 }
 
-.btn-sm {
+button.btn-sm {
   flex: none;
-  padding: 12rpx 24rpx;
+  height: 68rpx;
+  line-height: 68rpx;
+  padding: 0 24rpx;
   font-size: 24rpx;
   min-width: 120rpx;
 }
@@ -191,6 +213,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .state-accept {
@@ -316,6 +339,7 @@
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   color: var(--ink);
   line-height: 1.8;
+  word-break: break-all;
 }
 
 /* ── DFA 状态汇总 ── */
@@ -331,6 +355,9 @@
 }
 
 .dfa-state-nfas {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
   font-size: 22rpx;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   color: var(--ink-mute);
@@ -414,9 +441,13 @@
 
 .sim-input {
   flex: 1;
+  min-width: 0;
+  height: 68rpx;
+  line-height: 68rpx;
   background: var(--surface-2);
   border-radius: 12rpx;
-  padding: 12rpx 20rpx;
+  padding: 0 20rpx;
+  box-sizing: border-box;
   font-size: 26rpx;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   color: var(--ink);
@@ -442,6 +473,9 @@
 }
 
 .sim-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6rpx 12rpx;
   font-family: 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   font-size: 22rpx;
   color: var(--ink);
@@ -475,6 +509,7 @@
   background: var(--surface-2);
   border-radius: 12rpx;
   border: 1rpx solid var(--hairline);
+  box-sizing: border-box;
 }
 
 .diagram-state {
@@ -539,7 +574,7 @@
 .arrow-line {
   position: absolute;
   height: 3rpx;
-  background: #8a8580;
+  background: var(--ink-subtle);
   transform-origin: 0 50%;
   z-index: 1;
   top: 0;
@@ -547,7 +582,7 @@
 }
 
 .arrow-line.arrow-highlight {
-  background: #cc785c;
+  background: var(--accent);
   height: 4rpx;
 }
 
@@ -556,7 +591,7 @@
   position: absolute;
   width: 0;
   height: 0;
-  border-left: 12rpx solid #8a8580;
+  border-left: 12rpx solid var(--ink-subtle);
   border-top: 6rpx solid transparent;
   border-bottom: 6rpx solid transparent;
   transform-origin: 0 50%;
@@ -566,22 +601,22 @@
 }
 
 .arrow-head.arrow-highlight {
-  border-left-color: #cc785c;
+  border-left-color: var(--accent);
 }
 
 /* ε 虚线 */
 .eps-arrow.arrow-line {
-  border-top: 3rpx dashed #8a8580;
+  border-top: 3rpx dashed var(--ink-subtle);
   background: transparent !important;
   height: 0 !important;
 }
 
 .eps-arrow.arrow-line.arrow-highlight {
-  border-top-color: #cc785c;
+  border-top-color: var(--accent);
 }
 
 .eps-arrow.arrow-head {
-  border-left: 12rpx dashed #8a8580;
+  border-left: 12rpx solid var(--ink-subtle);
   background: transparent;
   height: 0;
   border-top: 6rpx solid transparent;
@@ -589,7 +624,7 @@
 }
 
 .eps-arrow.arrow-head.arrow-highlight {
-  border-left-color: #cc785c;
+  border-left-color: var(--accent);
 }
 
 /* Arrow label */
@@ -624,7 +659,7 @@
   padding-top: 12rpx;
 }
 
-.step-btn {
+button.step-btn {
   background: var(--surface-2);
   border: 2rpx solid var(--hairline);
   border-radius: 12rpx;
@@ -636,7 +671,7 @@
   line-height: 1.4;
 }
 
-.step-btn:active {
+button.step-btn:active {
   opacity: 0.7;
 }
 

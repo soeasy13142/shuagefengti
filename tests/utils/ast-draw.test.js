@@ -92,4 +92,17 @@ describe('layoutTree', function() {
     expect(p4.x - p3.x).toBeGreaterThanOrEqual(NODE_WIDTH);
     expect(result.edges.length).toBeGreaterThan(0);
   });
+
+  test('normalizes left-associative trees without left offset drift', function() {
+    const { parseExpression } = require('../../utils/ast-parser');
+    const ast = parseExpression('1 + 2 + 3 + 4 + 5').ast;
+    const result = layoutTree(ast);
+    const positions = Object.values(result.nodePositions);
+    expect(positions.length).toBeGreaterThan(0);
+    const minLeft = Math.min.apply(null, positions.map(function(p) { return p.x - p.w / 2; }));
+    const maxRight = Math.max.apply(null, positions.map(function(p) { return p.x + p.w / 2; }));
+    expect(minLeft).toBe(0);
+    expect(maxRight).toBeLessThanOrEqual(result.width);
+    expect(result.nodePositions[ast.id].y).toBe(0);
+  });
 });
