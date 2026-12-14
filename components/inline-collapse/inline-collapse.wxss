@@ -21,6 +21,8 @@
 
 .collapse-title {
   display: block;
+  min-width: 0;
+  word-break: break-word;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 26rpx;
   font-weight: 600;
@@ -53,7 +55,7 @@
 }
 
 .collapse-open {
-  max-height: 800rpx;
+  max-height: 3000rpx;
   opacity: 1;
 }
 

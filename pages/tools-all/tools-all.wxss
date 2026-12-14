@@ -16,8 +16,6 @@
   width: 100%;
   white-space: nowrap;
   margin-bottom: 24rpx;
-  padding: 0 32rpx;
-  box-sizing: border-box;
 }
 
 .category-tab {
@@ -30,6 +28,14 @@
   color: var(--ink-mute);
   border-bottom: 4rpx solid transparent;
   transition: color 0.2s, border-bottom-color 0.2s;
+}
+
+.category-tab:first-child {
+  margin-left: 32rpx;
+}
+
+.category-tab:last-child {
+  margin-right: 32rpx;
 }
 
 .category-tab.active {

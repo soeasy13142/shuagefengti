@@ -27,11 +27,12 @@
   z-index: 100;
   background: var(--surface, #ffffff);
   border-radius: 24rpx 24rpx 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
   transition: transform 0.3s ease-out;
 }
 
 .help-container.panel-closed {
-  transform: translateY(calc(100% - 88rpx));
+  transform: translateY(0);
 }
 
 .help-container.panel-open {
@@ -85,6 +86,8 @@
 
 .help-scroll {
   max-height: 68vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .help-content {
@@ -127,6 +130,9 @@
 }
 
 .summary-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
   font-size: 26rpx;
   color: var(--ink, #141413);
   line-height: 1.7;
@@ -190,6 +196,8 @@
 }
 
 .details-text {
+  display: block;
+  word-break: break-word;
   font-size: 24rpx;
   color: var(--ink-mute, #6c6a64);
   line-height: 1.6;

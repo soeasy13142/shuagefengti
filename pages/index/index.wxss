@@ -269,7 +269,16 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: hidden;
   box-sizing: border-box;
+}
+
+.featured-card .topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
 }
 
 .featured-card:active {
@@ -373,13 +382,17 @@
 .fc-meta-row {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 4rpx 12rpx;
   margin-top: 6rpx;
   margin-bottom: 4rpx;
 }
 
 .fc-tags-inline {
   display: block;
+  flex: 1;
+  min-width: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   font-size: 18rpx;
   font-weight: 400;
@@ -389,12 +402,13 @@
 
 .fc-diff-label {
   display: inline-block;
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   font-size: 18rpx;
   font-weight: 400;
   color: #8e8b82;
   line-height: 1.4;
-  margin-left: 12rpx;
 }
 
 /* ═══════════════════════════════════════════

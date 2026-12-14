@@ -25,7 +25,6 @@
   background: var(--surface);
   color: var(--correct);
   font-weight: 700;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
 }
 
 .toggle-link {
@@ -42,18 +41,19 @@
 
 .wrong-item {
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 20rpx;
   padding: 28rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
 }
 
 .mastered { opacity: 0.45; }
 
 .wrong-info {
   flex: 1;
+  min-width: 0;
   margin-right: 20rpx;
 }
 
@@ -63,6 +63,7 @@
   color: var(--ink);
   margin-bottom: 10rpx;
   font-weight: 500;
+  word-break: break-word;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -86,16 +87,25 @@
   color: var(--ink-mute);
 }
 
+.wrong-actions {
+  flex-shrink: 0;
+}
+
 .master-btn {
+  display: inline-block;
+  white-space: nowrap;
   font-size: 24rpx;
   color: var(--correct);
   padding: 10rpx 24rpx;
-  border: 2rpx solid rgba(7, 193, 96, 0.3);
+  border: 2rpx solid var(--correct);
   border-radius: 20rpx;
   font-weight: 500;
 }
 
 .mastered-badge {
+  display: inline-block;
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 22rpx;
   color: var(--ink-mute);
   background: var(--surface-2);
@@ -122,14 +132,13 @@
 
 .redo-btn {
   position: fixed;
-  bottom: 40rpx;
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
   left: 30rpx;
   right: 30rpx;
   background: linear-gradient(135deg, var(--accent), var(--accent-press));
   border-radius: 20rpx;
   padding: 28rpx;
   text-align: center;
-  box-shadow: 0 8rpx 28rpx rgba(7, 193, 96, 0.35);
 }
 
 .redo-text {

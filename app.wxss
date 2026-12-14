@@ -16,7 +16,7 @@ page {
 
 .container {
   padding: 30rpx;
-  padding-bottom: 180rpx;
+  padding-bottom: calc(180rpx + env(safe-area-inset-bottom));
 }
 
 .btn-primary {
@@ -45,6 +45,7 @@ page {
   text-align: center;
 }
 .btn-secondary:active { color: var(--accent-press); border-color: var(--accent-press); }
+.btn-secondary::after { border: none; }
 
 .tag {
   display: inline-block;
@@ -65,5 +66,5 @@ page {
   .tag-green { background: rgba(60, 255, 208, .14); color: var(--correct); }
   .tag-gray  { background: rgba(255, 255, 255, .06); color: var(--ink-subtle); }
   .tag-red   { background: rgba(255, 122, 110, .16); color: var(--wrong); }
-  .tag-blue  { background: rgba(24, 144, 255, .16); color: #1890ff; }
+  .tag-blue  { background: rgba(111, 183, 255, .16); color: var(--cat-accent-3); }
 }

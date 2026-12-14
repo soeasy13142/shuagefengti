@@ -1,5 +1,7 @@
 <block wx:if="{{loading}}">
-  <loading-skeleton type="card" count="3" />
+  <view class="container">
+    <loading-skeleton type="card" count="3" />
+  </view>
 </block>
 
 <block wx:else>

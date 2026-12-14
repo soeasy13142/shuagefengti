@@ -17,7 +17,7 @@
     </view>
 
     <!-- 内容区（滚动） -->
-    <scroll-view class="modal-body" scroll-y>
+    <view class="modal-body">
 
       <!-- 核心价值卡片 -->
       <view class="info-card" wx:if="{{toolData.valueProp}}">
@@ -65,7 +65,7 @@
         </view>
       </view>
 
-    </scroll-view>
+    </view>
 
     <!-- 底部 -->
     <view class="modal-footer">

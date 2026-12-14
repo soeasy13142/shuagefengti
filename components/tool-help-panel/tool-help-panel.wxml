@@ -12,7 +12,7 @@
 
   <!-- 面板内容 -->
   <view class="help-body {{visible ? 'body-visible' : ''}}">
-    <scroll-view scroll-y class="help-scroll">
+    <view class="help-scroll">
       <view class="help-content {{animClass}}">
         <!-- 没有内容时的兜底 -->
         <block wx:if="{{!currentContent}}">
@@ -41,6 +41,6 @@
           </view>
         </block>
       </view>
-    </scroll-view>
+    </view>
   </view>
 </view>

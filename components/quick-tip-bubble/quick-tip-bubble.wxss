@@ -6,12 +6,12 @@
 /* 默认右下角 */
 .tip-bubble-wrap,
 .tip-bubble-wrap.pos-bottom-right {
-  bottom: 120rpx;
+  bottom: calc(120rpx + env(safe-area-inset-bottom));
   right: 24rpx;
 }
 
 .tip-bubble-wrap.pos-bottom-left {
-  bottom: 120rpx;
+  bottom: calc(120rpx + env(safe-area-inset-bottom));
   left: 24rpx;
   right: auto;
 }
@@ -60,6 +60,10 @@
   bottom: 88rpx;
   right: 0;
   width: 340rpx;
+  max-height: 60vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
   background: var(--surface, #ffffff);
   border: 2rpx solid var(--hairline, #e8e6e1);
   border-radius: 20rpx;
@@ -135,6 +139,9 @@
 }
 
 .tip-card-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   font-size: 24rpx;
   color: var(--ink, #141413);

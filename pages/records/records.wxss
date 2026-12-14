@@ -6,25 +6,31 @@
 
 .record-item {
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 20rpx;
   padding: 32rpx;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
 }
 
 .record-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16rpx;
   margin-bottom: 16rpx;
 }
 
 .record-name {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
   font-size: 30rpx;
   font-weight: 600;
   color: var(--ink);
 }
 
 .mode-tag {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 20rpx;
   font-weight: 600;
   padding: 6rpx 18rpx;
@@ -73,5 +79,5 @@
 /* ── 深色模式：标签底色与 token 色相匹配 ── */
 @media (prefers-color-scheme: dark) {
   .tag-green { background: rgba(60, 255, 208, .14); color: var(--correct); }
-  .tag-blue  { background: rgba(24, 144, 255, .16); color: #1890ff; }
+  .tag-blue  { background: var(--cat-soft-3); color: var(--cat-accent-3); }
 }

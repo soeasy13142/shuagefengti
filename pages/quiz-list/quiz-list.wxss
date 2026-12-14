@@ -27,18 +27,24 @@
   gap: 20rpx;
 }
 
+.container {
+  padding-bottom: calc(220rpx + env(safe-area-inset-bottom));
+}
+
 .paper-item {
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 20rpx;
   padding: 32rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
 }
 
 .paper-info {
   flex: 1;
+  min-width: 0;
+  margin-right: 16rpx;
 }
 
 .paper-name {
@@ -47,6 +53,7 @@
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 10rpx;
+  word-break: break-word;
 }
 
 .paper-meta {
@@ -60,6 +67,8 @@
 }
 
 .paper-delete {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 12rpx 20rpx;
 }
 
@@ -113,15 +122,15 @@
 .fab {
   position: fixed;
   right: 40rpx;
-  bottom: 100rpx;
+  bottom: calc(60rpx + env(safe-area-inset-bottom));
   width: 112rpx;
   height: 112rpx;
   background: linear-gradient(135deg, var(--accent), var(--accent-press));
+  border: 2rpx solid var(--hairline);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8rpx 28rpx rgba(7, 193, 96, 0.45);
 }
 
 .fab-text {
