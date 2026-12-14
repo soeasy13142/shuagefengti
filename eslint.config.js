@@ -52,6 +52,7 @@ module.exports = [
     ignores: [
       'node_modules/**',
       'coverage/**',
+      '.agent/**',
       '.claude/**',
       '.superpowers/**',
       '.superworks/**',

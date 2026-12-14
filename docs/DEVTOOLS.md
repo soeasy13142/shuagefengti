@@ -4,7 +4,7 @@
 
 ## 方式 A：`wechatide-skill`（推荐，适合完整联调与截图验收）
 
-位于 `.claude/skills/wechatide-skill/`，提供模拟器截图、console/network 日志、自动化交互、编译验证与环境检测。
+位于 `.agent/skills/wechatide-skill/`（`.claude/skills/wechatide-skill` 通过软链接指向前者），提供模拟器截图、console/network 日志、自动化交互、编译验证与环境检测。
 
 ## 方式 B：`wechat-devtools` MCP（`scripts/devtools-mcp.mjs`）
 
