@@ -7,11 +7,30 @@ const {
   MAX_PROCESSES
 } = require('../../utils/process');
 
+function hexToRelativeLuminance(hex) {
+  const channels = [1, 3, 5].map((offset) => {
+    const s = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatioAgainstWhite(hex) {
+  const lum = hexToRelativeLuminance(hex);
+  return (1.0 + 0.05) / (lum + 0.05);
+}
+
 describe('PALETTE', () => {
   test('contains exactly 10 colors', () => {
     expect(PALETTE).toHaveLength(10);
     for (const c of PALETTE) {
       expect(c).toMatch(/^#[0-9a-fA-F]{6}$/);
+    }
+  });
+
+  test('every swatch achieves WCAG AA (>= 4.5:1) contrast against #ffffff', () => {
+    for (const c of PALETTE) {
+      expect(contrastRatioAgainstWhite(c)).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

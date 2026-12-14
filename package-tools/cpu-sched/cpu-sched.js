@@ -26,7 +26,6 @@ Page({
     ganttRows: [],
     ticks: [],
     ganttTrackWidthPx: 240,
-    ganttCanvasWidthPx: 320,
     metrics: {},
     fcfsComparison: {},
     playing: false,
@@ -246,7 +245,6 @@ Page({
       ticks.push({ t, leftPx: t * GANTT_PX_PER_UNIT });
     }
     const ganttTrackWidthPx = Math.max(220, maxT * GANTT_PX_PER_UNIT + 24);
-    const ganttCanvasWidthPx = ganttTrackWidthPx + 84;
     const ganttRows = this._buildGanttRows(gantt, this.data.processes, 0);
 
     this.setData({
@@ -254,7 +252,6 @@ Page({
       ganttRows,
       ticks,
       ganttTrackWidthPx,
-      ganttCanvasWidthPx,
       metrics: metricsWithDisplay,
       fcfsComparison,
       simTime: 0,

@@ -148,6 +148,8 @@
 .track-container {
   position: relative;
   width: 100%;
+  padding: 0 28rpx;
+  box-sizing: border-box;
 }
 
 .track-scale {
@@ -165,22 +167,31 @@
   font-size: 18rpx;
   color: var(--ink-subtle);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
+  white-space: nowrap;
 }
 
 .track-axis {
   position: relative;
-  height: 96rpx;
+  min-height: 120rpx;
+  margin: 0 -28rpx 8rpx;
+  padding: 0 26rpx;
+  box-sizing: border-box;
   background: var(--surface-2);
   border: 2rpx solid var(--hairline);
   border-radius: 12rpx;
-  margin-bottom: 8rpx;
+}
+
+.track-axis-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .track-dot {
   position: absolute;
-  top: 8rpx;
+  top: 26rpx;
   width: 4rpx;
-  height: 24rpx;
+  height: 14rpx;
   background: var(--ink-mute);
   border-radius: 2rpx;
   transform: translateX(-50%);
@@ -188,40 +199,47 @@
 
 .track-dot-val {
   position: absolute;
-  top: 28rpx;
+  top: 16rpx;
   left: 50%;
   transform: translateX(-50%);
   font-size: 18rpx;
+  line-height: 20rpx;
   color: var(--ink-mute);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   white-space: nowrap;
 }
 
+.track-dot-val-row1 {
+  top: 38rpx;
+}
+
 .track-head {
   position: absolute;
-  top: -8rpx;
+  top: 2rpx;
+  line-height: 24rpx;
   transform: translateX(-50%);
   transition: left 300ms ease;
   z-index: 10;
 }
 
 .track-head-text {
-  font-size: 36rpx;
+  font-size: 24rpx;
+  line-height: 24rpx;
   color: var(--accent);
 }
 
 .path-segment {
   position: absolute;
-  height: 4rpx;
-  top: 38rpx;
+  height: 6rpx;
+  top: 72rpx;
   z-index: 5;
 }
 
 .path-segment-fill {
   width: 100%;
   height: 100%;
-  border-radius: 2rpx;
-  opacity: 0.7;
+  border-radius: 3rpx;
+  opacity: 0.85;
 }
 
 .track-order {
@@ -231,7 +249,12 @@
 
 .order-label {
   position: absolute;
+  top: 0;
   transform: translateX(-50%);
+}
+
+.order-label-row1 {
+  top: 26rpx;
 }
 
 .order-num {
@@ -239,6 +262,7 @@
   color: var(--accent);
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 /* ======================== 空状态 ======================== */
@@ -300,7 +324,7 @@
   padding: 24rpx;
   margin-bottom: 20rpx;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16rpx;
 }
 
@@ -339,7 +363,8 @@
 .path-pill {
   font-size: 20rpx;
   color: var(--ink);
-  background: var(--surface-2);
+  background: var(--surface);
+  border: 2rpx solid var(--hairline);
   padding: 4rpx 10rpx;
   border-radius: 8rpx;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
@@ -355,7 +380,7 @@
 
 .compare-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12rpx;
 }
 
@@ -400,8 +425,9 @@
 }
 
 .ctrl-btn {
-  width: 72rpx;
-  height: 72rpx;
+  width: 84rpx;
+  height: 84rpx;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--surface-2);
   display: flex;
@@ -413,17 +439,18 @@
 
 .ctrl-play {
   background: var(--accent);
-  width: 88rpx;
-  height: 88rpx;
+  width: 96rpx;
+  height: 96rpx;
 }
 
 .ctrl-play:active { background: var(--accent-press); }
 
-.ctrl-play .ctrl-icon { color: var(--on-accent); font-size: 32rpx; }
+.ctrl-play .ctrl-icon { color: var(--on-accent); font-size: 28rpx; }
 
 .ctrl-icon {
-  font-size: 28rpx;
+  font-size: 24rpx;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .ctrl-reset { background: var(--surface-2); }

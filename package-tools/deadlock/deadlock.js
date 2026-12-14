@@ -112,6 +112,7 @@ Page({
     rag: null,
     selectedNode: null,
     edgeType: 'request',
+    canvasHeight: 440,
     nodePositions: {},
     visualEdges: [],
     ragResult: null,
@@ -176,7 +177,6 @@ Page({
     } catch (e) { /* 默认 2 */ }
     this.setData({ rag: this._rag.createRag() });
     this._computeNodePositions();
-    this._updateVisualEdges();
     this._computeNeed();
     this._checkFirstVisit();
   },
@@ -222,7 +222,6 @@ Page({
       deadlockMap: {}
     });
     this._computeNodePositions();
-    this._updateVisualEdges();
   },
 
   onAddResource: function() {
@@ -243,7 +242,6 @@ Page({
       deadlockMap: {}
     });
     this._computeNodePositions();
-    this._updateVisualEdges();
   },
 
   onSetEdgeType: function() {
@@ -300,7 +298,6 @@ Page({
       deadlockMap: {}
     });
     this._computeNodePositions();
-    this._updateVisualEdges();
   },
 
   onClearSelection: function() {
@@ -346,6 +343,7 @@ Page({
       ragError: '',
       deadlockSet: [],
       deadlockMap: {},
+      canvasHeight: 440,
       nodePositions: {},
       visualEdges: []
     });
@@ -372,7 +370,6 @@ Page({
       deadlockMap: {}
     });
     this._computeNodePositions();
-    this._updateVisualEdges();
   },
 
   onNodeTouchStart: function(e) {
@@ -402,8 +399,17 @@ Page({
     const dx = touch.clientX - this._dragStartX;
     const dy = touch.clientY - this._dragStartY;
 
-    const newX = Math.max(10, Math.min(580, Math.round(this._dragOrigX + dx * scale)));
-    const newY = Math.max(10, Math.min(480, Math.round(this._dragOrigY + dy * scale)));
+    const isProcess = this.data.rag && this.data.rag.processes.some(function(p) { return p.id === id; });
+    const nodeW = isProcess ? 80 : 100;
+    const nodeH = isProcess ? 80 : 100;
+    const innerW = 698;
+    const innerH = (this.data.canvasHeight || 440) - 4;
+    const margin = 16;
+    const maxX = Math.max(margin, innerW - nodeW - margin);
+    const maxY = Math.max(margin, innerH - nodeH - margin);
+
+    const newX = Math.max(margin, Math.min(maxX, Math.round(this._dragOrigX + dx * scale)));
+    const newY = Math.max(margin, Math.min(maxY, Math.round(this._dragOrigY + dy * scale)));
 
     const nextPositions = Object.assign({}, this.data.nodePositions, { [id]: { x: newX, y: newY } });
     const visualEdges = this._buildVisualEdges(this.data.rag, nextPositions);
@@ -420,30 +426,41 @@ Page({
   _computeNodePositions: function() {
     const rag = this.data.rag;
     const positions = {};
-    const canvasWidth = 650; // approximate canvas width in rpx
-    const padding = 80;
+    const innerWidth = 698; // 750 - 48 margin - 4 border
+    const sidePad = 80;
+    const step = 124;
 
     // Layout: processes on left, resources on right
     const pCount = rag.processes.length;
     const rCount = rag.resources.length;
-    const pGap = Math.min(120, pCount > 1 ? (400 - padding * 2) / (pCount + 1) : 200);
-    const rGap = Math.min(120, rCount > 1 ? (400 - padding * 2) / (rCount + 1) : 200);
+    const canvasHeight = Math.max(440, Math.max(pCount, rCount, 1) * step + 48);
+    const innerHeight = canvasHeight - 4;
+
+    const pSpan = pCount > 0 ? (pCount - 1) * step + 80 : 0;
+    const rSpan = rCount > 0 ? (rCount - 1) * step + 100 : 0;
+    const pTopPad = Math.max(16, Math.round((innerHeight - pSpan) / 2));
+    const rTopPad = Math.max(16, Math.round((innerHeight - rSpan) / 2));
 
     rag.processes.forEach(function(p, i) {
       positions[p.id] = {
-        x: padding,
-        y: padding + (i + 1) * pGap
+        x: sidePad,
+        y: pTopPad + i * step
       };
     });
 
     rag.resources.forEach(function(r, i) {
       positions[r.id] = {
-        x: canvasWidth - padding - 100,
-        y: padding + (i + 1) * rGap
+        x: innerWidth - sidePad - 100,
+        y: rTopPad + i * step
       };
     });
 
-    this.setData({ nodePositions: positions });
+    const visualEdges = this._buildVisualEdges(rag, positions);
+    this.setData({
+      canvasHeight: canvasHeight,
+      nodePositions: positions,
+      visualEdges: visualEdges
+    });
   },
 
   _buildVisualEdges: function(rag, pos) {

@@ -44,27 +44,29 @@
       </view>
 
       <!-- 磁道轴 -->
-      <view class="track-axis">
-        <!-- 请求标记点 -->
-        <view wx:for="{{requestMarkers}}" wx:key="track" class="track-dot" style="left: {{item.leftPct}}%;">
-          <text class="track-dot-val">{{item.track}}</text>
-        </view>
+      <view class="track-axis" style="height: {{trackAxisHeight}}rpx;">
+        <view class="track-axis-inner">
+          <!-- 请求标记点 -->
+          <view wx:for="{{requestMarkers}}" wx:key="track" class="track-dot" style="left: {{item.leftPct}}%;">
+            <text class="track-dot-val {{item.valRow === 1 ? 'track-dot-val-row1' : ''}}">{{item.track}}</text>
+          </view>
 
-        <!-- 磁头 -->
-        <view class="track-head" style="left: {{headLeftPct}}%;">
-          <text class="track-head-text">▼</text>
-        </view>
+          <!-- 磁头 -->
+          <view class="track-head" style="left: {{headLeftPct}}%;">
+            <text class="track-head-text">▼</text>
+          </view>
 
-        <!-- 已访问路径 -->
-        <view wx:for="{{pathSegments}}" wx:key="index" class="path-segment" style="left: {{item.fromLeft}}%; width: {{item.widthPct}}%; top: {{item.topOffset}}rpx;">
-          <view class="path-segment-fill" style="background: {{item.color}};"></view>
+          <!-- 已访问路径 -->
+          <view wx:for="{{pathSegments}}" wx:key="index" class="path-segment" style="left: {{item.fromLeft}}%; width: {{item.widthPct}}%; top: {{item.topOffset}}rpx;">
+            <view class="path-segment-fill" style="background: {{item.color}};"></view>
+          </view>
         </view>
       </view>
 
       <!-- 访问顺序标签 -->
-      <view class="track-order">
-        <view wx:for="{{visitedLabels}}" wx:key="index" class="order-label" style="left: {{item.leftPct}}%;">
-          <text class="order-num">{{item.order}}</text>
+      <view class="track-order" style="height: {{trackOrderHeight}}rpx;">
+        <view wx:for="{{visitedLabels}}" wx:key="track" class="order-label {{item.row === 1 ? 'order-label-row1' : ''}}" style="left: {{item.leftPct}}%;">
+          <text class="order-num">{{item.orderText}}</text>
         </view>
       </view>
     </view>

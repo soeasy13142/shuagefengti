@@ -23,9 +23,9 @@ Page({
     buffer: [],
     semaphores: { full: 0, empty: 6, mutex: 1 },
     semaphoreBars: {
-      full: { value: 0, max: 6, percent: 0, color: '#81b29a' },
-      empty: { value: 6, max: 6, percent: 100, color: '#8d99ae' },
-      mutex: { value: 1, max: 1, percent: 100, color: '#cc785c' }
+      full: { value: 0, max: 6, percent: 0 },
+      empty: { value: 6, max: 6, percent: 100 },
+      mutex: { value: 1, max: 1, percent: 100 }
     },
     steps: [],
     waiting: { producer: false, consumer: false },
@@ -93,9 +93,9 @@ Page({
         mutex: sems.mutex.value
       },
       semaphoreBars: {
-        full: { value: sems.full.value, max: bufferSize, percent: fullPercent, color: '#81b29a' },
-        empty: { value: sems.empty.value, max: bufferSize, percent: emptyPercent, color: '#8d99ae' },
-        mutex: { value: sems.mutex.value, max: 1, percent: mutexPercent, color: '#cc785c' }
+        full: { value: sems.full.value, max: bufferSize, percent: fullPercent },
+        empty: { value: sems.empty.value, max: bufferSize, percent: emptyPercent },
+        mutex: { value: sems.mutex.value, max: 1, percent: mutexPercent }
       },
       steps: this._sim.steps,
       producerIndex: this._sim.producerIndex,

@@ -122,13 +122,13 @@
   <!-- 步进标签页 → 地址序列 Timeline -->
   <view class="timeline-band" wx:if="{{steps.length > 0}}">
     <text class="band-label">地址序列</text>
-    <view class="timeline-strip">
+    <scroll-view scroll-x enable-flex class="timeline-strip">
       <view wx:for="{{addressLabels}}" wx:key="index"
         class="timeline-dot {{item.isCurrent ? 'dot-current' : ''}} {{item.hit ? 'dot-hit' : 'dot-fault'}}"
         data-index="{{item.index}}" bindtap="onJumpToStep">
         <text class="timeline-label">{{item.label}}</text>
       </view>
-    </view>
+    </scroll-view>
     <view class="timeline-legend">
       <view class="legend-item"><view class="legend-dot dot-hit"></view><text class="legend-text">命中</text></view>
       <view class="legend-item"><view class="legend-dot dot-fault"></view><text class="legend-text">缺页</text></view>

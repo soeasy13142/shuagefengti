@@ -78,29 +78,29 @@
       <view class="semaphore-list">
         <view class="semaphore-item">
           <view class="semaphore-header">
-            <text class="semaphore-name" style="color: {{semaphoreBars.full.color}}">full</text>
+            <text class="semaphore-name semaphore-name-full">full</text>
             <text class="semaphore-value">{{semaphores.full}} / {{bufferSize}}</text>
           </view>
           <view class="semaphore-track">
-            <view class="semaphore-bar" style="width: {{semaphoreBars.full.percent}}%; background: {{semaphoreBars.full.color}}; transition: width 0.3s ease"></view>
+            <view class="semaphore-bar semaphore-bar-full" style="width: {{semaphoreBars.full.percent}}%;"></view>
           </view>
         </view>
         <view class="semaphore-item">
           <view class="semaphore-header">
-            <text class="semaphore-name" style="color: {{semaphoreBars.empty.color}}">empty</text>
+            <text class="semaphore-name semaphore-name-empty">empty</text>
             <text class="semaphore-value">{{semaphores.empty}} / {{bufferSize}}</text>
           </view>
           <view class="semaphore-track">
-            <view class="semaphore-bar" style="width: {{semaphoreBars.empty.percent}}%; background: {{semaphoreBars.empty.color}}; transition: width 0.3s ease"></view>
+            <view class="semaphore-bar semaphore-bar-empty" style="width: {{semaphoreBars.empty.percent}}%;"></view>
           </view>
         </view>
         <view class="semaphore-item">
           <view class="semaphore-header">
-            <text class="semaphore-name" style="color: {{semaphoreBars.mutex.color}}">mutex</text>
+            <text class="semaphore-name semaphore-name-mutex">mutex</text>
             <text class="semaphore-value">{{semaphores.mutex}} / 1</text>
           </view>
           <view class="semaphore-track">
-            <view class="semaphore-bar" style="width: {{semaphoreBars.mutex.percent}}%; background: {{semaphoreBars.mutex.color}}; transition: width 0.3s ease"></view>
+            <view class="semaphore-bar semaphore-bar-mutex" style="width: {{semaphoreBars.mutex.percent}}%;"></view>
           </view>
         </view>
       </view>

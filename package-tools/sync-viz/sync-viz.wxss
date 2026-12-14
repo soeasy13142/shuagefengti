@@ -103,11 +103,12 @@
   border-radius: 24rpx;
   padding: 24rpx;
   flex: 1;
+  min-width: 0;
 }
 
 .buffer-scroll {
-  margin-bottom: 20rpx;
-  overflow: hidden;
+  width: 100%;
+  margin-bottom: 12rpx;
   white-space: nowrap;
 }
 
@@ -118,11 +119,14 @@
 .buffer-grid {
   display: flex;
   gap: 8rpx;
+  min-width: 100%;
 }
 
 .buffer-slot {
-  flex: 1;
-  aspect-ratio: 1;
+  flex: 1 0 72rpx;
+  height: 108rpx;
+  min-width: 72rpx;
+  box-sizing: border-box;
   border-radius: 16rpx;
   display: flex;
   flex-direction: column;
@@ -130,7 +134,6 @@
   justify-content: center;
   position: relative;
   transition: all 0.3s ease;
-  min-height: 100rpx;
 }
 
 .buffer-slot-empty {
@@ -169,29 +172,32 @@
 
 .pointer-item {
   display: flex;
-  align-items: center;
-  gap: 8rpx;
-  margin-bottom: 6rpx;
-  height: 36rpx;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2rpx;
+  margin-bottom: 10rpx;
+  height: auto;
+}
+
+.pointer-item:last-child {
+  margin-bottom: 0;
 }
 
 .pointer-label {
   font-size: 20rpx;
   color: var(--ink-mute);
-  flex-shrink: 0;
-  width: 108rpx;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
 .pointer-track {
-  flex: 1;
+  width: 100%;
   position: relative;
-  height: 36rpx;
+  height: 30rpx;
 }
 
 .pointer-arrow {
   position: absolute;
-  top: 4rpx;
+  top: 0;
   transform: translateX(-50%);
   font-size: 22rpx;
   color: var(--accent);
@@ -229,7 +235,7 @@
 
 .producer-waiting {
   background: var(--cat-soft-2);
-  color: var(--accent);
+  color: var(--cat-accent-2);
 }
 
 .consumer-waiting {
@@ -243,6 +249,7 @@
   border-radius: 24rpx;
   padding: 24rpx;
   flex: 1;
+  min-width: 0;
 }
 
 .semaphore-list {
@@ -270,6 +277,18 @@
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
+.semaphore-name-full {
+  color: var(--cat-accent-1);
+}
+
+.semaphore-name-empty {
+  color: var(--cat-accent-3);
+}
+
+.semaphore-name-mutex {
+  color: var(--cat-accent-2);
+}
+
 .semaphore-value {
   font-size: 22rpx;
   color: var(--ink-mute);
@@ -291,6 +310,18 @@
   transition: width 0.3s ease;
 }
 
+.semaphore-bar-full {
+  background: var(--cat-accent-1);
+}
+
+.semaphore-bar-empty {
+  background: var(--cat-accent-3);
+}
+
+.semaphore-bar-mutex {
+  background: var(--accent);
+}
+
 /* ======================== 等待队列 ======================== */
 .wait-queue {
   margin-top: 16rpx;
@@ -310,7 +341,7 @@
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
   background: var(--surface-2);
-  color: var(--accent-press);
+  color: var(--cat-accent-2);
   border: 2rpx solid var(--accent);
 }
 
@@ -336,8 +367,7 @@
 }
 
 .log-scroll {
-  max-height: 400rpx;
-  overflow-y: auto;
+  height: 360rpx;
 }
 
 .log-empty {

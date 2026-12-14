@@ -27,7 +27,7 @@
       <text class="proc-title">进程列表</text>
       <view class="proc-actions">
         <view class="icon-btn" bindtap="onAddProcess"><text class="icon-btn-text">+</text></view>
-        <view class="icon-btn" bindtap="onRandomGenerate"><text class="icon-btn-text">随机</text></view>
+        <view class="icon-btn icon-btn-pill" bindtap="onRandomGenerate"><text class="icon-btn-text">随机</text></view>
       </view>
     </view>
     <view class="proc-table">
@@ -50,7 +50,7 @@
   <!-- 甘特图 -->
   <view class="gantt-band">
     <scroll-view wx:if="{{gantt.length > 0}}" scroll-x class="gantt-scroll">
-      <view class="gantt-canvas" style="width: {{ganttCanvasWidthPx}}px;">
+      <view class="gantt-canvas" style="width: calc({{ganttTrackWidthPx}}px + 140rpx);">
         <view class="gantt-ticks" style="width: {{ganttTrackWidthPx}}px;">
           <text wx:for="{{ticks}}" wx:key="t" class="gantt-tick-text" style="left: {{item.leftPx}}px;">{{item.t}}</text>
         </view>

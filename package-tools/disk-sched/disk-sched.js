@@ -8,7 +8,7 @@ const ALGO_DISPLAY = {
 };
 const MAX_REQUESTS = 15;
 const CYLINDER_MAX = 199;
-const HEAD_COLORS = ['#cc785c', '#a0b4c8', '#8ab88a', '#d4a574'];
+const HEAD_COLORS = ['#cc785c', '#5a86ad', '#508f6a', '#b87e3c'];
 
 Page({
   behaviors: [require('../../utils/nav-theme').navThemeBehavior],
@@ -31,6 +31,8 @@ Page({
     requestMarkers: [],
     pathSegments: [],
     visitedLabels: [],
+    trackAxisHeight: 120,
+    trackOrderHeight: 28,
 
     // 对比
     comparison: [],
@@ -99,14 +101,26 @@ Page({
   },
 
   _buildRequestMarkers(requests) {
-    const uniqueReqs = [...new Set(requests)];
-    return uniqueReqs.map(track => ({
-      track,
-      leftPct: (track / CYLINDER_MAX) * 100
-    }));
+    const uniqueReqs = [...new Set(requests)].sort((a, b) => a - b);
+    const lastTrack = [-Infinity, -Infinity];
+    return uniqueReqs.map(track => {
+      const d0 = track - lastTrack[0];
+      const d1 = track - lastTrack[1];
+      let valRow = 0;
+      if (d0 <= 12) {
+        valRow = d1 > 12 || d1 >= d0 ? 1 : 0;
+      }
+      lastTrack[valRow] = track;
+      return {
+        track,
+        leftPct: (track / CYLINDER_MAX) * 100,
+        valRow
+      };
+    });
   },
 
-  _buildPathSegments(steps, start) {
+  _buildPathSegments(steps, start, pathStartY) {
+    const baseTop = typeof pathStartY === 'number' ? pathStartY : 72;
     const pathSegments = [];
     let fromPos = start;
     for (let i = 0; i < steps.length; i++) {
@@ -118,7 +132,7 @@ Page({
         fromLeft: Math.min(fromLeft, toLeft),
         widthPct,
         color: HEAD_COLORS[i % HEAD_COLORS.length],
-        topOffset: 44 + (i % 4) * 12
+        topOffset: baseTop + i * 14
       });
       fromPos = seg.to;
     }
@@ -126,10 +140,35 @@ Page({
   },
 
   _buildVisitedLabels(path) {
-    return path.slice(1).map((track, idx) => ({
-      leftPct: (track / CYLINDER_MAX) * 100,
-      order: idx + 1
-    }));
+    const groups = new Map();
+    const visited = path.slice(1);
+    for (let idx = 0; idx < visited.length; idx++) {
+      const track = visited[idx];
+      if (!groups.has(track)) {
+        groups.set(track, []);
+      }
+      groups.get(track).push(idx + 1);
+    }
+    const sorted = Array.from(groups.entries())
+      .map(([track, orders]) => ({
+        track,
+        leftPct: (track / CYLINDER_MAX) * 100,
+        orderText: orders.join(',')
+      }))
+      .sort((a, b) => a.track - b.track);
+
+    const lastTrack = [-Infinity, -Infinity];
+    for (const item of sorted) {
+      const d0 = item.track - lastTrack[0];
+      const d1 = item.track - lastTrack[1];
+      let row = 0;
+      if (d0 <= 12) {
+        row = d1 > 12 || d1 >= d0 ? 1 : 0;
+      }
+      item.row = row;
+      lastTrack[row] = item.track;
+    }
+    return sorted;
   },
 
   _compute(start, direction, algo) {
@@ -147,15 +186,24 @@ Page({
     const steps = result.steps;
     const totalSeek = result.totalSeek;
     const avgSeek = requests.length > 0 ? (totalSeek / requests.length).toFixed(1) : '0.0';
+    const requestMarkers = this._buildRequestMarkers(requests);
+    const hasStaggeredMarkers = requestMarkers.some(m => m.valRow === 1);
+    const pathStartY = hasStaggeredMarkers ? 92 : 72;
+    const pathSegments = this._buildPathSegments(steps, start, pathStartY);
+    const trackAxisHeight = Math.max(120, pathStartY + pathSegments.length * 14 + 16);
+    const visitedLabels = this._buildVisitedLabels(result.path);
+    const trackOrderHeight = visitedLabels.some(v => v.row === 1) ? 54 : 28;
 
     this.setData({
       path: result.path,
       steps,
       totalSeek,
       avgSeek,
-      requestMarkers: this._buildRequestMarkers(requests),
-      pathSegments: this._buildPathSegments(steps, start),
-      visitedLabels: this._buildVisitedLabels(result.path),
+      requestMarkers,
+      pathSegments,
+      visitedLabels,
+      trackAxisHeight,
+      trackOrderHeight,
       errorMessage: '',
       currentStep: null,
       headLeftPct: (start / CYLINDER_MAX) * 100,
@@ -207,6 +255,8 @@ Page({
       requestMarkers: [],
       pathSegments: [],
       visitedLabels: [],
+      trackAxisHeight: 120,
+      trackOrderHeight: 28,
       headLeftPct: (start / CYLINDER_MAX) * 100,
       comparison: [],
       playing: false

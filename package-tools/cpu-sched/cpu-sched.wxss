@@ -115,17 +115,32 @@
 .icon-btn {
   width: 56rpx;
   height: 56rpx;
+  box-sizing: border-box;
   background: var(--surface-2);
+  border: 1rpx solid var(--hairline);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.icon-btn-pill {
+  width: auto;
+  min-width: 56rpx;
+  height: 56rpx;
+  padding: 0 20rpx;
+  border-radius: 999rpx;
+  white-space: nowrap;
+}
+
 .icon-btn:active { background: var(--surface-2); }
 .icon-btn-text {
   font-size: 28rpx;
   color: var(--ink);
+}
+
+.icon-btn-pill .icon-btn-text {
+  font-size: 24rpx;
 }
 
 .proc-table {
@@ -158,16 +173,29 @@
   text-align: center;
 }
 
-.proc-pid   { width: 30%; }
-.proc-arr   { width: 30%; }
-.proc-bur   { width: 30%; }
-.proc-del   { width: 10%; }
+.proc-pid,
+.proc-arr,
+.proc-bur {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.proc-del {
+  flex: 0 0 48rpx;
+  width: 48rpx;
+}
 
 .proc-cell-input {
-  background: var(--surface-2);
+  flex: 1;
+  min-width: 0;
+  height: 60rpx;
+  line-height: 60rpx;
+  box-sizing: border-box;
+  background: var(--surface);
   border: 2rpx solid var(--hairline);
   border-radius: 8rpx;
-  padding: 8rpx 12rpx;
+  padding: 0 12rpx;
   font-size: 24rpx;
   color: var(--ink);
   text-align: center;
@@ -175,14 +203,16 @@
 }
 
 .proc-del-btn {
-  flex: 0 0 10%;
+  flex: 0 0 48rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 48rpx;
   height: 48rpx;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: var(--surface-2);
+  background: var(--surface);
+  border: 1rpx solid var(--hairline);
   color: var(--wrong);
   font-size: 28rpx;
 }
@@ -244,9 +274,16 @@
   padding: 8rpx 12rpx;
   border-radius: 8rpx;
   text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .gantt-pid-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 22rpx;
   font-weight: 600;
   color: var(--on-accent);
@@ -265,14 +302,23 @@
   position: absolute;
   top: 4rpx;
   height: 40rpx;
+  padding: 0 4rpx;
+  box-sizing: border-box;
   border-radius: 8rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition: left 0.3s ease, width 0.3s ease, opacity 0.3s ease;
 }
 
 .gantt-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
   font-size: 22rpx;
   font-weight: 600;
   color: var(--on-accent);
@@ -294,7 +340,7 @@
 /* ======================== 指标卡片 ======================== */
 .metric-band {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16rpx;
   margin-bottom: 20rpx;
 }
@@ -316,6 +362,7 @@
 .metric-value-row {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 8rpx;
 }
 
@@ -330,6 +377,7 @@
 .metric-unit {
   font-size: 22rpx;
   color: var(--ink-mute);
+  white-space: nowrap;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
@@ -337,7 +385,7 @@
 .ctrl-band {
   display: flex;
   align-items: center;
-  gap: 16rpx;
+  gap: 14rpx;
   background: var(--surface);
   border-radius: 24rpx;
   padding: 20rpx 24rpx;
@@ -345,8 +393,9 @@
 }
 
 .ctrl-btn {
-  width: 72rpx;
-  height: 72rpx;
+  width: 80rpx;
+  height: 80rpx;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--surface-2);
   display: flex;
@@ -358,17 +407,18 @@
 
 .ctrl-play {
   background: var(--accent);
-  width: 88rpx;
-  height: 88rpx;
+  width: 92rpx;
+  height: 92rpx;
 }
 
 .ctrl-play:active { background: var(--accent-press); }
 
-.ctrl-play .ctrl-icon { color: var(--on-accent); font-size: 32rpx; }
+.ctrl-play .ctrl-icon { color: var(--on-accent); font-size: 26rpx; }
 
 .ctrl-icon {
-  font-size: 28rpx;
+  font-size: 24rpx;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .ctrl-reset {
@@ -377,10 +427,11 @@
 
 .speed-area {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8rpx;
-  margin-left: 8rpx;
+  margin-left: 6rpx;
 }
 
 .speed-label {
@@ -393,11 +444,12 @@
   display: flex;
   gap: 6rpx;
   flex: 1;
+  min-width: 0;
 }
 
 .speed-btn {
   flex: 1;
-  padding: 12rpx 16rpx;
+  padding: 12rpx 8rpx;
   background: var(--surface-2);
   border-radius: 12rpx;
   text-align: center;
