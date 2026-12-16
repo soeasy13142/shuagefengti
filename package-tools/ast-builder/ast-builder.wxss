@@ -440,3 +440,9 @@ button.btn-secondary {
   border: 2rpx solid var(--accent);
   border-radius: 8rpx;
 }
+
+@media (prefers-color-scheme: dark) {
+  .card {
+    border: 1rpx solid var(--hairline);
+  }
+}

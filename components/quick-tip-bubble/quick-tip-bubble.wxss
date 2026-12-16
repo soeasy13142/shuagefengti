@@ -147,3 +147,9 @@
   color: var(--ink, #141413);
   line-height: 1.4;
 }
+
+@media (prefers-color-scheme: dark) {
+  .tip-btn {
+    border-color: rgba(238, 234, 226, 0.16);
+  }
+}

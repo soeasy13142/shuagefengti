@@ -15,6 +15,7 @@
   border-radius: 24rpx;
   margin-top: 40rpx;
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
 }
 
 .empty-title {
@@ -43,7 +44,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 24rpx;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .empty-button:active {
@@ -74,6 +75,7 @@
   flex: 0 0 48%;
   margin-bottom: 16rpx;
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 24rpx;
   padding: 28rpx 24rpx;
   box-sizing: border-box;
@@ -100,6 +102,7 @@
 /* ── 通用卡片 ── */
 .section-card {
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: 24rpx;
   padding: 28rpx;
   margin-top: 16rpx;
@@ -271,7 +274,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
   font-size: 26rpx;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .action-button:active {
@@ -331,4 +334,16 @@
 
 .suggestion-success {
   border-left: 6rpx solid var(--correct);
+}
+
+@media (prefers-color-scheme: dark) {
+  .type-bar-fill {
+    background: linear-gradient(90deg, var(--accent), var(--cat-accent-4));
+  }
+  .trend-bar {
+    background: linear-gradient(180deg, var(--accent), var(--accent-press));
+  }
+  .suggestion-warning {
+    border-left-color: var(--cat-accent-4);
+  }
 }

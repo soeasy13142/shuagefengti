@@ -687,3 +687,11 @@ button.step-btn:active {
 .subset-step-highlight {
   border-left: 6rpx solid var(--accent);
 }
+
+@media (prefers-color-scheme: dark) {
+  .input-band,
+  .result-card,
+  .simulation-band {
+    border: 1rpx solid var(--hairline);
+  }
+}

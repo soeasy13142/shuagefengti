@@ -268,3 +268,12 @@ button.btn-secondary::after {
   font-size: 28rpx;
   color: var(--ink-mute);
 }
+
+@media (prefers-color-scheme: dark) {
+  .input-band,
+  .lanes-band,
+  .control-band,
+  .detail-band {
+    border: 1rpx solid var(--hairline);
+  }
+}

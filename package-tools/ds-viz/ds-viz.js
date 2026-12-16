@@ -274,12 +274,12 @@ Page({
     const dark = navTheme.currentTheme() === 'dark';
     return dark
       ? {
-        nodeBg: '#262626',
-        nodeStroke: '#666666',
-        nodeText: '#faf9f5',
-        edge: '#666666',
-        visitedEdge: '#6fb7ff',
-        visitOrder: '#e89a7e'
+        nodeBg: '#2c2925',
+        nodeStroke: '#7d776e',
+        nodeText: '#eeeae2',
+        edge: '#6e6860',
+        visitedEdge: '#7cb0de',
+        visitOrder: '#dc8668'
       }
       : {
         nodeBg: '#efe9de',

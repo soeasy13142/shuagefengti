@@ -76,8 +76,8 @@
   color: var(--ink-mute);
 }
 
-/* ── 深色模式：标签底色与 token 色相匹配 ── */
+/* ── 深色模式：标签底色与暖碳 token 色相匹配 ── */
 @media (prefers-color-scheme: dark) {
-  .tag-green { background: rgba(60, 255, 208, .14); color: var(--correct); }
+  .tag-green { background: rgba(109, 194, 148, .14); color: var(--correct); }
   .tag-blue  { background: var(--cat-soft-3); color: var(--cat-accent-3); }
 }

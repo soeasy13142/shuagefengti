@@ -511,3 +511,9 @@ button.btn-small::after {
   text-align: center;
   font-family: 'Courier New', 'Noto Sans Mono', monospace;
 }
+
+@media (prefers-color-scheme: dark) {
+  .card {
+    border: 1rpx solid var(--hairline);
+  }
+}

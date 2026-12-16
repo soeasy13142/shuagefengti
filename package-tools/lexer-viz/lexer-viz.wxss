@@ -469,6 +469,7 @@ button.btn-secondary:active {
 
 .modal-card {
   background: var(--surface-2);
+  border: 1rpx solid var(--hairline);
   border-radius: 24rpx;
   padding: 32rpx;
   width: 560rpx;
@@ -483,7 +484,7 @@ button.btn-secondary:active {
   font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   font-size: 30rpx;
   color: var(--ink);
-  letter-spacing: -2rpx;
+  letter-spacing: 0;
   margin-bottom: 20rpx;
 }
 
@@ -529,6 +530,22 @@ button.modal-close {
 }
 
 @media (prefers-color-scheme: dark) {
+  .input-band,
+  .empty-band,
+  .source-band,
+  .token-band,
+  .symbol-band {
+    border: 1rpx solid var(--hairline);
+  }
+  .modal-mask {
+    background: rgba(0, 0, 0, 0.72);
+  }
+
+  button.btn-step,
+  button.btn-step[disabled] {
+    background: var(--cat-accent-3);
+  }
+
   .hl-literal {
     color: #9ed15f;
   }

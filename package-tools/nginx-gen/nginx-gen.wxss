@@ -145,7 +145,7 @@ page {
   left: 4rpx;
   width: 40rpx;
   height: 40rpx;
-  background: var(--on-accent);
+  background: #ffffff;
   border-radius: 50%;
   transition: transform 0.2s;
 }
@@ -285,4 +285,22 @@ page {
 /* ── Other ── */
 .hidden {
   display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .section,
+  .tips-box {
+    border: 1rpx solid var(--hairline);
+  }
+  .preview-section {
+    background: #1c1a18;
+  }
+  .preview-header {
+    background: #26231f;
+    border-bottom: 1rpx solid var(--hairline);
+  }
+  .preview-badge {
+    background: #332f2a;
+    color: var(--ink-mute);
+  }
 }

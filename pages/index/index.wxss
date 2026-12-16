@@ -54,7 +54,7 @@
 .brand-cta {
   display: inline-block;
   background: var(--accent);
-  border-radius: 12rpx;
+  border-radius: var(--radius-btn);
   padding: 10rpx 28rpx;
   margin-bottom: 16rpx;
 }
@@ -139,7 +139,7 @@
 
 .mode-capsule-item.active {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .mode-capsule-item:not(.active):active {
@@ -147,11 +147,27 @@
 }
 
 /* ── 分类标签栏 ── */
-.category-tabs {
-  white-space: nowrap;
-  margin-bottom: 0;
+.category-tabs-wrap {
+  position: relative;
   flex: 1;
   min-width: 0;       /* 防止 flex 溢出 */
+  overflow: hidden;
+}
+
+.category-tabs {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 0;
+}
+
+.category-tabs-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 48rpx;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(250, 249, 245, 0), var(--bg));
 }
 
 .category-tab {
@@ -164,6 +180,10 @@
   color: var(--ink-mute);
   border-bottom: 4rpx solid transparent;
   transition: color 0.2s, border-bottom-color 0.2s;
+}
+
+.category-tab:last-child {
+  margin-right: 40rpx;
 }
 
 .category-tab.active {
@@ -412,39 +432,49 @@
 }
 
 /* ═══════════════════════════════════════════
-   深色 Editorial（随系统深色模式）
+   深色暖碳纸墨（随系统深色模式）
    ═══════════════════════════════════════════ */
 @media (prefers-color-scheme: dark) {
+  .category-tabs-fade { background: linear-gradient(90deg, rgba(22, 21, 19, 0), var(--bg)); }
   .category-tab { color: var(--ink-subtle); }
   .category-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
   .mode-capsule-item.active { background: var(--accent); color: var(--on-accent); }
   .mode-capsule-item { color: var(--ink-mute); }
   .mode-capsule-item:not(.active):active { background: var(--surface-2); }
   .mode-capsule { border-color: var(--hairline); }
-  .brand-title { font-family: var(--font-serif); letter-spacing: -3rpx; }
+  .brand-title { font-family: var(--font-serif); letter-spacing: 1rpx; }
 
-  /* Editorial：顶彩条 + 等宽标签 */
-  .featured-card { border-radius: var(--radius-card); }
-  .featured-card .featured-card-category {
-    font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 2rpx;
+  /* 暖碳卡片：清晰 1rpx 暖描边 + 柔暖微染，去荧光顶彩条 */
+  .featured-card,
+  .featured-card.tint-1,
+  .featured-card.tint-2,
+  .featured-card.tint-3,
+  .featured-card.tint-4,
+  .featured-card.tint-5,
+  .featured-card.tint-6 {
+    border: 1rpx solid var(--hairline);
+    border-radius: var(--radius-card);
   }
-  .featured-card-top .featured-card-name { letter-spacing: -2rpx; }
 
-  /* 深色下卡片文字对比度修复（原为字面亮色 hex，深色 --surface 卡片上不可见） */
+  .featured-card-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 8rpx;
+  }
+
+  .featured-card-category::before {
+    content: '';
+    width: 10rpx;
+    height: 10rpx;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
   .featured-card-name { color: var(--ink); }
   .featured-card-tagline { color: var(--ink-mute); }
   .featured-card-diff { color: var(--ink-subtle); }
   .fc-tags-inline { color: var(--ink-mute); }
   .fc-diff-label { color: var(--ink-subtle); }
   .cat-section-title { color: var(--ink-subtle); }
-
-  /* 深色分类顶彩条：由 Task 5 新增真实 <view class="topbar"> 元素 */
-  .featured-card.tint-1 .topbar { height: 5rpx; background: var(--cat-accent-1); }
-  .featured-card.tint-2 .topbar { height: 5rpx; background: var(--cat-accent-2); }
-  .featured-card.tint-3 .topbar { height: 5rpx; background: var(--cat-accent-3); }
-  .featured-card.tint-4 .topbar { height: 5rpx; background: var(--cat-accent-4); }
-  .featured-card.tint-5 .topbar { height: 5rpx; background: var(--cat-accent-5); }
-  .featured-card.tint-6 .topbar { height: 5rpx; background: var(--cat-accent-2); } /* 未知分类回退珊瑚 */
 }

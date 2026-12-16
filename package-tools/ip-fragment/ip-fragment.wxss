@@ -577,3 +577,23 @@ button.btn-secondary:active {
 .ip-guide-dismiss:active {
   background: var(--accent-press);
 }
+
+@media (prefers-color-scheme: dark) {
+  .config-band,
+  .action-band,
+  .viz-band,
+  .calc-band,
+  .summary-band,
+  .reassemble-band,
+  .empty-band,
+  .ctrl-band,
+  .ip-guide-card {
+    border: 1rpx solid var(--hairline);
+  }
+  .ip-guide-card {
+    box-sizing: border-box;
+  }
+  .ip-guide-overlay {
+    background: rgba(0, 0, 0, 0.72);
+  }
+}

@@ -372,11 +372,22 @@ button.btn-finish {
 button.btn-finish::after { border: none; }
 
 @media (prefers-color-scheme: dark) {
+  .mode-overlay {
+    background: rgba(0, 0, 0, 0.72);
+  }
   .radio-selected::after,
   .checkbox-selected::after {
-    color: #131313;
+    color: var(--on-accent);
   }
   .option-wrong {
-    background: rgba(255, 122, 110, 0.12);
+    background: rgba(229, 127, 115, 0.14);
+  }
+  button.btn-submit,
+  button.btn-finish {
+    background: var(--accent);
+  }
+  button.btn-submit:active,
+  button.btn-finish:active {
+    background: var(--accent-press);
   }
 }

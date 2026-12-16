@@ -203,3 +203,9 @@
   line-height: 1.6;
   white-space: pre-line;
 }
+
+@media (prefers-color-scheme: dark) {
+  .help-mask.mask-visible {
+    background: rgba(0, 0, 0, 0.62);
+  }
+}

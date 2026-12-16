@@ -17,21 +17,24 @@
   <view class="tools-area {{show ? 'anim-up' : ''}}">
 
     <view class="tools-header">
-      <!-- 分类标签栏（横向滚动） -->
-      <scroll-view class="category-tabs" scroll-x show-scrollbar="{{false}}" enable-flex>
-        <view class="category-tab {{activeCategory === 'all' ? 'active' : ''}}" data-id="all" bindtap="onCategoryTap">
-          <text>推荐</text>
-        </view>
-        <view
-          class="category-tab {{activeCategory === item.id ? 'active' : ''}}"
-          wx:for="{{activeCategories}}"
-          wx:key="id"
-          data-id="{{item.id}}"
-          bindtap="onCategoryTap"
-        >
-          <text>{{item.name}}</text>
-        </view>
-      </scroll-view>
+      <!-- 分类标签栏（横向滚动 + 右缘渐隐遮罩） -->
+      <view class="category-tabs-wrap">
+        <scroll-view class="category-tabs" scroll-x show-scrollbar="{{false}}" enable-flex>
+          <view class="category-tab {{activeCategory === 'all' ? 'active' : ''}}" data-id="all" bindtap="onCategoryTap">
+            <text>推荐</text>
+          </view>
+          <view
+            class="category-tab {{activeCategory === item.id ? 'active' : ''}}"
+            wx:for="{{activeCategories}}"
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="onCategoryTap"
+          >
+            <text>{{item.name}}</text>
+          </view>
+        </scroll-view>
+        <view class="category-tabs-fade"></view>
+      </view>
 
       <!-- 胶囊式模式切换 -->
       <view class="mode-capsule">

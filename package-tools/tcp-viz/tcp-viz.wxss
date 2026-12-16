@@ -551,3 +551,13 @@
   font-size: 28rpx;
   color: var(--ink-mute);
 }
+
+@media (prefers-color-scheme: dark) {
+  .scenario-hint,
+  .diagram-card,
+  .detail-card,
+  .control-bar,
+  .knowledge-section {
+    border: 1rpx solid var(--hairline);
+  }
+}

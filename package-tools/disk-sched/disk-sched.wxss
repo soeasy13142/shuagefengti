@@ -454,3 +454,16 @@
 }
 
 .ctrl-reset { background: var(--surface-2); }
+
+@media (prefers-color-scheme: dark) {
+  .config-band,
+  .algo-band,
+  .track-band,
+  .empty-band,
+  .step-info,
+  .metric-band,
+  .compare-band,
+  .ctrl-band {
+    border: 1rpx solid var(--hairline);
+  }
+}

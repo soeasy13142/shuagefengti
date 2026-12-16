@@ -693,3 +693,15 @@ button.btn-secondary:active {
   color: var(--ink);
   line-height: 1.6;
 }
+
+@media (prefers-color-scheme: dark) {
+  .input-band,
+  .ctrl-band,
+  .matrix-band,
+  .detail-band,
+  .result-band,
+  .keyexp-band,
+  .empty-band {
+    border: 1rpx solid var(--hairline);
+  }
+}

@@ -147,3 +147,20 @@
   font-weight: 700;
   letter-spacing: 2rpx;
 }
+
+@media (prefers-color-scheme: dark) {
+  .sort-tabs {
+    background: var(--surface);
+    border: 1rpx solid var(--hairline);
+  }
+  .tab-active {
+    background: var(--surface-2);
+    color: var(--accent);
+  }
+  .redo-btn {
+    background: var(--accent);
+  }
+  .redo-btn:active {
+    background: var(--accent-press);
+  }
+}
