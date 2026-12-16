@@ -12,6 +12,7 @@
   flex: 0 0 48%;
   margin-bottom: 20rpx;
   background: var(--surface);
+  border: 1rpx solid var(--hairline);
   border-radius: var(--radius-card);
   padding: 24rpx;
   display: flex;
