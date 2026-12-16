@@ -1,16 +1,9 @@
 <view class="page">
 
-  <!-- ═══ TOP: 品牌 + 刷题入口 ═══ -->
+  <!-- ═══ TOP: 品牌标题 ═══ -->
   <view class="top-brand {{show ? 'anim-in' : ''}}">
     <text class="brand-title">刷个冯题</text>
-    <view class="brand-cta" bindtap="onHeroTap" hover-class="cta-hover" hover-stay-time="100">
-      <text class="cta-text">开始刷题 →</text>
-    </view>
-    <view class="brand-links">
-      <text class="brand-link" bindtap="goToRecords">答题记录</text>
-      <text class="brand-dot">·</text>
-      <text class="brand-link" bindtap="goToWrongQuestions">错题本</text>
-    </view>
+    <text class="brand-subtitle">计算机科学交互式工具箱</text>
   </view>
 
   <!-- ═══ TOOLS: 分类标签栏 + 工具网格 ═══ -->
