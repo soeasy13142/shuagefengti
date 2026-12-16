@@ -459,3 +459,13 @@ button.btn-secondary::after {
   border-left: 4rpx solid var(--accent);
   padding-left: 12rpx;
 }
+
+@media (prefers-color-scheme: dark) {
+  .input-band,
+  .raw-band,
+  .empty-band,
+  .result-card,
+  .status-band {
+    border: 1rpx solid var(--hairline);
+  }
+}

@@ -340,3 +340,24 @@ button.btn-hover,
   font-size: 28rpx;
   color: var(--ink-mute);
 }
+
+@media (prefers-color-scheme: dark) {
+  .input-band,
+  .avalanche-band,
+  .control-band,
+  .w-band,
+  .compress-band {
+    border: 1rpx solid var(--hairline);
+  }
+  .hash-band {
+    background-color: #1c1a18;
+    color: var(--ink);
+  }
+  .hash-band .band-label,
+  .hash-value {
+    color: var(--ink);
+  }
+  .hash-prefix {
+    color: var(--ink-mute);
+  }
+}

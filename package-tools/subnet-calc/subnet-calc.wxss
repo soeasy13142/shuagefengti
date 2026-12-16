@@ -141,7 +141,7 @@
 .quick-active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 /* ═══════════════════════════════════════════
@@ -405,7 +405,7 @@
 .and-mode-active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 /* 动画可视化区 */
@@ -577,4 +577,10 @@
 .info-btn-icon {
   font-size: 28rpx;
   color: var(--ink-mute);
+}
+
+@media (prefers-color-scheme: dark) {
+  .section {
+    border: 1rpx solid var(--hairline);
+  }
 }

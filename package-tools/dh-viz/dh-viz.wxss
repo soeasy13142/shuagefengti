@@ -640,3 +640,17 @@ button.btn-small[disabled] {
   color: var(--ink);
   line-height: 1.7;
 }
+
+@media (prefers-color-scheme: dark) {
+  .config-card,
+  .panel-card,
+  .verify-band,
+  .step-band,
+  .collapsible-band,
+  .dh-tip-card {
+    border: 1rpx solid var(--hairline);
+  }
+  .dh-tip-overlay {
+    background: rgba(0, 0, 0, 0.72);
+  }
+}

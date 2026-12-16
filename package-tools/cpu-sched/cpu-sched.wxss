@@ -286,7 +286,7 @@
   white-space: nowrap;
   font-size: 22rpx;
   font-weight: 600;
-  color: var(--on-accent);
+  color: #faf9f5;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
@@ -321,7 +321,7 @@
   max-width: 100%;
   font-size: 22rpx;
   font-weight: 600;
-  color: var(--on-accent);
+  color: #faf9f5;
   font-family: 'SF Mono', 'Menlo', 'Courier New', 'Noto Sans Mono', monospace;
 }
 
@@ -461,4 +461,14 @@
 .speed-active {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  .algo-band,
+  .proc-band,
+  .gantt-band,
+  .metric-card,
+  .ctrl-band {
+    border: 1rpx solid var(--hairline);
+  }
 }

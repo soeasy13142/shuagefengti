@@ -140,6 +140,10 @@
 .input-btn:active { background: var(--accent-press); }
 .input-btn-secondary { background: #267a6b; }
 .input-btn-secondary:active { background: #1c5e52; }
+@media (prefers-color-scheme: dark) {
+  .input-btn-secondary { background: var(--cat-accent-1); }
+  .input-btn-secondary:active { background: var(--cat-accent-1); opacity: 0.85; }
+}
 .input-btn-danger { background: var(--wrong); }
 .input-btn-danger:active { opacity: 0.85; }
 .btn-text {

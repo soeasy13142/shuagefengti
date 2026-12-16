@@ -720,3 +720,16 @@ button.btn-step[disabled] {
   font-size: 26rpx;
   color: var(--ink-mute);
 }
+
+@media (prefers-color-scheme: dark) {
+  .input-band,
+  .tab-bar,
+  .info-card,
+  .table-card,
+  .table-scroll,
+  .state-card,
+  .tree-container,
+  .empty-band {
+    border: 1rpx solid var(--hairline);
+  }
+}

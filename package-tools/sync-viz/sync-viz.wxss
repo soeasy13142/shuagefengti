@@ -527,3 +527,13 @@
   background: var(--accent);
   color: var(--on-accent);
 }
+
+@media (prefers-color-scheme: dark) {
+  .config-band,
+  .buffer-section,
+  .semaphore-section,
+  .log-band,
+  .ctrl-band {
+    border: 1rpx solid var(--hairline);
+  }
+}

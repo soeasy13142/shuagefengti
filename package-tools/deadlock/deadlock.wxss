@@ -425,3 +425,11 @@
   font-size: 20rpx;
 }
 
+
+@media (prefers-color-scheme: dark) {
+  .tab-bar,
+  .result-panel,
+  .matrix-section {
+    border: 1rpx solid var(--hairline);
+  }
+}

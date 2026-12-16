@@ -521,3 +521,12 @@
   font-size: 28rpx;
   color: var(--ink);
 }
+
+@media (prefers-color-scheme: dark) {
+  .config-band,
+  .diagram-band,
+  .detail-band,
+  .ctrl-band {
+    border: 1rpx solid var(--hairline);
+  }
+}

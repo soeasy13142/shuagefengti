@@ -497,3 +497,15 @@ button.btn-secondary {
   color: var(--ink-mute);
   margin-top: 8rpx;
 }
+
+@media (prefers-color-scheme: dark) {
+  .config-band,
+  .zones-band,
+  .packet-band,
+  .table-band,
+  .control-band,
+  .empty-band,
+  .summary-band {
+    border: 1rpx solid var(--hairline);
+  }
+}
