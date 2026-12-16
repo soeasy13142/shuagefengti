@@ -1,4 +1,4 @@
-// 设计 token 单一真源：浅色 Bento / 深色 Editorial
+// 设计 token 单一真源：浅色暖奶油 Bento / 深色暖碳纸墨（Warm Charcoal）
 // 据此生成 styles/tokens.wxss 的 CSS 变量；新增/修改值只改这里。
 
 const LIGHT = {
@@ -23,23 +23,23 @@ const LIGHT = {
 };
 
 const DARK = {
-  bg: '#131313',
-  surface: '#1c1c1c',
-  surface2: '#262626',
-  hairline: '#2a2a2a',
-  ink: '#faf9f5',
-  inkMute: '#949494',
-  inkSubtle: '#8f9298', // 提亮
-  accent: '#cc785c',  // 珊瑚保留为主
-  accentPress: '#a9583e',
-  onAccent: '#ffffff',
-  correct: '#3cffd0', // 薄荷
-  wrong: '#ff7a6e',   // 珊瑚红（提升对比度）
-  cardTint: ['#1c1c1c', '#1c1c1c', '#1c1c1c', '#1c1c1c', '#1c1c1c', '#1c1c1c'], // 深色统一回退 --surface，不设分类彩
-  catAccent: ['#3cffd0', '#cc785c', '#6fb7ff', '#ffd166', '#b39aff'],
-  catSoft: ['rgba(60,255,208,.14)', 'rgba(204,120,92,.16)', 'rgba(111,183,255,.14)', 'rgba(255,209,102,.14)', 'rgba(179,154,255,.14)'],
-  radiusCard: '8rpx',
-  radiusBtn: '4rpx',
+  bg: '#161513',      // 暖炭墨画布
+  surface: '#211f1c', // 暖深卡
+  surface2: '#2c2925',
+  hairline: '#3b3730',
+  ink: '#eeeae2',     // 柔暖宣纸白（去眩光）
+  inkMute: '#b8b1a5',
+  inkSubtle: '#979186',
+  accent: '#dc8668',  // 提亮暖陶珊瑚 CTA
+  accentPress: '#c46e50',
+  onAccent: '#161513',
+  correct: '#6dc294', // 鼠尾草绿（低饱和耐看）
+  wrong: '#e57f73',   // 柔和陶砖红
+  cardTint: ['#242520', '#28231f', '#242423', '#28241f', '#262323', '#23211e'], // 3.5% 极淡分类暖微染
+  catAccent: ['#6dc294', '#dc8668', '#7cb0de', '#deb868', '#b49ad9'],
+  catSoft: ['rgba(109,194,148,.14)', 'rgba(220,134,104,.15)', 'rgba(124,176,222,.14)', 'rgba(222,184,104,.14)', 'rgba(180,154,217,.14)'],
+  radiusCard: '16rpx',
+  radiusBtn: '12rpx',
   radiusPill: '9999rpx',
 };
 

@@ -76,7 +76,7 @@ describe('styles/tokens.wxss 与 utils/theme-tokens.js 同步', () => {
     }
   });
 
-  test('深色 card-tint 与 DARK 一致（深色统一回退 --surface 色）', () => {
+  test('深色 card-tint 与 DARK 一致（3.5% 分类暖微染）', () => {
     for (let i = 0; i < CARD_TINT_COUNT; i += 1) {
       expect(darkVars[`--card-tint-${i + 1}`]).toBe(DARK.cardTint[i]);
     }

@@ -4,7 +4,7 @@
 
 const NAV = {
   light: { frontColor: '#000000', backgroundColor: '#faf9f5' },
-  dark: { frontColor: '#ffffff', backgroundColor: '#131313' }
+  dark: { frontColor: '#ffffff', backgroundColor: '#161513' }
 };
 
 // 获取当前主题：优先 getAppBaseInfo（新版基础库），退化到 getSystemInfoSync，未知时默认 light。

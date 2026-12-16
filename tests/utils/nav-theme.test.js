@@ -42,7 +42,7 @@ describe('nav-theme', () => {
 
   test('NAV 映射颜色符合规范', () => {
     expect(navTheme.NAV.light).toEqual({ frontColor: '#000000', backgroundColor: '#faf9f5' });
-    expect(navTheme.NAV.dark).toEqual({ frontColor: '#ffffff', backgroundColor: '#131313' });
+    expect(navTheme.NAV.dark).toEqual({ frontColor: '#ffffff', backgroundColor: '#161513' });
     // WeChat 仅允许 #000000 / #ffffff 两种 frontColor
     expect(['#000000', '#ffffff']).toContain(navTheme.NAV.light.frontColor);
     expect(['#000000', '#ffffff']).toContain(navTheme.NAV.dark.frontColor);
@@ -68,7 +68,7 @@ describe('nav-theme', () => {
     navTheme.apply();
     expect(setNavCalls).toHaveLength(1);
     expect(setNavCalls[0].frontColor).toBe('#ffffff');
-    expect(setNavCalls[0].backgroundColor).toBe('#131313');
+    expect(setNavCalls[0].backgroundColor).toBe('#161513');
     expect(setNavCalls[0].animation).toEqual({ duration: 0, timingFunc: 'linear' });
   });
 
@@ -105,7 +105,7 @@ describe('nav-theme', () => {
     navTheme.apply('dark');
     expect(setNavCalls).toHaveLength(1);
     expect(setNavCalls[0].frontColor).toBe('#ffffff');
-    expect(setNavCalls[0].backgroundColor).toBe('#131313');
+    expect(setNavCalls[0].backgroundColor).toBe('#161513');
   });
 
   test('页面栈为空时 apply 跳过调用避免 onLaunch 报错', () => {

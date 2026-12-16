@@ -27,9 +27,9 @@ function contrast(a, b) {
 
 describe('深色语义色 WCAG 对比度', () => {
   const backgrounds = {
-    '--bg': DARK.bg,             // #131313
-    '--surface': DARK.surface,   // #1c1c1c
-    '--surface-2': DARK.surface2 // #262626
+    '--bg': DARK.bg,             // #161513
+    '--surface': DARK.surface,   // #211f1c
+    '--surface-2': DARK.surface2 // #2c2925
   };
 
   // 深色下作为"前景文字/图形"的语义色
@@ -49,6 +49,26 @@ describe('深色语义色 WCAG 对比度', () => {
         expect(r).toBeGreaterThanOrEqual(4.5);
       });
     });
+  });
+
+  test('--on-accent 在 --accent 与 --accent-press 上小字对比度 ≥ 4.5', () => {
+    expect(contrast(DARK.onAccent, DARK.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(DARK.onAccent, DARK.accentPress)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('深色分类色与文字在对应 --card-tint 上小字对比度 ≥ 4.5', () => {
+    DARK.cardTint.forEach((tintBg, i) => {
+      expect(contrast(DARK.ink, tintBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(DARK.inkMute, tintBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(DARK.inkSubtle, tintBg)).toBeGreaterThanOrEqual(4.5);
+      const catColor = DARK.catAccent[i] || DARK.accent;
+      expect(contrast(catColor, tintBg)).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+
+  test('深色文字层级（ink-mute / ink-subtle）与边框（hairline / surface）可区分', () => {
+    expect(contrast(DARK.inkMute, DARK.inkSubtle)).toBeGreaterThanOrEqual(1.3);
+    expect(contrast(DARK.hairline, DARK.surface)).toBeGreaterThanOrEqual(1.3);
   });
 
   // 主题语义正确性：深色模式应为"亮字暗底"

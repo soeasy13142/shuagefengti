@@ -26,31 +26,31 @@ page {
   --radius-pill: 9999rpx;
 }
 
-/* ── 深色 Editorial ── */
+/* ── 深色暖碳纸墨（Warm Charcoal） ── */
 @media (prefers-color-scheme: dark) {
   page {
-    --bg: #131313;
-    --surface: #1c1c1c;
-    --surface-2: #262626;
-    --hairline: #2a2a2a;
-    --ink: #faf9f5;
-    --ink-mute: #949494;
-    --ink-subtle: #8f9298; /* 提亮（保证次要文字可读） */
-    --accent: #cc785c;
-    --accent-press: #a9583e;
-    --on-accent: #ffffff;
-    --correct: #3cffd0;
-    --wrong: #ff7a6e; /* 珊瑚红（提升对比度） */
-    --card-tint-1: #1c1c1c;
-    --card-tint-2: #1c1c1c;
-    --card-tint-3: #1c1c1c;
-    --card-tint-4: #1c1c1c;
-    --card-tint-5: #1c1c1c;
-    --card-tint-6: #1c1c1c;
-    --cat-accent-1: #3cffd0; --cat-accent-2: #cc785c; --cat-accent-3: #6fb7ff; --cat-accent-4: #ffd166; --cat-accent-5: #b39aff;
-    --cat-soft-1: rgba(60,255,208,.14); --cat-soft-2: rgba(204,120,92,.16); --cat-soft-3: rgba(111,183,255,.14); --cat-soft-4: rgba(255,209,102,.14); --cat-soft-5: rgba(179,154,255,.14);
-    --radius-card: 8rpx;
-    --radius-btn: 4rpx;
+    --bg: #161513;
+    --surface: #211f1c;
+    --surface-2: #2c2925;
+    --hairline: #3b3730;
+    --ink: #eeeae2;
+    --ink-mute: #b8b1a5;
+    --ink-subtle: #979186;
+    --accent: #dc8668;
+    --accent-press: #c46e50;
+    --on-accent: #161513;
+    --correct: #6dc294;
+    --wrong: #e57f73;
+    --card-tint-1: #242520;
+    --card-tint-2: #28231f;
+    --card-tint-3: #242423;
+    --card-tint-4: #28241f;
+    --card-tint-5: #262323;
+    --card-tint-6: #23211e;
+    --cat-accent-1: #6dc294; --cat-accent-2: #dc8668; --cat-accent-3: #7cb0de; --cat-accent-4: #deb868; --cat-accent-5: #b49ad9;
+    --cat-soft-1: rgba(109,194,148,.14); --cat-soft-2: rgba(220,134,104,.15); --cat-soft-3: rgba(124,176,222,.14); --cat-soft-4: rgba(222,184,104,.14); --cat-soft-5: rgba(180,154,217,.14);
+    --radius-card: 16rpx;
+    --radius-btn: 12rpx;
     --radius-pill: 9999rpx;
   }
 }
