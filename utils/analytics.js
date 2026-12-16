@@ -73,8 +73,8 @@ function _buildSuggestions(overview, typeStats, weakSpot) {
   if (overview.totalSessions === 0) {
     suggestions.push({
       level: 'info',
-      title: '先完成一次练习',
-      content: '当前还没有答题记录，建议先导入示例题或自己的题库完成一次练习。',
+      title: '先做一次练习',
+      content: '还没有答题记录，先导入示例题或自己的题库练一次吧。',
       actionText: '去刷题',
       actionType: 'quiz'
     });
@@ -85,7 +85,7 @@ function _buildSuggestions(overview, typeStats, weakSpot) {
     suggestions.push({
       level: 'warning',
       title: '先稳住基础正确率',
-      content: '当前平均正确率低于 60%，建议优先使用练习模式，答完立即看解析。',
+      content: '平均正确率不到 60%，先用练习模式做一遍，每题答完直接看解析。',
       actionText: '开始练习',
       actionType: 'quiz'
     });
@@ -94,8 +94,8 @@ function _buildSuggestions(overview, typeStats, weakSpot) {
   if (weakSpot && weakSpot.total > 0 && weakSpot.accuracy < WEAK_SPOT_THRESHOLD) {
     suggestions.push({
       level: 'warning',
-      title: weakSpot.label + ' 是当前薄弱点',
-      content: '该题型正确率为 ' + weakSpot.accuracy + '%，建议后续增加专项练习。',
+      title: weakSpot.label + ' 偏弱',
+      content: '这类题正确率只有 ' + weakSpot.accuracy + '%，可以先集中过一遍错题。',
       actionText: '查看错题',
       actionType: 'wrongQuestions'
     });
@@ -106,7 +106,7 @@ function _buildSuggestions(overview, typeStats, weakSpot) {
     suggestions.push({
       level: 'info',
       title: '你还有 ' + unmastered + ' 道未掌握错题',
-      content: '建议先完成一轮错题重做，减少重复犯错。',
+      content: '先把这些错题重做一轮，省得下次再出错。',
       actionText: '重做错题',
       actionType: 'wrongQuestions'
     });
@@ -115,8 +115,8 @@ function _buildSuggestions(overview, typeStats, weakSpot) {
   if (overview.averageAccuracy >= HIGH_ACCURACY_THRESHOLD && unmastered === 0) {
     suggestions.push({
       level: 'success',
-      title: '状态很好，可以挑战考试模式',
-      content: '你的整体正确率较高，可以尝试考试模式或随机组卷。',
+      title: '正确率挺稳了，试试考试模式',
+      content: '整体正确率已经很高，可以切到考试模式自测一次，答完统一对答案。',
       actionText: '开始考试',
       actionType: 'quiz'
     });
@@ -125,8 +125,8 @@ function _buildSuggestions(overview, typeStats, weakSpot) {
   if (suggestions.length === 0) {
     suggestions.push({
       level: 'info',
-      title: '保持稳定练习',
-      content: '继续保持当前节奏，优先复习错题并定期进行考试模式自测。',
+      title: '保持现在的节奏',
+      content: '隔几天回错题本清一轮，偶尔用考试模式自测就行。',
       actionText: '继续刷题',
       actionType: 'quiz'
     });

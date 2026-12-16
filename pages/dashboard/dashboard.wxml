@@ -6,7 +6,7 @@
   <!-- 空状态 -->
   <view class="empty-hint" wx:if="{{!hasData}}">
     <text class="empty-title">还没有学习数据</text>
-    <text class="empty-desc">导入题库并完成一次练习后，这里会生成你的学习趋势和智能建议。</text>
+    <text class="empty-desc">导入题库并做完一次练习后，这里会展示你的答题趋势和复习建议。</text>
     <view class="empty-button" bindtap="goQuiz">去导入题库</view>
   </view>
 
@@ -86,11 +86,11 @@
       <view class="action-button" bindtap="goWrongQuestions">查看错题本</view>
     </view>
 
-    <!-- 智能建议（嵌入式 B） -->
+    <!-- 复习建议（嵌入式 B） -->
     <view class="section-card suggestion-card">
       <view class="section-title-row">
-        <text class="section-title">智能建议</text>
-        <text class="section-tag">本地规则</text>
+        <text class="section-title">复习建议</text>
+        <text class="section-tag">本地统计</text>
       </view>
       <view
         class="suggestion-item suggestion-{{item.level}}"
