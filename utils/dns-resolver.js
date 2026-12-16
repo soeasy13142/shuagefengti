@@ -108,7 +108,7 @@ function resolveSteps({ domain, scenario = 'first', cache, now = Math.floor(Date
       },
       durationMs: 5,
       explanation: `命中本地缓存，TTL 还剩 ${remainingTtl} 秒`,
-      examTip: '为什么需要 TTL？TTL 影响缓存一致性与查询延迟的权衡。',
+      examTip: 'TTL 设太长，记录改了不会马上生效；设太短又会频繁查上级服务器。',
       highlight: ['ttl', 'rdata']
     }];
   }
@@ -395,7 +395,7 @@ function _buildCnameResolutionSteps({ domain, target, id, authInfo }, stepNum) {
     step: ++stepNum, from: 'auth', to: 'resolver', type: 'response',
     payload: _makeResponsePayload(id, target, 'A', 'IN', 86400, authInfo.ipv4, { rd: false, ra: false, ancount: 1 }),
     durationMs: 100,
-    explanation: `权威返回 A 记录：${authInfo.ipv4}`,
+    explanation: `权威服务器返回 A 记录：${authInfo.ipv4}`,
     highlight: ['rdata']
   });
 

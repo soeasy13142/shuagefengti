@@ -74,7 +74,7 @@
 
   <!-- 空状态 -->
   <view class="empty-band" wx:if="{{steps.length === 0}}">
-    <text class="empty-text">配置参数后点击 ▶ 运行</text>
+    <text class="empty-text">设好磁头起点和柱面后，点下方 ▶ 开始</text>
   </view>
 
   <!-- 步进信息 -->
@@ -132,7 +132,7 @@
   </view>
 
   <quick-tip-bubble
-    title="磁盘调度操作提示"
+    title="怎么用"
     items="{{diskHelpItems}}"
   />
 </view>

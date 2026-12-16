@@ -2,7 +2,7 @@
   <!-- 页面标题 & 示例选择 -->
   <view class="input-band">
     <text class="band-label">HTTP 解析器</text>
-    <text class="band-subtitle">粘贴原始报文或选择预置示例，逐字段理解 HTTP 协议</text>
+    <text class="band-subtitle">粘贴原始报文或挑一个示例，按行拆开看 HTTP 结构</text>
 
     <view class="sample-row">
       <text class="section-label">预置示例</text>
@@ -41,7 +41,7 @@
 
   <!-- 空状态 -->
   <view wx:elif="{{!parsed}}" class="empty-band">
-    <text class="empty-text">输入 HTTP 报文后点击「解析」查看结构化结果</text>
+    <text class="empty-text">粘贴报文后点「解析」，下面会按首行、头部和报文体拆出来</text>
   </view>
 
   <!-- 解析结果 -->
@@ -50,7 +50,7 @@
 
     <!-- 请求行 -->
     <view wx:if="{{parsed.type === 'request' && parsed.method}}" class="result-card">
-      <text class="result-card-title">🔷 请求行</text>
+      <text class="result-card-title">请求行</text>
       <view class="field-row">
         <text class="field-label">方法</text>
         <text class="field-value">{{parsed.method.raw}}</text>
@@ -70,7 +70,7 @@
 
     <!-- 状态行 -->
     <view wx:if="{{parsed.type === 'response' && parsed.statusCode}}" class="result-card">
-      <text class="result-card-title">🔷 状态行</text>
+      <text class="result-card-title">状态行</text>
       <view class="field-row">
         <text class="field-label">版本</text>
         <text class="field-value mono">{{parsed.version.raw}}</text>
@@ -86,7 +86,7 @@
 
     <!-- 头部 -->
     <view wx:if="{{parsed.headers.length > 0}}" class="result-card">
-      <text class="result-card-title">🔷 头部（{{parsed.headers.length}} 个）</text>
+      <text class="result-card-title">头部（{{parsed.headers.length}} 个）</text>
       <view wx:for="{{parsed.headers}}" wx:key="index" class="header-row">
         <view class="header-name-row">
           <text class="header-name">{{item.name}}:</text>
@@ -100,7 +100,7 @@
 
     <!-- 报文体 -->
     <view class="result-card">
-      <text class="result-card-title">🔷 报文体</text>
+      <text class="result-card-title">报文体</text>
       <text wx:if="{{parsed.body.isEmpty}}" class="field-info">（空）</text>
       <text wx:else class="body-text mono">{{parsed.body.raw}}</text>
       <text wx:if="{{!parsed.body.isEmpty}}" class="field-info">长度: {{parsed.body.length}} 字节</text>
@@ -108,7 +108,7 @@
 
     <!-- 错误提示 -->
     <view wx:if="{{parsed.errors.length > 0}}" class="result-card card-error">
-      <text class="result-card-title">❌ 解析错误</text>
+      <text class="result-card-title">解析错误</text>
       <view wx:for="{{parsed.errors}}" wx:key="index" class="error-item">
         <text class="error-item-text">第 {{item.line}} 行: {{item.message}}</text>
       </view>
@@ -116,7 +116,7 @@
 
     <!-- 警告 -->
     <view wx:if="{{parsed.notes.length > 0}}" class="result-card card-warn">
-      <text class="result-card-title">⚠️ 注意事项</text>
+      <text class="result-card-title">注意事项</text>
       <view wx:for="{{parsed.notes}}" wx:key="index" class="warn-item">
         <text class="warn-item-text">{{item.message}}</text>
       </view>

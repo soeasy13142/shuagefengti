@@ -229,7 +229,7 @@
     <view class="type-card">
       <view class="type-row">
         <text class="type-label">地址类别</text>
-        <text class="type-value">{{result.ipClass}} 类</text>
+        <text class="type-value">{{result.ipClass === '特殊' ? '特殊地址' : result.ipClass + ' 类'}}</text>
       </view>
       <view class="type-row">
         <text class="type-label">私有地址</text>
@@ -251,19 +251,19 @@
     <view class="help-content" wx:if="{{showHelp}}">
       <view class="help-item">
         <text class="help-title">什么是 CIDR？</text>
-        <text class="help-desc">CIDR（无类别域间路由）用 /N 表示网络前缀长度。N 越大，子网越小，可用主机数越少。</text>
+        <text class="help-desc">/N 表示前 N 位是网络号。N 越大，留给主机的位越少，子网也就越小。</text>
       </view>
       <view class="help-item">
-        <text class="help-title">子网掩码的作用</text>
-        <text class="help-desc">子网掩码将 IP 地址分为网络部分和主机部分。网络位为 1，主机位为 0。</text>
+        <text class="help-title">子网掩码怎么起作用</text>
+        <text class="help-desc">掩码用连续的 1 标出网络位、用 0 标出主机位，把一个 IP 切成两段。</text>
       </view>
       <view class="help-item">
-        <text class="help-title">网络地址 & 广播地址</text>
-        <text class="help-desc">网络地址 = IP AND 掩码，是子网的第一个地址。广播地址是最后一个，不能分配给主机。</text>
+        <text class="help-title">网络地址与广播地址</text>
+        <text class="help-desc">IP 和掩码按位 AND 得到网络地址（网段首地址）；主机位全 1 是广播地址（末地址），这两个都不能分给主机。</text>
       </view>
       <view class="help-item">
-        <text class="help-title">可用主机数公式</text>
-        <text class="help-desc">2^(32-N) - 2。减 2 是因为网络地址和广播地址不可分配。/32 为单主机地址，/31 为点对点链路。</text>
+        <text class="help-title">可用主机数</text>
+        <text class="help-desc">一般是 2^(32-N) - 2，减掉的是网络地址和广播地址。/32 是单个主机，/31 常用于点对点链路。</text>
       </view>
     </view>
   </view>

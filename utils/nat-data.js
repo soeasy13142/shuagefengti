@@ -66,14 +66,14 @@ const SCENARIOS = [
         translated: { dstIp: '192.168.1.2', dstPort: 40000 },
         tableUpdate: { action: 'noop' },
         explanation: 'NAT 路由器查映射表，将目标恢复为 192.168.1.2:40000，转发给内网主机。',
-        examTip: 'NAT 必须维护映射表才能正确回送响应报文——这就是"有状态"的含义。'
+        examTip: 'NAT 必须记着映射表才能把回包送回原主机，所以说它是有状态的。'
       },
       {
         step: 6,
         zone: 'lan',
         packet: { srcIp: '203.0.113.5', srcPort: 80, dstIp: '192.168.1.2', dstPort: 40000, protocol: 'TCP', direction: 'inbound' },
         tableUpdate: { action: 'noop' },
-        explanation: '内网主机收到响应，对应用程序透明——主机并不知道 NAT 的存在。'
+        explanation: '内网主机收到响应，整个过程对应用程序透明，主机自己感觉不到中间经过了 NAT。'
       }
     ]
   },
@@ -118,8 +118,8 @@ const SCENARIOS = [
           action: 'add',
           entry: { internalIp: '192.168.1.3', internalPort: 41000, externalPort: 50001, remoteHost: '8.8.8.8', protocol: 'UDP', timeout: 60, state: 'Active' }
         },
-        explanation: 'NAT 将主机 B 映射到不同的公网端口 50001——两台主机共享同一公网 IP 203.0.113.1。',
-        examTip: 'NAPT 通过端口号区分同一公网 IP 后的不同内网主机，端口是关键复用因子。'
+        explanation: 'NAT 把主机 B 映射到另一个公网端口 50001，两台内网机器就共用同一个公网 IP 203.0.113.1。',
+        examTip: 'NAPT 靠不同端口号区分公网 IP 后面的多台内网主机，实现公网 IP 复用。'
       },
       {
         step: 5,
@@ -177,7 +177,7 @@ const SCENARIOS = [
           entry: { internalIp: '192.168.1.10', internalPort: 80, externalPort: 8080, remoteHost: '203.0.113.100', protocol: 'TCP', timeout: 60, state: 'Active' }
         },
         explanation: 'NAT 路由器根据预配的静态端口映射，将目标地址改为内网服务器 192.168.1.10:80。',
-        examTip: '端口映射是 DNAT 的典型应用——外网无法直接访问内网，但通过静态映射可以暴露特定服务。'
+        examTip: '端口映射是常见的 DNAT 用法：外网本来连不上内网主机，但配好静态映射后就能把指定端口暴露出去。'
       },
       {
         step: 3,
@@ -199,7 +199,7 @@ const SCENARIOS = [
         packet: { srcIp: '192.168.1.10', srcPort: 80, dstIp: '203.0.113.100', dstPort: 30000, protocol: 'TCP', direction: 'outbound' },
         translated: { srcIp: '203.0.113.1', srcPort: 8080 },
         tableUpdate: { action: 'noop' },
-        explanation: 'NAT 将响应源地址替换为公网 IP:8080，外网用户感知到的是 NAT 路由器的地址。'
+        explanation: 'NAT 把响应源地址改成公网 IP:8080，外网用户看到的始终是 NAT 路由器的地址。'
       },
       {
         step: 6,

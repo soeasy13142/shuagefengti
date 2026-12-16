@@ -96,7 +96,7 @@
 
   <!-- 空状态 -->
   <view class="empty-band" wx:if="{{steps.length === 0}}">
-    <text class="empty-text">配置参数后点击 ▶ 运行</text>
+    <text class="empty-text">调好参数后点「▶ 播放」或「步进」开始</text>
   </view>
 
   <!-- 性能指标 -->

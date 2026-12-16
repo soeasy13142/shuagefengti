@@ -10,12 +10,12 @@
       <view class="algo-tab {{algorithm === 'MFQ' ? 'algo-active' : ''}}" bindtap="onAlgorithmChange" data-algo="MFQ">MFQ</view>
     </view>
     <view class="algo-options" wx:if="{{algorithm === 'RR'}}">
-      <text class="option-label">RR 量子</text>
+      <text class="option-label">RR 时间片</text>
       <slider class="option-slider" min="1" max="4" step="1" value="{{quantum}}" activeColor="#cc785c" backgroundColor="rgba(128,128,128,0.25)" bindchange="onQuantumChange" />
       <text class="option-value">{{quantum}}</text>
     </view>
     <view class="algo-options" wx:elif="{{algorithm === 'MFQ'}}">
-      <text class="option-label">MFQ 量子 (固定)</text>
+      <text class="option-label">MFQ 时间片（固定）</text>
       <text class="option-static">q0=2 / q1=4 / q2=8</text>
     </view>
     <text wx:if="{{errorMessage}}" class="error-text">{{errorMessage}}</text>
@@ -44,7 +44,7 @@
         <view class="proc-del-btn" bindtap="onDeleteProcess" data-index="{{index}}"><text>×</text></view>
       </view>
     </view>
-    <text class="proc-hint">最多 {{maxProcesses}} 个进程。点击单元格编辑。</text>
+    <text class="proc-hint">最多 {{maxProcesses}} 个进程，点单元格直接编辑</text>
   </view>
 
   <!-- 甘特图 -->
@@ -71,7 +71,7 @@
       </view>
     </scroll-view>
     <view wx:else class="gantt-empty">
-      <text class="gantt-empty-text">选择算法后点击 ▶ 开始</text>
+      <text class="gantt-empty-text">选好算法后点「播放」开始</text>
     </view>
   </view>
 

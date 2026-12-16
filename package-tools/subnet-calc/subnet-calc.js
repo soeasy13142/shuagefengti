@@ -38,7 +38,7 @@ Page({
     andPlaying: false,
     andPaused: false,
     andMode: 'octet',
-    andStepDesc: '点击 ▶ 演示 AND 运算',
+    andStepDesc: '点击「播放」演示 AND 运算',
     andIpDisplay: [],
     andMaskDisplay: [],
     andResultDisplay: []
@@ -181,7 +181,7 @@ Page({
       andStepIndex: -1,
       andPlaying: false,
       andPaused: false,
-      andStepDesc: '点击 ▶ 演示 AND 运算',
+      andStepDesc: '点击「播放」演示 AND 运算',
       andIpDisplay: andIpDisplay,
       andMaskDisplay: andMaskDisplay,
       andResultDisplay: andResultDisplay
