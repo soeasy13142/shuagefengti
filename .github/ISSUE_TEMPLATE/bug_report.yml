@@ -1,0 +1,55 @@
+name: Bug Report / 缺陷反馈
+description: 报告算法计算偏差、可视化渲染异常或深浅色主题问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: 涉及工具或模块 / Affected Tool or Module
+      description: 例如 tcp-viz、bplus-viz、pages/index 或某个 utils/*.js 模块
+      placeholder: "e.g., package-tools/bplus-viz"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述 / Description
+      description: 清晰描述实际表现与预期结果（若是算法/协议逻辑偏差，请附具体输入参数）
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤 / Steps to Reproduce
+      placeholder: |
+        1. 打开工具 ...
+        2. 输入参数 ...
+        3. 点击 ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 运行环境 / Environment
+      options:
+        - 微信小程序（iOS）
+        - 微信小程序（Android）
+        - 微信开发者工具模拟器
+        - Jest / Node.js 单元测试
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: 主题模式 / Theme Mode
+      options:
+        - 浅色模式（Light）
+        - 深色模式（Dark）
+        - 两者均有影响（Both）
+    validations:
+      required: false

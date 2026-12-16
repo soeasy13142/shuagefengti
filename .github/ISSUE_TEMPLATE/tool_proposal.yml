@@ -1,0 +1,41 @@
+name: New CS Engine Proposal / 新交互引擎提案
+description: 提议新增计算机科学交互式算法或协议可视化工具
+title: "[Tool]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: 所属学科门类 / Domain Category
+      options:
+        - 计算机网络（network）
+        - 操作系统（os）
+        - 密码学（crypto）
+        - 算法 & 数据结构（algo）
+        - 编译原理（compiler）
+    validations:
+      required: true
+
+  - type: input
+    id: name
+    attributes:
+      label: 工具名称 / Tool Name
+      placeholder: "e.g., 红黑树旋转可视化 / Red-Black Tree Visualizer"
+    validations:
+      required: true
+
+  - type: textarea
+    id: engine
+    attributes:
+      label: 核心算法与交互设计 / Core Algorithm & Visualization Design
+      description: 说明纯 JS 引擎需要支持哪些步骤推导、输入边界，以及适合原生 WXML/WXSS 展示的交互形态
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: 架构约束确认 / Architecture Fit
+      options:
+        - label: 可完全本地运行，不依赖后端或第三方图表库
+        - label: 愿意提交 PR 共同实现（可选）
