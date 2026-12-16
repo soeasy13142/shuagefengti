@@ -41,12 +41,12 @@
 
 .brand-title {
   display: block;
-  font-family: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
+  font-family: var(--font-sans);
   font-size: 48rpx;
-  font-weight: 400;
+  font-weight: 600;
   color: var(--ink);
-  line-height: 1.05;
-  letter-spacing: -3rpx;
+  line-height: 1.2;
+  letter-spacing: 2rpx;
   margin-bottom: 14rpx;
   text-align: center;
 }
@@ -408,7 +408,6 @@
   .mode-capsule-item { color: var(--ink-mute); }
   .mode-capsule-item:not(.active):active { background: var(--surface-2); }
   .mode-capsule { border-color: var(--hairline); }
-  .brand-title { font-family: var(--font-serif); letter-spacing: 1rpx; }
 
   /* 暖碳卡片：清晰 1rpx 暖描边 + 柔暖微染，去荧光顶彩条 */
   .featured-card,
