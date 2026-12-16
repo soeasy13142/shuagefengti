@@ -18,19 +18,19 @@ const SCENARIOS = [
     id: 'full',
     name: '初次握手',
     steps: 12,
-    description: '完整的 TLS 1.3 初次握手：ClientHello → ServerHello → 证书 → 密钥派生 → Finished'
+    description: '完整走一遍 TLS 1.3 握手：ClientHello → ServerHello → 证书校验 → 密钥派生 → Finished'
   },
   {
     id: 'psk',
     name: 'PSK 恢复',
     steps: 8,
-    description: '基于 Pre-Shared Key 的会话恢复，跳过证书交换和完整的密钥派生'
+    description: '用预共享密钥（PSK）恢复会话，省去证书交换和完整验签'
   },
   {
     id: 'mitm',
     name: '中间人警告',
     steps: 7,
-    description: '模拟中间人攻击场景：证书不匹配 → 客户端报警 → 握手终止'
+    description: '证书域名与请求不符，客户端直接发 Fatal Alert 中止握手'
   }
 ];
 

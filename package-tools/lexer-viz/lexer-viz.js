@@ -20,7 +20,7 @@ const SAMPLES = [
     code: 'int result = add(a, b);\nreturn result;'
   },
   {
-    label: '嵌套注释',
+    label: '多行注释',
     code: '/* outer\n * inner\n */\nint x = 1;'
   },
   {

@@ -2,7 +2,7 @@
   <!-- Input Band -->
   <view class="input-band">
     <text class="band-label">LL(1) 分析器</text>
-    <text class="band-subtitle">输入上下文无关文法，自动计算 FIRST/FOLLOW 集，构造预测分析表，逐步演示串的分析过程</text>
+    <text class="band-subtitle">输入文法后自动求 FIRST/FOLLOW 集和预测分析表，支持单步推导输入串</text>
 
     <!-- Presets -->
     <view class="preset-section">
@@ -16,7 +16,7 @@
 
     <!-- Grammar textarea -->
     <view class="input-section">
-      <text class="section-label">文法输入（每行一条产生式，→ 分隔左右部，| 分隔同一左部的多个产生式，ε 表示空串）</text>
+      <text class="section-label">文法输入（每行一条：→ 分左右，| 分候选式，ε 表示空串）</text>
       <textarea class="grammar-input" value="{{grammarText}}" bindinput="onGrammarInput" maxlength="2000" auto-height placeholder="E → T E'&#10;E' → + T E' | ε" />
     </view>
 
@@ -37,21 +37,20 @@
     <text wx:if="{{errorMessage}}" class="error-text">{{errorMessage}}</text>
     <text wx:if="{{parseErrorMessage}}" class="error-text">{{parseErrorMessage}}</text>
     <text wx:if="{{hasLeftRecursion && parsed}}" class="warn-text">
-      ⚠️ 存在左递归: {{leftRecursiveSymbolsStr}}。LL(1) 无法处理左递归，请消除左递归后再试。
+      存在左递归：{{leftRecursiveSymbolsStr}}。LL(1) 处理不了左递归，需先消除再分析。
     </text>
     <text wx:elif="{{hasConflicts && parsed}}" class="warn-text">
-      ⚠️ 预测分析表存在 LL(1) 冲突（见分析表红格），串分析将按冲突首项尝试推导。
+      预测分析表有 LL(1) 冲突（标红格子），串分析会先按格子里的第一项尝试推导。
     </text>
   </view>
 
     <!-- 使用说明（内联折叠） -->
     <inline-collapse title="LL(1) 分析器使用说明">
-      <text>▸ 产生式格式：A → α | β（→ 分隔左右，| 分隔多个产生式）</text>
-      <text>▸ ε 表示空串，非终结符用大写字母，终结符用小写/符号</text>
-      <text>▸ FIRST 集自动计算，包含 ε 的传播链追踪</text>
-      <text>▸ FOLLOW 集自动计算，起始符号的 FOLLOW 包含 $</text>
-      <text>▸ 预测分析表检测 LL(1) 冲突，冲突格子红色高亮</text>
-      <text>▸ 点击「分析串」后可用步进模式逐步骤追踪栈变化</text>
+      <text>▸ 产生式按 A → α | β 写，多个候选式用 | 隔开，空串写 ε</text>
+      <text>▸ 大写字母（含带撇号如 E'）视为非终结符，其余视为终结符</text>
+      <text>▸ 自动算出 FIRST/FOLLOW 集，起始符号的 FOLLOW 默认带 $</text>
+      <text>▸ 预测分析表里同一个格子出现多条产生式时会标红提示 LL(1) 冲突</text>
+      <text>▸ 点「分析串」后，可以单步前进、后退，同步看分析栈和输入缓冲</text>
     </inline-collapse>
 
   <!-- Tab Bar -->
@@ -225,7 +224,7 @@
   <view wx:if="{{parsed && activeTab === 4}}" class="tab-content">
     <view class="info-card">
       <text class="info-card-title">语法分析树</text>
-      <text wx:if="{{!treeBuilt}}" class="info-hint">请先在「串分析」中分析一个输入串，语法树将在此展示</text>
+      <text wx:if="{{!treeBuilt}}" class="info-hint">先在「串分析」里跑一个输入串，语法树就会显示在这里</text>
       <text wx:elif="{{treeNodes.length === 0}}" class="info-hint">树结构中包含 ε 产生式，仅展开非空子节点</text>
     </view>
 
@@ -241,6 +240,6 @@
 
   <!-- Empty state when no grammar parsed -->
   <view wx:elif="{{!parsed && !errorMessage}}" class="empty-band">
-    <text class="empty-text">输入文法后点击「计算 FIRST/FOLLOW」查看 LL(1) 分析结果</text>
+    <text class="empty-text">写好文法或选一个预设，点「计算 FIRST/FOLLOW」开始</text>
   </view>
 </view>

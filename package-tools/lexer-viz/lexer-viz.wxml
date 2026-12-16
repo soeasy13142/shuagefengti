@@ -2,7 +2,7 @@
   <!-- 页面标题 & 示例选择 -->
   <view class="input-band">
     <text class="band-label">词法分析器</text>
-    <text class="band-subtitle">输入代码或选择预设示例，观察字符流如何转换为 Token 流</text>
+    <text class="band-subtitle">输一段类 C 代码或选示例，看源码怎么按规则切分成 Token</text>
 
     <view class="sample-row">
       <text class="section-label">预设示例</text>
@@ -28,7 +28,7 @@
 
   <!-- 输入提示 -->
   <view wx:if="{{!hasResult && !rawInput}}" class="empty-band">
-    <text class="empty-text">输入代码后点击「分析」开始词法分析</text>
+    <text class="empty-text">输入代码后点「分析」，下面会标出源码并列出 Token 流</text>
   </view>
 
   <!-- 输入过长提示 -->

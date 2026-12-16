@@ -8,7 +8,7 @@ const STATUS_CODES = {
     { code: 101, phrase: 'Switching Protocols', category: '1xx', info: '服务器同意切换协议（如升级到 WebSocket）' }
   ],
   '2xx': [
-    { code: 200, phrase: 'OK', category: '2xx', info: '请求成功，响应体包含请求的资源', examTip: '200 OK 与 201 Created 的区别？' },
+    { code: 200, phrase: 'OK', category: '2xx', info: '请求成功，响应体包含请求的资源', examTip: '200 表示常规成功，201 多用于新建资源（比如 POST 创建记录后）' },
     { code: 201, phrase: 'Created', category: '2xx', info: '请求成功，新资源已创建', examTip: 'POST 方法通常返回 201，PUT 返回 200' },
     { code: 204, phrase: 'No Content', category: '2xx', info: '请求成功但响应体为空' }
   ],

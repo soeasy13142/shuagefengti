@@ -114,7 +114,7 @@ function _buildServerHelloAndCert(ecdhe, keys) {
       payload: {
         label: 'Finished',
         fields: [
-          { name: 'verify_data', value: '4a:1e:8c:3b:7f:02:6d:5a...', note: 'HMAC of handshake transcript' }
+          { name: 'verify_data', value: '4a:1e:8c:3b:7f:02:6d:5a...', note: '握手上下文的 HMAC 校验值' }
         ]
       },
       explanation: '服务端发送 Finished 消息，提供整个握手过程的 MAC 校验值。'
@@ -150,7 +150,7 @@ function _buildFinishedAndKeys(keys) {
       payload: {
         label: 'Finished',
         fields: [
-          { name: 'verify_data', value: '3a:8b:5c:7d:2f:9a:4e:6c...', note: 'HMAC of handshake transcript' }
+          { name: 'verify_data', value: '3a:8b:5c:7d:2f:9a:4e:6c...', note: '握手上下文的 HMAC 校验值' }
         ]
       },
       explanation: '客户端发送 Finished 消息，双方完成握手认证。'
@@ -161,7 +161,7 @@ function _buildFinishedAndKeys(keys) {
         label: 'Application Data',
         fields: [
           { name: 'protocol', value: 'HTTP/1.1 (over TLS)' },
-          { name: 'encrypted', value: 'yes - 使用 clientTrafficKey 加密' }
+          { name: 'encrypted', value: '已加密（clientTrafficKey）' }
         ]
       },
       explanation: '安全连接已建立，客户端在发送 Finished 后立即开始发送加密应用数据。',
@@ -173,7 +173,7 @@ function _buildFinishedAndKeys(keys) {
         label: 'Application Data',
         fields: [
           { name: 'protocol', value: 'HTTP/1.1 (over TLS)' },
-          { name: 'encrypted', value: 'yes - 使用 serverTrafficKey 加密' }
+          { name: 'encrypted', value: '已加密（serverTrafficKey）' }
         ]
       },
       explanation: '服务端发送加密响应。'
@@ -309,7 +309,7 @@ function _buildPskRemainingSteps() {
           { name: 'RTT', value: '1-RTT (支持 0-RTT early_data)' }
         ]
       },
-      explanation: 'TLS 1.3 PSK 恢复握手完成，显著节省了证书传输的带宽和验证时间。'
+      explanation: 'PSK 恢复握手完成，省去了证书传输和验签开销。'
     }
   ];
 }
@@ -410,8 +410,8 @@ function _buildMitmAlertSteps() {
           { name: '用户操作', value: '检查网络环境，确认 HTTPS 证书有效性' }
         ]
       },
-      explanation: 'TLS 的证书验证机制成功阻止了中间人攻击——客户端未与攻击者建立安全连接。',
-      examTip: '中间人攻击是 TLS 最经典的威胁场景，证书颁发机构（CA）是信任链的基石'
+      explanation: '证书域名校验拦住了这次中间人攻击，客户端没有和攻击者建立连接。',
+      examTip: '防中间人攻击靠的是证书链校验：没有受信任 CA 的签名，伪造证书过不了客户端验证'
     }
   ];
 }

@@ -38,7 +38,7 @@
         bindtouchend="onCanvasTouchEnd"
       />
       <view wx:if="{{currentMode === 'bst' && !hasBstNodes && !showIntro}}" class="canvas-empty">
-        <text class="canvas-empty-text">空树 — 输入数字插入或点击「批量生成」</text>
+        <text class="canvas-empty-text">树还是空的，输个数字插入或点「批量生成」</text>
       </view>
     </view>
 

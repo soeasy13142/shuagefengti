@@ -121,7 +121,7 @@
     </view>
     <scroll-view class="log-scroll" scroll-y scroll-into-view="log-{{steps.length > 0 ? steps.length - 1 : 0}}">
       <view wx:if="{{steps.length === 0}}" class="log-empty">
-        <text class="log-empty-text">点击 ▶ 或步进开始模拟</text>
+        <text class="log-empty-text">点下方 ▶ 自动运行，或点 ⏭ 单步执行</text>
       </view>
       <view wx:for="{{steps}}" wx:key="id" wx:for-index="idx" class="log-row {{item.actor === 'producer' ? 'log-producer' : 'log-consumer'}}" id="log-{{idx}}">
         <text class="log-time">[t={{item.timestamp}}]</text>

@@ -170,7 +170,7 @@
     </view>
 
     <view class="collapsible-body" wx:if="{{showDiscreteLog && !discreteLogResult}}">
-      <text class="dl-info">请先点击「▶ 开始交换」生成公钥后，再查看离散对数暴力搜索演示。</text>
+      <text class="dl-info">先点「▶ 开始交换」生成公钥，再展开看离散对数穷举过程。</text>
     </view>
 
     <view class="collapsible-body" wx:if="{{showDiscreteLog && discreteLogResult}}">
@@ -198,7 +198,7 @@
         <text class="dl-info" wx:if="{{discreteLogTruncated}}">……（共尝试 {{discreteLogResult.attempts}} 步，已省略中间步骤）</text>
       </scroll-view>
 
-      <text class="dl-note">提示: p 增大时搜索空间指数增长。素数 p 每增加 1 位，暴力破解难度翻倍。</text>
+      <text class="dl-note">p 每多 1 个二进制位，搜索空间就翻一倍。实际通信里的 p 有上千位，暴力穷举根本算不完。</text>
     </view>
   </view>
 

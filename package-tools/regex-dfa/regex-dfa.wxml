@@ -8,7 +8,7 @@
   <!-- ── 输入区 ── -->
   <view class="input-band">
     <text class="band-label">Regex → DFA</text>
-    <text class="band-subtitle">输入正则表达式，逐步展示 Thompson 构造法生成 NFA、子集构造法转换为 DFA 以及状态转移表</text>
+    <text class="band-subtitle">输入正则，按 Thompson 法转 NFA、子集构造转 DFA，底部可喂字符串测试匹配</text>
 
     <!-- 预置示例 -->
     <view class="sample-row">

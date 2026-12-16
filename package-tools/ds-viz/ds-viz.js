@@ -526,7 +526,7 @@ Page({
       bstInput: '',
       totalSteps: result.steps.length,
       stepIndex: -1,
-      stepDesc: '插入 ' + num + '，点击 ▶ 播放',
+      stepDesc: '插入 ' + num + '，点「播放」开始',
       playing: false,
       paused: false,
       ready: true
@@ -545,7 +545,7 @@ Page({
     this.setData({
       totalSteps: steps.length,
       stepIndex: -1,
-      stepDesc: '查找 ' + num + '，点击 ▶ 播放',
+      stepDesc: '查找 ' + num + '，点「播放」开始',
       playing: false,
       paused: false,
       ready: true
@@ -567,7 +567,7 @@ Page({
       bstInput: '',
       totalSteps: result.steps.length,
       stepIndex: -1,
-      stepDesc: '删除 ' + num + '，点击 ▶ 播放',
+      stepDesc: '删除 ' + num + '，点「播放」开始',
       playing: false,
       paused: false,
       ready: result.steps.length > 0
@@ -586,7 +586,7 @@ Page({
     this.setData({
       totalSteps: steps.length,
       stepIndex: -1,
-      stepDesc: names[order] + '遍历，点击 ▶ 播放',
+      stepDesc: names[order] + '遍历，点「播放」开始',
       playing: false,
       paused: false,
       ready: true
@@ -748,7 +748,7 @@ Page({
       sqInput: '',
       totalSteps: steps.length,
       stepIndex: -1,
-      stepDesc: 'Push ' + num + '，点击 ▶ 播放',
+      stepDesc: 'Push ' + num + '，点「播放」开始',
       ready: true,
       playing: false,
       paused: false
@@ -775,7 +775,7 @@ Page({
       sqElements: afterPop,
       totalSteps: steps.length,
       stepIndex: -1,
-      stepDesc: 'Pop ' + val + '，点击 ▶ 播放',
+      stepDesc: 'Pop ' + val + '，点「播放」开始',
       ready: true,
       playing: false,
       paused: false
@@ -807,7 +807,7 @@ Page({
       sqInput: '',
       totalSteps: steps.length,
       stepIndex: -1,
-      stepDesc: 'Enqueue ' + num + '，点击 ▶ 播放',
+      stepDesc: 'Enqueue ' + num + '，点「播放」开始',
       ready: true,
       playing: false,
       paused: false
@@ -834,7 +834,7 @@ Page({
       sqElements: afterDeq,
       totalSteps: steps.length,
       stepIndex: -1,
-      stepDesc: 'Dequeue ' + val + '，点击 ▶ 播放',
+      stepDesc: 'Dequeue ' + val + '，点「播放」开始',
       ready: true,
       playing: false,
       paused: false
@@ -903,7 +903,7 @@ Page({
       hashInput: '',
       totalSteps: result.steps.length,
       stepIndex: -1,
-      stepDesc: '插入 "' + key + '"，点击 ▶ 播放',
+      stepDesc: '插入 "' + key + '"，点「播放」开始',
       ready: true,
       playing: false,
       paused: false
@@ -924,7 +924,7 @@ Page({
       activeHashKey: '',
       totalSteps: result.steps.length,
       stepIndex: -1,
-      stepDesc: '查找 "' + key + '"，点击 ▶ 播放',
+      stepDesc: '查找 "' + key + '"，点「播放」开始',
       ready: true,
       playing: false,
       paused: false
@@ -978,7 +978,7 @@ Page({
     this.setData({
       totalSteps: steps.length,
       stepIndex: -1,
-      stepDesc: 'BFS 从 ' + this._graphData.nodes[0].id + ' 开始，点击 ▶ 播放',
+      stepDesc: 'BFS 从 ' + this._graphData.nodes[0].id + ' 开始，点「播放」开始',
       ready: true,
       playing: false,
       paused: false
@@ -997,7 +997,7 @@ Page({
     this.setData({
       totalSteps: steps.length,
       stepIndex: -1,
-      stepDesc: 'DFS 从 ' + this._graphData.nodes[0].id + ' 开始，点击 ▶ 播放',
+      stepDesc: 'DFS 从 ' + this._graphData.nodes[0].id + ' 开始，点「播放」开始',
       ready: true,
       playing: false,
       paused: false

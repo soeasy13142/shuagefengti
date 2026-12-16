@@ -11,9 +11,9 @@ const METHOD_INFO = {
 };
 
 const HEADER_INFO = {
-  host: { info: '指定目标主机（HTTP/1.1 必需）', required: true, examTip: 'Host 头在 HTTP/1.1 中为什么是必需的？' },
-  'content-type': { info: '指示请求或响应体的媒体类型', examTip: 'Content-Type 与 Accept 的区别？' },
-  'content-length': { info: '响应体长度（字节数）', examTip: 'Content-Length 与 Transfer-Encoding: chunked 的区别？' },
+  host: { info: '指定目标主机（HTTP/1.1 必需）', required: true, examTip: '一台服务器常托管多个域名，HTTP/1.1 靠 Host 头区分要找哪个站点' },
+  'content-type': { info: '说明请求体或响应体的格式', examTip: 'Content-Type 声明自己发出去的数据格式，Accept 声明希望对方回什么格式' },
+  'content-length': { info: '请求体或响应体的字节长度', examTip: '已知总长时用 Content-Length，边生成边发时改用 Transfer-Encoding: chunked' },
   'user-agent': { info: '客户端标识（浏览器/工具类型）' },
   accept: { info: '客户端期望的响应格式' },
   'cache-control': { info: '缓存控制指令' },
@@ -204,7 +204,7 @@ function _validateHeaders(type, headers, body, notes) {
       }
     }
     if (!hasHost) {
-      notes.push({ line: 1, type: 'warn', message: '警告：缺少 Host 头（HTTP/1.1 必需）' });
+      notes.push({ line: 1, type: 'warn', message: '缺少 Host 头（HTTP/1.1 必需）' });
     }
   }
 }

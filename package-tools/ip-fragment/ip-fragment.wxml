@@ -2,22 +2,22 @@
   <!-- IP 分片首次引导 -->
   <view class="ip-guide-overlay {{showIpGuide ? 'ip-guide-show' : ''}}" bindtap="onIpGuideDismiss">
     <view class="ip-guide-card" catchtap="noop">
-      <text class="ip-guide-title">👆 拖动滑块调整参数</text>
+      <text class="ip-guide-title">怎么用这个工具</text>
       <view class="ip-guide-steps">
         <view class="ip-guide-step">
           <text class="ip-guide-num">1</text>
-          <text class="ip-guide-text">调整「报文大小」改变原始数据报长度</text>
+          <text class="ip-guide-text">拖「报文大小」设原始数据报长度</text>
         </view>
         <view class="ip-guide-step">
           <text class="ip-guide-num">2</text>
-          <text class="ip-guide-text">调整「MTU」改变网络最大传输单元</text>
+          <text class="ip-guide-text">拖「MTU」设链路最大传输单元</text>
         </view>
         <view class="ip-guide-step">
           <text class="ip-guide-num">3</text>
-          <text class="ip-guide-text">下方自动显示分片结果和偏移量计算</text>
+          <text class="ip-guide-text">点「分片」查看各片结果和偏移计算</text>
         </view>
       </view>
-      <text class="ip-guide-dismiss" bindtap="onIpGuideDismiss">我知道了 ✓</text>
+      <text class="ip-guide-dismiss" bindtap="onIpGuideDismiss">知道了</text>
     </view>
   </view>
 

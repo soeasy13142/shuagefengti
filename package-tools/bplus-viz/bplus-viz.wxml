@@ -101,7 +101,7 @@
             </view>
           </view>
           <view wx:if="{{levels.length === 0}}" class="empty-text">
-            <text>空树 — 输入 key 后点击「插入」</text>
+            <text>树还是空的，输入数字后点「执行」插入</text>
           </view>
         </view>
       </view>
@@ -109,7 +109,7 @@
 
     <!-- 叶子链表视图 -->
     <view class="leaf-band" wx:if="{{leaves.length > 0}}">
-      <text class="band-label">叶子链表（顺序遍历范围查询路径）</text>
+      <text class="band-label">叶子链表（范围查询沿这里顺序扫描）</text>
       <view class="leaf-scroll">
         <view class="leaf-row">
           <block wx:for="{{leaves}}" wx:key="id" wx:for-item="leaf" wx:for-index="li">
@@ -137,7 +137,7 @@
   </view>
 
   <quick-tip-bubble
-    title="B+ 树操作提示"
+    title="怎么用"
     items="{{bplusHelpItems}}"
   />
 </view>

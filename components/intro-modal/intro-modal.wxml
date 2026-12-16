@@ -23,7 +23,7 @@
       <view class="info-card" wx:if="{{toolData.valueProp}}">
         <view class="info-card-accent"></view>
         <view class="info-card-body">
-          <text class="info-card-title">核心价值</text>
+          <text class="info-card-title">工具简介</text>
           <text class="info-card-text">{{toolData.valueProp}}</text>
         </view>
       </view>
@@ -32,7 +32,7 @@
       <view class="info-card" wx:if="{{toolData.features && toolData.features.length > 0}}">
         <view class="info-card-accent"></view>
         <view class="info-card-body">
-          <text class="info-card-title">功能</text>
+          <text class="info-card-title">主要功能</text>
           <view class="info-card-list">
             <view class="info-card-list-item" wx:for="{{toolData.features}}" wx:key="*this">
               <text class="info-card-bullet">•</text>
@@ -55,7 +55,7 @@
       <view class="info-card" wx:if="{{toolData.useCases && toolData.useCases.length > 0}}">
         <view class="info-card-accent"></view>
         <view class="info-card-body">
-          <text class="info-card-title">适合场景</text>
+          <text class="info-card-title">什么时候用</text>
           <view class="info-card-list">
             <view class="info-card-list-item" wx:for="{{toolData.useCases}}" wx:key="*this">
               <text class="info-card-arrow">▸</text>
@@ -70,9 +70,9 @@
     <!-- 底部 -->
     <view class="modal-footer">
       <view class="modal-btn" bindtap="onEnter" hover-class="modal-btn-hover">
-        <text class="modal-btn-text">开始体验 →</text>
+        <text class="modal-btn-text">打开工具 →</text>
       </view>
-      <text class="modal-hint">下次进入将直接打开工具</text>
+      <text class="modal-hint">下次点击会直接打开</text>
     </view>
 
   </view>

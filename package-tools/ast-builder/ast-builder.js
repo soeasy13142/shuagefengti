@@ -232,7 +232,7 @@ Page({
         if (nextStep === this.data.totalSteps - 1) {
           patch.parsePhase = 'sdt';
           patch.sdtStepIndex = -1;
-          patch.sdtDescription = '进入 SDT 步进求值，继续点「单步」逐节点计算属性';
+          patch.sdtDescription = '树建好了，继续点「单步」看 SDT 怎么逐节点求值';
         }
         this.setData(patch);
       }

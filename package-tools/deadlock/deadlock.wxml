@@ -51,9 +51,9 @@
     <!-- Canvas Area -->
     <view class="canvas-area" id="canvasArea" style="height: {{canvasHeight}}rpx;">
       <view wx:if="{{rag.processes.length === 0 && rag.resources.length === 0}}" class="canvas-empty">
-        <text class="empty-step">① 点击 [+进程] 添加进程节点</text>
-        <text class="empty-step">② 点击 [+资源] 添加资源节点</text>
-        <text class="empty-step">③ 选择边类型 → 依次点两个节点建立连线</text>
+        <text class="empty-step">1. 点「+ 进程」和「+ 资源」添加节点</text>
+        <text class="empty-step">2. 选好请求边或分配边，依次点两个节点连线</text>
+        <text class="empty-step">3. 点「检测死锁」，或直接选上方预设</text>
       </view>
 
       <!-- Edge lines (SVG overlay) -->
