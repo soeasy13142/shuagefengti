@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Architecture & Engineering Guide / 架构与开发指南
+    url: https://github.com/soeasy13142/shuagefengti/blob/master/docs/ARCHITECTURE.md
+    about: 查看分包边界、单一真源与新增 CS 引擎的标准路径
+  - name: Dual-Theme Design System / 双主题设计规范
+    url: https://github.com/soeasy13142/shuagefengti/blob/master/docs/DESIGN.md
+    about: 查看浅色暖奶油 Bento 与深色暖碳纸墨 Token 规范
