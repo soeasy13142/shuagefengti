@@ -2,18 +2,11 @@
 
 [中文](README.md)
 
-A WeChat Mini Program computer science education toolkit: Markdown-based quiz + 25 interactive teaching tools covering computer networks, operating systems, cryptography, algorithms & data structures, and compiler theory.
+A WeChat Mini Program computer science education toolkit featuring 25 interactive teaching tools covering computer networks, operating systems, cryptography, algorithms & data structures, and compiler theory.
 
-All data is local. No backend, no account — every question you import, every record you make, lives in your phone.
+Runs completely locally — no backend, no account, and zero third-party runtime dependencies.
 
 ## Features (25 Computer Science Education Tools)
-
-### Quiz Core
-
-| Module | Description |
-|---|---|
-| Quiz | MVP. Markdown import, 5 question types, practice/exam modes, auto wrong-question capture |
-| Learning Dashboard | Cumulative stats, question-type radar, 7-day trend, rule-based suggestions |
 
 ### Computer Networks (8)
 
@@ -72,9 +65,8 @@ Uses a **Light Bento / Dark Editorial** dual-theme system following system dark 
 ## Tech Stack
 
 - WeChat Mini Program native (WXML + WXSS + JS)
-- Local storage only (`wx.setStorageSync`)
-- Markdown parsing: hand-written regex (no third-party library)
-- Quality gate: ESLint + Jest (unit tests + structural contracts + 25-tool smoke, 70 suites / 1104 tests)
+- Zero third-party runtime dependencies; native visualizations & interactions
+- Quality gate: ESLint + Jest (unit tests + structural contracts + 25-tool smoke, 64 suites / 1104 tests)
 
 ## Quick Start
 
@@ -83,18 +75,18 @@ npm install
 npm run check   # ESLint + full test suite (unit + structural contracts + 25-tool smoke)
 ```
 
-Open the project root in WeChat DevTools. To import questions: tap "Start Quiz" → "Import" → choose a Markdown file (see `tests/fixtures/test-questions.md` for format).
+Open the project root in WeChat DevTools.
 
 ## Project Structure
 
 ```text
 ├── app.{js,json,wxss}           Entry and global config (plus theme.json)
-├── pages/                       10 main-package core pages (home, quiz flow, dashboard, all tools)
+├── pages/                       2 main-package core pages (home, all tools)
 ├── package-tools/               25 CS educational tools (unified subpackage)
-├── components/                  5 shared components
+├── components/                  4 shared components
 ├── styles/                      Global semantic tokens & shared tool styles
-├── utils/                       70 pure JS modules (algorithms, registry, storage, theme)
-├── tests/                       Jest unit + structural contracts + 25-tool smoke (70 suites / 1104 tests)
+├── utils/                       65 pure JS modules (algorithms, registry, theme)
+├── tests/                       Jest unit + structural contracts + 25-tool smoke (64 suites / 1104 tests)
 ├── scripts/                     Local dev scripts (DevTools MCP)
 └── docs/                        Architecture, design, and DevTools docs
 ```
@@ -104,8 +96,8 @@ Open the project root in WeChat DevTools. To import questions: tap "Start Quiz" 
 | Document | Purpose |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Authoritative Coding Agent guidelines (`CLAUDE.md` imports this) |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Package boundaries, data flows, storage keys, adding tools |
-| [docs/DESIGN.md](docs/DESIGN.md) | Dual-theme design system (Light Bento / Dark Editorial) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Package boundaries, preference storage keys, adding tools |
+| [docs/DESIGN.md](docs/DESIGN.md) | Dual-theme design system (Light Bento / Dark Warm Charcoal) |
 | [docs/DEVTOOLS.md](docs/DEVTOOLS.md) | WeChat DevTools debugging (MCP / `wechatide-skill` / CLI) |
 | [docs/plans/](docs/plans/) | Implementation plans |
 

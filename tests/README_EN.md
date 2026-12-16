@@ -2,44 +2,11 @@
 
 [中文](README.md)
 
-Jest test directory. Covers all pure JavaScript logic.
+Jest test directory containing:
 
-## Test Structure
+- `tests/utils/` — Pure JS unit tests for `utils/` plus dual-theme token sync & WCAG contrast tests
+- `tests/miniapp-contracts.test.js` — MiniProgram structural contract checks (routes, subpackage boundary, 2MB size budget, `require()`/`@import`, WXML bindings, timer cleanup, dark-mode theme rules)
+- `tests/pages/` — Page data tests (`index`, `sort-viz`, `nginx-gen`) and the unified 25-tool lifecycle smoke suite (`all-tools-smoke.test.js`)
+- `tests/__mocks__/wx.js` — WeChat Mini Program API mock
 
-```
-tests/
-├── utils/                              # Utility tests
-│   ├── util.test.js                    # General-purpose utilities
-│   ├── storage.test.js                 # Local storage wrapper
-│   ├── markdown-parser.test.js         # Markdown parser
-│   ├── analytics.test.js               # Learning analytics
-│   ├── subnet.test.js                  # Subnet calculation
-│   ├── bst.test.js                     # Binary search tree
-│   ├── graph.test.js                   # Graph algorithms
-│   ├── hash-table.test.js              # Hash table
-│   ├── tcp-states.test.js              # TCP state machine
-│   └── tool-registry.test.js           # Tool registry
-│
-└── pages/                              # Page logic tests
-    ├── quiz-engine.test.js             # Quiz engine
-    └── sort-viz.test.js                # Sort visualization
-```
-
-## Running Tests
-
-```bash
-npm test
-```
-
-## Current Status
-
-- 11 test suites
-- 218 test cases
-- All passing ✓
-
-## Conventions
-
-- Test file naming: `<module>.test.js`
-- Pure logic must have 100% coverage
-- Page logic should be extracted to `utils/` before testing
-- WeChat APIs are mocked via `__mocks__/wx.js`
+Run the full gate with `npm run check`, or check coverage with `npm run test:coverage`.

@@ -6,10 +6,10 @@
 
 | 目录 | 职责 | 约束 |
 |---|---|---|
-| `pages/` | 主包 10 个核心页（首页、刷题全流程、错题本、驾驶舱、全部工具） | 仅放刷题与导航核心页，不放教学工具 |
+| `pages/` | 主包 2 个导航核心页（首页 `index`、全部工具 `tools-all`） | 仅放导航核心页，不放教学工具 |
 | `package-tools/` | 分包 25 个 CS 交互教学工具（网络/OS/密码学/算法/编译） | 所有教学工具统一放此处，受 2MB 分包上限约束 |
-| `components/` | 5 个公共组件（`intro-modal` / `tool-help-panel` / `inline-collapse` / `quick-tip-bubble` / `loading-skeleton`） | 跨页复用 |
-| `utils/` | 纯 JS 业务逻辑、算法引擎、注册表与存储封装 | 纯函数 + 不可变优先；主包共享 |
+| `components/` | 4 个公共组件（`intro-modal` / `tool-help-panel` / `inline-collapse` / `quick-tip-bubble`） | 跨页复用 |
+| `utils/` | 纯 JS 算法引擎、工具注册表与主题工具 | 纯函数 + 不可变优先；主包共享 |
 | `styles/` | 全局设计 Token（`tokens.wxss`）与工具共享样式（`tools-shared.wxss`） | 由 `app.wxss` 引入 |
 | `tests/` | Jest 单测（`tests/utils/`）、结构契约测试（`tests/miniapp-contracts.test.js`）与页面烟雾测试（`tests/pages/`） | 含 `tests/__mocks__/wx.js` 微信 API mock |
 | `scripts/` | 本地辅助脚本（`devtools-mcp.mjs`） | 仅本地工具，不参与小程序运行时 |
@@ -19,27 +19,13 @@
 - 工具元数据与分类：`utils/tool-data.js`（由 `utils/tool-registry.js` 暴露查询接口）
 - 设计 Token：`utils/theme-tokens.js` → `styles/tokens.wxss` + `theme.json`
 
-## 刷题主链路数据流
-
-```text
-选择 .md 文件 (quiz-list: wx.chooseMessageFile)
-  → utils/markdown-parser.js 解析（纯正则，支持单选/多选/判断/填空/简答）
-  → utils/storage.js 暂存 tempImportData（避开 URL 参数长度限制，读后即清）
-  → import-preview 预览确认 → 写入 papers
-  → quiz（练习 / 考试模式）→ 交卷生成 record 写入 records，错题写入 wrongQuestions
-  → result / records / record-detail / wrong-questions / dashboard
-```
-
-## 本地存储键（`utils/storage.js`）
+## 本地存储偏好键
 
 | Key | 内容 | 备注 |
 |---|---|---|
-| `papers` | 试卷数组（含 `questions`） | `deletePaper()` 级联清理关联 `records` 与 `wrongQuestions` |
-| `records` | 答题记录数组 | `record-detail` 关联原试卷题目 |
-| `wrongQuestions` | 错题数组（含 `mastered` 标记） | 用于错题本与驾驶舱弱项统计 |
-| `tempImportData` | 临时导入试卷 | 跨页传参中转，读后即清 |
-
-> 题目选项 `options` 存储为 `{ letter, text }` 对象数组（非字符串数组）。
+| `cardDisplayMode` | 首页卡片展示模式（`simple` / `detail`） | 由 `pages/index` 读写 |
+| `intro_v2_<toolId>` | 工具首次访问介绍弹窗已读标记 | 由 `pages/index`、`pages/tools-all` 及工具页读写 |
+| `help_seen_*` / `tip_seen_*` | 各工具引导气泡或帮助面板已读标记 | 各工具页按需通过 `wx.getStorageSync` 读写 |
 
 ## 新增 CS 教学工具的标准路径
 

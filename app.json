@@ -1,14 +1,6 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/quiz-list/quiz-list",
-    "pages/import-preview/import-preview",
-    "pages/quiz/quiz",
-    "pages/result/result",
-    "pages/records/records",
-    "pages/record-detail/record-detail",
-    "pages/wrong-questions/wrong-questions",
-    "pages/dashboard/dashboard",
     "pages/tools-all/tools-all"
   ],
   "subPackages": [

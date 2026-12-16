@@ -1,6 +1,0 @@
-{
-  "usingComponents": {
-    "loading-skeleton": "/components/loading-skeleton/loading-skeleton"
-  },
-  "navigationBarTitleText": "学习驾驶舱"
-}

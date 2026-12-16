@@ -2,20 +2,11 @@
 
 [English](README_EN.md)
 
-微信小程序计算机科学教育工具集：Markdown 刷题 + 25 个交互式教学工具，涵盖计算机网络、操作系统、密码学、算法与编译原理。
+微信小程序计算机科学教育工具集：内置 25 个交互式教学工具，涵盖计算机网络、操作系统、密码学、算法与数据结构、编译原理五大门类。
 
-所有数据都在本机。不接后端、不需要账号——你导进去的题、刷过的记录、错题本都保存在你的手机里。
-
-最初只想做一个本地刷题工具；后来陆续加了 25 个交互式教学工具，分计算机网络、操作系统、密码学、算法与数据结构、编译原理五大门类，逐渐变成了一个有点"瑞士军刀"感觉的学习助手。
+纯本地运行，不接后端、不需要账号、无第三方运行时依赖。
 
 ## 1. 功能清单（25 个计算机科学教育工具）
-
-### 刷题核心
-
-| 模块 | 简介 |
-|---|---|
-| 刷题 | MVP 核心。Markdown 导入，五种题型，练习/考试模式，自动错题入栈 |
-| 学习驾驶舱 | 累计统计、题型雷达、7 天趋势、本地规则智能建议 |
 
 ### 计算机网络（8 个）
 
@@ -74,9 +65,8 @@
 ## 3. 技术栈
 
 - 微信小程序原生框架（WXML + WXSS + JS）
-- 纯本地存储（`wx.setStorageSync`）
-- Markdown 解析：纯正则手写（不引第三方库，控包大小）
-- 质量门禁：ESLint + Jest（单测 + 结构契约 + 25 工具烟雾，共 70 suites / 1104 tests）
+- 零第三方运行时依赖，纯原生可视化与交互
+- 质量门禁：ESLint + Jest（单测 + 结构契约 + 25 工具烟雾，共 64 suites / 1104 tests）
 - 详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## 4. 快速开始
@@ -88,15 +78,13 @@ npm run check   # ESLint + 全量测试（单测 + 结构契约 + 25 工具烟�
 
 然后用微信开发者工具打开项目根目录即可。
 
-导入试题：进入"开始刷题"→"导入试卷"，选一个 Markdown 文件（格式参考 `tests/fixtures/test-questions.md`）。
-
 ## 5. 文档导航
 
 | 文档 | 用途 |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Coding Agent 权威规范（`CLAUDE.md` 直接引用此文件） |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 目录边界、刷题数据流、本地存储键与新增工具路径 |
-| [docs/DESIGN.md](docs/DESIGN.md) | 双主题设计系统规范（浅色 Bento / 深色 Editorial） |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 目录边界、本地偏好键与新增工具路径 |
+| [docs/DESIGN.md](docs/DESIGN.md) | 双主题设计系统规范（浅色暖奶油 Bento / 深色暖碳纸墨） |
 | [docs/DEVTOOLS.md](docs/DEVTOOLS.md) | 微信开发者工具调试（MCP / `wechatide-skill` / CLI） |
 | [docs/plans/](docs/plans/) | 实施计划归档与新增计划目录 |
 
@@ -104,12 +92,12 @@ npm run check   # ESLint + 全量测试（单测 + 结构契约 + 25 工具烟�
 
 ```text
 ├── app.{js,json,wxss}           入口和全局配置（含 theme.json）
-├── pages/                       10 个主包核心页（首页、刷题全流程、错题本、驾驶舱、全部工具）
+├── pages/                       2 个主包核心页（首页、全部工具）
 ├── package-tools/               25 个 CS 教学工具（统一分包）
-├── components/                  5 个公共组件
+├── components/                  4 个公共组件
 ├── styles/                      全局语义 Token 与工具共享样式
-├── utils/                       70 个纯 JS 模块（算法、注册表、存储、主题）
-├── tests/                       Jest 单测 + 结构契约 + 25 工具烟雾测试（70 suites / 1104 tests）
+├── utils/                       65 个纯 JS 模块（算法、注册表、主题）
+├── tests/                       Jest 单测 + 结构契约 + 25 工具烟雾测试（64 suites / 1104 tests）
 ├── scripts/                     本地辅助脚本（DevTools MCP）
 └── docs/                        架构 / 设计 / 调试文档与计划
 ```

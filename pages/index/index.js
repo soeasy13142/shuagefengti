@@ -41,7 +41,6 @@ Page({
   onUnload() {
     if (this._readyTimer) { clearTimeout(this._readyTimer); this._readyTimer = null; }
     if (this._loadingTimer) { clearTimeout(this._loadingTimer); this._loadingTimer = null; }
-    if (this._heroTimer) { clearTimeout(this._heroTimer); this._heroTimer = null; }
   },
 
   loadTools() {
@@ -178,22 +177,6 @@ Page({
   // 关闭模态
   onIntroClose() {
     this.setData({ showIntro: false, pendingToolId: null });
-  },
-
-  onHeroTap() {
-    if (this._heroTimer) clearTimeout(this._heroTimer);
-    this._heroTimer = setTimeout(() => {
-      this._heroTimer = null;
-      wx.navigateTo({ url: '/pages/quiz-list/quiz-list' });
-    }, 350);
-  },
-
-  goToRecords() {
-    wx.navigateTo({ url: '/pages/records/records' });
-  },
-
-  goToWrongQuestions() {
-    wx.navigateTo({ url: '/pages/wrong-questions/wrong-questions' });
   },
 
   goToAllTools() {
