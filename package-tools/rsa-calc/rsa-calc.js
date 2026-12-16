@@ -78,7 +78,7 @@ Page({
     if (pStr === '' || isNaN(p)) {
       pError = '请输入整数';
     } else if (p <= 2 || p > 997) {
-      pError = 'p 应在 3~997 之间（演示限制，p=2 会导致 n 可被轻易分解）';
+      pError = 'p 需在 3~997 之间（跳过 2，避免 n 过小）';
     } else if (!isPrime(p)) {
       pError = 'p 不是素数';
     }
@@ -86,7 +86,7 @@ Page({
     if (qStr === '' || isNaN(q)) {
       qError = '请输入整数';
     } else if (q <= 2 || q > 997) {
-      qError = 'q 应在 3~997 之间（演示限制，q=2 会导致 n 可被轻易分解）';
+      qError = 'q 需在 3~997 之间（跳过 2，避免 n 过小）';
     } else if (!isPrime(q)) {
       qError = 'q 不是素数';
     }

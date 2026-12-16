@@ -64,7 +64,7 @@ BPlusTree.prototype._insertIntoLeaf = function(node, key, steps, parent, childIn
     type: 'compare',
     nodeKeys: node.keys.slice(),
     childIndex: childIdx,
-    explanation: 'In internal node [' + node.keys.join(', ') + '], descend to child #' + childIdx
+    explanation: '内部节点 [' + node.keys.join(', ') + ']，进入第 ' + childIdx + ' 个子节点'
   });
   const childSplit = this._insertIntoLeaf(node.children[childIdx], key, steps, node, childIdx);
   if (childSplit) {
@@ -79,7 +79,7 @@ BPlusTree.prototype._insertIntoLeaf = function(node, key, steps, parent, childIn
       promotedKey: childSplit.promotedKey,
       leftNode: childSplit.leftNode,
       rightNode: childSplit.rightNode,
-      explanation: 'Child split; key ' + childSplit.promotedKey + ' promoted to this node'
+      explanation: '子节点分裂，键 ' + childSplit.promotedKey + ' 提升到当前节点'
     });
     // Does this node also overflow?
     if (node.keys.length > MAX_KEYS(this.m)) {
@@ -97,7 +97,7 @@ BPlusTree.prototype._insertIntoGivenLeaf = function(leaf, key, steps, _parent, _
     steps.push({
       type: 'insert',
       leafKeys: leaf.keys.slice(),
-      explanation: 'key ' + key + ' exists; overwriting'
+      explanation: '键 ' + key + ' 已存在，覆盖原值'
     });
     return null;
   }
@@ -106,7 +106,7 @@ BPlusTree.prototype._insertIntoGivenLeaf = function(leaf, key, steps, _parent, _
   steps.push({
     type: 'insert',
     leafKeys: leaf.keys.slice(),
-    explanation: 'Inserted key ' + key + ' into leaf'
+    explanation: '向叶子插入键 ' + key
   });
   if (leaf.keys.length > MAX_KEYS(this.m)) {
     return this._splitAndPromote(leaf, steps);

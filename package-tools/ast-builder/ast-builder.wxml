@@ -2,7 +2,7 @@
   <!-- ── 标题 & 输入区 ── -->
   <view class="card input-band">
     <text class="card-title">AST 构建器</text>
-    <text class="card-desc">输入算术表达式，查看抽象语法树的构建过程和语法制导翻译求值</text>
+    <text class="card-desc">输入算术表达式，看它怎么分词、建 AST 并按 SDT 规则求值</text>
 
     <view class="preset-row">
       <text class="field-label">预置示例</text>
@@ -101,7 +101,7 @@
       {{evalResult}}
     </text>
     <text wx:if="{{isEvalError}}" class="result-error-desc">
-      SDT 求值过程中检测到错误，请检查表达式。
+      求值出错了（比如除以 0），检查一下表达式。
     </text>
   </view>
 </view>

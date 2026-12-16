@@ -172,7 +172,7 @@
         <text>扩展欧几里得求模逆</text>
       </view>
       <view class="detail-body" wx:if="{{showEeDetails && keypair.steps && keypair.steps.extendedEuclid.steps}}">
-        <text class="step-title">Euclidean 除法步骤</text>
+        <text class="step-title">欧几里得除法步骤</text>
         <view class="ee-steps">
           <view class="ee-step" wx:for="{{keypair.steps.extendedEuclid.steps}}" wx:key="index" wx:for-index="idx">
             <text class="ee-step-num">step {{idx + 1}}</text>
