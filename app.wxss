@@ -46,25 +46,3 @@ page {
 }
 .btn-secondary:active { color: var(--accent-press); border-color: var(--accent-press); }
 .btn-secondary::after { border: none; }
-
-.tag {
-  display: inline-block;
-  font-size: 20rpx;
-  font-weight: 600;
-  padding: 6rpx 18rpx;
-  border-radius: 20rpx;
-  letter-spacing: 1rpx;
-}
-
-.tag-green { background: rgba(7, 193, 96, .1); color: var(--correct); }
-.tag-gray  { background: rgba(6, 6, 6, .04); color: var(--ink-subtle); }
-.tag-red   { background: rgba(230, 67, 64, .1); color: var(--wrong); }
-.tag-blue  { background: rgba(24, 144, 255, .1); color: #1890ff; }
-
-/* ── 深色模式：标签底色改用与暖碳 token 色相匹配的 rgba ── */
-@media (prefers-color-scheme: dark) {
-  .tag-green { background: rgba(109, 194, 148, .14); color: var(--correct); }
-  .tag-gray  { background: rgba(238, 234, 226, .08); color: var(--ink-subtle); }
-  .tag-red   { background: rgba(229, 127, 115, .15); color: var(--wrong); }
-  .tag-blue  { background: var(--cat-soft-3); color: var(--cat-accent-3); }
-}
