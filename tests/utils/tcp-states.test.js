@@ -27,11 +27,11 @@ describe('TCP_STATES', () => {
   });
 
   test('ESTABLISHED 状态为深绿（WCAG AA 对比度）', () => {
-    expect(TCP_STATES.ESTABLISHED.color).toBe('#047857');
+    expect(TCP_STATES.ESTABLISHED.color).toBe('#2e6e58');
   });
 
   test('TIME_WAIT 状态为深红（WCAG AA 对比度）', () => {
-    expect(TCP_STATES.TIME_WAIT.color).toBe('#dc2626');
+    expect(TCP_STATES.TIME_WAIT.color).toBe('#b0443e');
   });
 
   test('所有状态徽章色与白色文字对比度均达到 WCAG AA (>= 4.5:1)', () => {

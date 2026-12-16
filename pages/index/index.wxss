@@ -147,11 +147,27 @@
 }
 
 /* ── 分类标签栏 ── */
-.category-tabs {
-  white-space: nowrap;
-  margin-bottom: 0;
+.category-tabs-wrap {
+  position: relative;
   flex: 1;
   min-width: 0;       /* 防止 flex 溢出 */
+  overflow: hidden;
+}
+
+.category-tabs {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 0;
+}
+
+.category-tabs-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 48rpx;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(250, 249, 245, 0), var(--bg));
 }
 
 .category-tab {
@@ -164,6 +180,10 @@
   color: var(--ink-mute);
   border-bottom: 4rpx solid transparent;
   transition: color 0.2s, border-bottom-color 0.2s;
+}
+
+.category-tab:last-child {
+  margin-right: 40rpx;
 }
 
 .category-tab.active {
@@ -415,6 +435,7 @@
    深色暖碳纸墨（随系统深色模式）
    ═══════════════════════════════════════════ */
 @media (prefers-color-scheme: dark) {
+  .category-tabs-fade { background: linear-gradient(90deg, rgba(22, 21, 19, 0), var(--bg)); }
   .category-tab { color: var(--ink-subtle); }
   .category-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
   .mode-capsule-item.active { background: var(--accent); color: var(--on-accent); }
