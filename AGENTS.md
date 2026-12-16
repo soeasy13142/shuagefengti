@@ -26,7 +26,7 @@ npm run lint            # ESLint 静态检查（npm run lint:fix 自动修复）
 ## 硬性工程规范
 
 1. **纯本地与零运行时依赖**：核心功能与可视化均用原生 WXML/WXSS/JS 实现，不引入外部图表、图标、字体或 Markdown 库。
-2. **双主题与导航栏兜底**：界面遵循浅色 Bento / 深色 Editorial 双主题；结构色使用 `styles/tokens.wxss` 的语义 CSS 变量，避免 `box-shadow`；每个页面均挂载 `behaviors: [require('../../utils/nav-theme').navThemeBehavior]`。
+2. **双主题与导航栏兜底**：界面遵循浅色暖奶油 Bento / 深色暖碳纸墨双主题；结构色使用 `styles/tokens.wxss` 的语义 CSS 变量，避免 `box-shadow`；每个页面均挂载 `behaviors: [require('../../utils/nav-theme').navThemeBehavior]`。
 3. **生命周期与资源清理**：使用 `setTimeout`/`setInterval` 的页面须在 `onUnload`（组件在 `detached`）中清理句柄。
 4. **代码风格**：使用 `const`/`let`（禁用 `var`），CommonJS 导出，私有方法加 `_` 前缀，不残留 `console.log`（允许 `console.warn`/`console.error`），遵循 `.prettierrc.json` 与 `eslint.config.js`。
 5. **纯逻辑伴随测试**：新增或修改 `utils/` 逻辑须补齐对应 Jest 单元测试；改动完成以 `npm run check` 全绿为准。
